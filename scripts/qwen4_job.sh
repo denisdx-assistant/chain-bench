@@ -34,18 +34,28 @@ mkdir -p "$OUT"
 
 # Smoke: one real chain task at the working budget. A truncated or empty answer here means
 # the budget or the route is wrong, and the full series should not start.
-python3 -u scripts/run_chains_guarded.py \
-  --dataset datasets/chains/ru/dataset_20k_17tasks.json \
-  --model qwen4-35b-a3b-ud-q4_k_xl --max-tokens 32000 --timeout 1200 \
-  --temp -1 --fp 0 --pp 0 --ids 1 \
-  --out "$OUT/smoke_chain_ru.json" > "$OUT/smoke_chain_ru.log" 2>&1
-smoke=$?
+smoke_run() {
+  python3 -u scripts/run_chains_guarded.py \
+    --dataset datasets/chains/ru/dataset_20k_17tasks.json \
+    --model qwen4-35b-a3b-ud-q4_k_xl --max-tokens "$1" --timeout 1500 \
+    --temp -1 --fp 0 --pp 0 --ids 1 \
+    --out "$OUT/smoke_chain_ru_$1.json" > "$OUT/smoke_chain_ru_$1.log" 2>&1
+}
+
+BUDGET=32000
+smoke_run $BUDGET; smoke=$?
 if [ $smoke -ne 0 ]; then
-  say "⚠️ Qwen4: smoke-задача не прошла (код $smoke). Полную серию не запускаю, смотри $OUT/smoke_chain_ru.log"
+  # Контекст пока маленький: если 32k бюджета не влезли, пробуем 16k, но об этом сообщаем.
+  BUDGET=16000
+  smoke_run $BUDGET; smoke=$?
+  [ $smoke -eq 0 ] && say "ℹ️ Qwen4: 32k не влезли в текущий контекст, серия пойдёт с бюджетом 16k."
+fi
+if [ $smoke -ne 0 ]; then
+  say "⚠️ Qwen4: smoke-задача не прошла ни на 32k, ни на 16k. Полную серию не запускаю, смотри $OUT/smoke_chain_ru_*.log"
   exit 3
 fi
 
-sh scripts/run_series_qwen4.sh >> "$OUT/series.log" 2>&1
+sh scripts/run_series_qwen4.sh "$BUDGET" >> "$OUT/series.log" 2>&1
 rc=$?
 
 count() { ls "$OUT"/*.json 2>/dev/null | wc -l | tr -d ' '; }
