@@ -158,3 +158,10 @@ while the others have two. `/tmp/series_q4km_rep2.sh` reruns the whole set at th
 settings (16k budget, model defaults, no penalties) and averages into the same row.
 
 Needs `local-only` pointed at Q4_K_M.
+
+## Parked on purpose (2026-12-07)
+
+- **Qwen4-35B-A3B in Q8** — worth one honest look later, when serving it is less painful.
+  The Q4 MoE row is measured and closed; more reasoning did not help it (see conclusions §10).
+- **Dense Qwen4** — wait for it; that is the model Denis actually wants to compare.
+- Nothing starts on its own; the owner asks first.

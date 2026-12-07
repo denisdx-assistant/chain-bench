@@ -163,3 +163,26 @@ a long noisy document.
    bound (see `docs/speed.md`).
 6. Sampling matters less than expected: a full second row at `t 0.3 · pen 0.2` moved chains
    from 47 to 45 of 75 and programs not at all — within the same noise band.
+
+## 10. Qwen4-35B-A3B (MoE) in Q4 — measured 2026-12-07
+
+Single RTX 3090, 22 GB for weights, 1M context, 32k answer budget, default sampling, guard.
+Two full series averaged: chains 29/51 (ru 8.5/17, en 10/17, zh 10.5/17), subsets 13.5/24,
+programs 8.5/20. That is below the Flash-Next Q4_K_XL row (35/51, 16/20) and below the dense
+27B Q4_K_M (35/51, 15/20), while being much faster: 115–155 t/s generation against 23–26 for
+the dense model, prefill 2.0–3.7k t/s at 20k prompts.
+
+Why it loses: on the program set the model traces the code correctly for a few steps and then
+drifts — the raw answers show wrong values taken from the comment "traps" rather than the
+executed lines. No truncation is involved: every answer ends with `finish=stop`.
+
+**More reasoning does not help.** The route exposes no reasoning-effort parameter: `reasoning_effort`
+(high/xhigh), `chat_template_kwargs.enable_thinking`, `thinking_budget`, `enable_thinking` and
+ollama's `think` are all ignored (reasoning-token counts stay inside noise). Only the prompt
+matters: `/no_think` 364 reasoning tokens, default 604, `/think` 688, and an explicit "verify every
+step twice" 1041. Run with that explicit instruction, the program set scored **5/20** against
+8.5/20 — more deliberation, worse answers, 75 % errors, still no truncation. The experiment was
+stopped there; chains were not run in that mode.
+
+Queued for later, not now: the same model in Q8, once a more convenient serving strategy exists,
+and a dense Qwen4 when it ships.
