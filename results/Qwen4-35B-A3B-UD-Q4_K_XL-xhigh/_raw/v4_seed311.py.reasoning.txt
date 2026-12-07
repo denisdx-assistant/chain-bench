@@ -1,0 +1,277 @@
+The program is huge with many comment lines (no-ops). I need to track arr through the actual code lines.
+
+Initial: arr = [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]
+
+Let me find all actual executable statements (non-comment lines) in order.
+
+Lines:
+1. `arr = [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]`
+2. Then various assignments (code_, tmp_, note_, label_, copy_) that don't modify arr.
+3. `arr[4] = acc(arr, 7) % 100`
+4. Many comments.
+5. `arr[2] += 3`
+6. ... more comments
+7. `arr[3] *= 2`
+8. ... 
+9. `t607 = str(arr[2]) + str(arr[5])`
+10. `arr[5] = int(t607) % 97`
+11. `bump_all(arr, 5)`
+12. `arr[3], arr[4] = arr[4], arr[3]`
+13. `s148 = ''.join(str(x) for x in arr)`
+14. `arr[2] = len(re.findall(r'\d', s148)) % 50`
+15. `arr[5] = acc(arr, 7) % 100`
+16. `arr[9] -= 7`
+17. `arr[9] -= 6`
+18. `bump_all(arr, 5)`
+19. `apply_twice(arr, 5, 1)`
+20. `arr[2] *= 2`
+21. `t345 = str(arr[8]) + str(arr[1])`
+22. `arr[9] = int(t345) % 97`
+23. `arr[1], arr[8] = arr[8], arr[1]`
+24. `t556 = str(arr[5]) + str(arr[8])`
+25. `arr[3] = int(t556) % 97`
+26. `bump_all(arr, 5)`
+27. `arr[6], arr[9] = arr[9], arr[6]`
+28. `s108 = ''.join(str(x) for x in arr)`
+29. `arr[1] = len(re.findall(r'\d', s108)) % 50`
+
+Let me verify by scanning the code carefully for non-comment lines after `arr = [...]`.
+
+Scanning: the code_XXX, tmp_XXX, note_XXX, label_XXX, copy_XXX assignments — these read arr but don't modify. They're fine.
+
+Then:
+```
+arr[4] = acc(arr, 7) % 100
+```
+acc(arr, 7) = sum of first 7 elements (indices 0..6).
+
+Let's compute step by step.
+
+Initial arr: [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]
+
+Step A: arr[4] = acc(arr, 7) % 100
+acc(arr,7) = 27+9+9+24+3+14+16 = let's compute: 27+9=36; +9=45; +24=69; +3=72; +14=86; +16=102. So 102 % 100 = 2.
+arr[4] = 2.
+arr = [27, 9, 9, 24, 2, 14, 16, 29, 5, 9]
+
+Step B: arr[2] += 3 → arr[2] = 12.
+arr = [27, 9, 12, 24, 2, 14, 16, 29, 5, 9]
+
+Step C: arr[3] *= 2 → arr[3] = 48.
+arr = [27, 9, 12, 48, 2, 14, 16, 29, 5, 9]
+
+Wait — I need to check whether there were any code statements between. Let me re-scan the source text for non-comment lines in order. Between `arr[4] = acc(arr, 7) % 100` and `arr[2] += 3`, all lines start with "#". Yes based on the pattern.
+
+Then between `arr[2] += 3` and `arr[3] *= 2`: all comments. Let me double check... The block after `arr[2] += 3` is all comment lines until `arr[3] *= 2`. Yes I see "arr[3] *= 2" appears after a long comment block.
+
+Then after `arr[3] *= 2`, there's a big comment block, then:
+```
+t607 = str(arr[2]) + str(arr[5])
+```
+Then comments, then
+```
+arr[5] = int(t607) % 97
+```
+
+Wait, is `arr[5] = int(t607) % 97` present? Yes: "arr[5] = int(t607) % 97" appears.
+
+t607 = str(arr[2]) + str(arr[5]) with arr[2]=12, arr[5]=14 → "12" + "14" = "1214". 1214 % 97: 97*12 = 1164. 1214-1164 = 50. So arr[5] = 50.
+
+arr = [27, 9, 12, 48, 2, 50, 16, 29, 5, 9]
+
+Then `bump_all(arr, 5)`: adds 5 to indices 0,2,4,6,8.
+arr[0]=32, arr[2]=17, arr[4]=7, arr[6]=21, arr[8]=10.
+arr = [32, 9, 17, 48, 7, 50, 21, 29, 10, 9]
+
+Then `arr[3], arr[4] = arr[4], arr[3]` → arr[3]=7, arr[4]=48.
+arr = [32, 9, 17, 7, 48, 50, 21, 29, 10, 9]
+
+Then `s148 = ''.join(str(x) for x in arr)` = "3291774850 2129 10 9" — let's write: 32,9,17,7,48,50,21,29,10,9 → "32" "9" "17" "7" "48" "50" "21" "29" "10" "9" = "3291774 8502129109"... let me just count digits. All elements are non-negative, no separators. Digits count:
+32 → 2
+9 → 1
+17 → 2
+7 → 1
+48 → 2
+50 → 2
+21 → 2
+29 → 2
+10 → 2
+9 → 1
+Total = 2+1+2+1+2+2+2+2+2+1 = 17.
+
+`arr[2] = len(re.findall(r'\d', s148)) % 50` = 17 % 50 = 17.
+arr[2] = 17 (unchanged, it was already 17).
+arr = [32, 9, 17, 7, 48, 50, 21, 29, 10, 9]
+
+Then `arr[5] = acc(arr, 7) % 100`.
+acc(arr,7) = 32+9+17+7+48+50+21 = 32+9=41; +17=58; +7=65; +48=113; +50=163; +21=184. 184 % 100 = 84.
+arr[5] = 84.
+arr = [32, 9, 17, 7, 48, 84, 21, 29, 10, 9]
+
+Then `arr[9] -= 7` → arr[9] = 2.
+Then `arr[9] -= 6` → arr[9] = -4.
+
+Hmm, wait: between these two there's a big comment block; check that they are indeed consecutive statements: yes "arr[9] -= 7" then comments then "arr[9] -= 6". Actually let me re-verify order. In the text: after `arr[5] = acc(arr, 7) % 100` there's a comment block, then `arr[9] -= 7`, then comment block, then `arr[9] -= 6`, then comments, then `bump_all(arr, 5)`.
+
+Hmm, let me re-scan carefully. Order in text:
+
+```
+arr[2] = len(re.findall(r'\d', s148)) % 50
+... comments ...
+arr[5] = acc(arr, 7) % 100
+... comments ...
+arr[9] -= 7
+... comments ...
+arr[9] -= 6
+... comments ...
+bump_all(arr, 5)
+```
+
+Yes.
+
+So arr[9] = 9 - 7 = 2; then 2 - 6 = -4.
+
+Then `bump_all(arr, 5)`: adds 5 to indices 0,2,4,6,8.
+arr[0]=37, arr[2]=22, arr[4]=53, arr[6]=26, arr[8]=15.
+arr = [37, 9, 22, 7, 53, 84, 26, 29, 15, -4]
+
+Then `apply_twice(arr, 5, 1)`: bump(arr,5,1) twice → arr[5] += 2 → 86.
+arr = [37, 9, 22, 7, 53, 86, 26, 29, 15, -4]
+
+Then `arr[2] *= 2` → arr[2] = 44.
+arr = [37, 9, 44, 7, 53, 86, 26, 29, 15, -4]
+
+Then `t345 = str(arr[8]) + str(arr[1])` = "15" + "9" = "159".
+`arr[9] = int(t345) % 97` → 159 % 97 = 62. (97*1=97; 159-97=62). So arr[9] = 62.
+arr = [37, 9, 44, 7, 53, 86, 26, 29, 15, 62]
+
+Then `arr[1], arr[8] = arr[8], arr[1]` → arr[1] = 15, arr[8] = 9.
+arr = [37, 15, 44, 7, 53, 86, 26, 29, 9, 62]
+
+Then `t556 = str(arr[5]) + str(arr[8])` = "86" + "9" = "869".
+`arr[3] = int(t556) % 97` → 869 % 97: 97*8 = 776; 869-776 = 93. So arr[3] = 93.
+arr = [37, 15, 44, 93, 53, 86, 26, 29, 9, 62]
+
+Then `bump_all(arr, 5)`: indices 0,2,4,6,8 += 5.
+arr[0]=42, arr[2]=49, arr[4]=58, arr[6]=31, arr[8]=14.
+arr = [42, 15, 49, 93, 58, 86, 31, 29, 14, 62]
+
+Then `arr[6], arr[9] = arr[9], arr[6]` → arr[6]=62, arr[9]=31.
+arr = [42, 15, 49, 93, 58, 86, 62, 29, 14, 31]
+
+Then `s108 = ''.join(str(x) for x in arr)` → digits count:
+42 → 2
+15 → 2
+49 → 2
+93 → 2
+58 → 2
+86 → 2
+62 → 2
+29 → 2
+14 → 2
+31 → 2
+Total = 20.
+
+`arr[1] = len(...) % 50` = 20.
+arr = [42, 20, 49, 93, 58, 86, 62, 29, 14, 31]
+
+Sum: 42+20 = 62; +49 = 111; +93 = 204; +58 = 262; +86 = 348; +62 = 410; +29 = 439; +14 = 453; +31 = 484.
+
+Let me double-check each step carefully.
+
+Initial: [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]
+
+Verify acc definition: acc(a, n) = a[n-1] + acc(a, n-1), base case n<=0 → 0. So acc(a,7) = a[6]+a[5]+a[4]+a[3]+a[2]+a[1]+a[0]. Yes sum of first 7.
+
+Step 1: sum first 7 = 27+9+9+24+3+14+16.
+27+9=36, 36+9=45, 45+24=69, 69+3=72, 72+14=86, 86+16=102. → 102%100 = 2. arr[4]=2. ✓
+arr: [27, 9, 9, 24, 2, 14, 16, 29, 5, 9]
+
+Step 2: arr[2] += 3 → 9+3=12. ✓
+arr: [27, 9, 12, 24, 2, 14, 16, 29, 5, 9]
+
+Step 3: arr[3] *= 2 → 48. ✓
+arr: [27, 9, 12, 48, 2, 14, 16, 29, 5, 9]
+
+Step 4: t607 = str(arr[2]) + str(arr[5]) = "12" + "14" = "1214". ✓ (arr[5] is still 14.)
+arr[5] = 1214 % 97. 97*12 = 1164. 1214-1164 = 50. ✓
+arr: [27, 9, 12, 48, 2, 50, 16, 29, 5, 9]
+
+Step 5: bump_all(arr, 5): i in range(0, 10, 2) → 0,2,4,6,8.
+arr[0]=32, arr[2]=17, arr[4]=7, arr[6]=21, arr[8]=10.
+arr: [32, 9, 17, 48, 7, 50, 21, 29, 10, 9] ✓
+
+Step 6: swap arr[3], arr[4]: arr[3]=7, arr[4]=48.
+arr: [32, 9, 17, 7, 48, 50, 21, 29, 10, 9] ✓
+
+Step 7: s148 digit count = 2+1+2+1+2+2+2+2+2+1 = 17. ✓ arr[2] = 17 % 50 = 17. Unchanged.
+
+Step 8: arr[5] = acc(arr,7)%100. Sum first 7 = 32+9+17+7+48+50+21.
+32+9=41, +17=58, +7=65, +48=113, +50=163, +21=184. → 84.
+arr: [32, 9, 17, 7, 48, 84, 21, 29, 10, 9] ✓
+
+Step 9: arr[9] -= 7 → 2. Step 10: arr[9] -= 6 → -4.
+arr: [32, 9, 17, 7, 48, 84, 21, 29, 10, -4]
+
+Step 11: bump_all(arr, 5): arr[0]=37, arr[2]=22, arr[4]=53, arr[6]=26, arr[8]=15.
+arr: [37, 9, 22, 7, 53, 84, 26, 29, 15, -4] ✓
+
+Step 12: apply_twice(arr, 5, 1) → arr[5] = 86.
+arr: [37, 9, 22, 7, 53, 86, 26, 29, 15, -4] ✓
+
+Step 13: arr[2] *= 2 → 44.
+arr: [37, 9, 44, 7, 53, 86, 26, 29, 15, -4] ✓
+
+Step 14: t345 = str(arr[8]) + str(arr[1]) = "15"+"9" = "159". arr[9] = 159 % 97 = 62.
+arr: [37, 9, 44, 7, 53, 86, 26, 29, 15, 62] ✓
+
+Step 15: swap arr[1], arr[8]: arr[1]=15, arr[8]=9.
+arr: [37, 15, 44, 7, 53, 86, 26, 29, 9, 62] ✓
+
+Step 16: t556 = str(arr[5]) + str(arr[8]) = "86"+"9" = "869". arr[3] = 869 % 97 = 93. Check: 97*8=776, 869-776=93. ✓
+arr: [37, 15, 44, 93, 53, 86, 26, 29, 9, 62] ✓
+
+Step 17: bump_all(arr, 5): arr[0]=42, arr[2]=49, arr[4]=58, arr[6]=31, arr[8]=14.
+arr: [42, 15, 49, 93, 58, 86, 31, 29, 14, 62] ✓
+
+Step 18: swap arr[6], arr[9]: arr[6]=62, arr[9]=31.
+arr: [42, 15, 49, 93, 58, 86, 62, 29, 14, 31] ✓
+
+Step 19: s108 digit count: all two-digit → 20. arr[1] = 20.
+arr: [42, 20, 49, 93, 58, 86, 62, 29, 14, 31]
+
+Sum = 42+20+49+93+58+86+62+29+14+31.
+42+20=62
+62+49=111
+111+93=204
+204+58=262
+262+86=348
+348+62=410
+410+29=439
+439+14=453
+453+31=484
+
+Now, I need to double-check that I didn't miss any executable statements. Let me carefully re-scan the source for lines not starting with '#' and not part of the initial definitions block (code_, tmp_, etc., which come before `arr[4] = acc(arr, 7) % 100`... wait, actually those come BEFORE the arr definition? Let me check ordering.
+
+The order in the file: functions defined, MANUAL, TRAP_0..TRAP_149 strings, then `arr = [27, 9, ...]`, then code_0 ... copy_799 assignments (which read arr), then comments and statements interleaved.
+
+Yes: `arr = [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]` then code_0... through note_799, then `arr[4] = acc(arr, 7) % 100`, etc.
+
+So the reading assignments don't modify arr. Good.
+
+Now I need to make sure I catch every non-comment statement in the long tail. Let me scan through the text systematically for lines starting with something other than '#'.
+
+From the given text after `arr[4] = acc(arr, 7) % 100`:
+- All lines until "arr[2] += 3" start with #. Let me verify... I'll trust scanning: The section is a long list of comment lines. I see "arr[2] += 3" appears once.
+
+Then after `arr[2] += 3`, comments until "arr[3] *= 2". Then comments until "t607 = str(arr[2]) + str(arr[5])". Then comments until "arr[5] = int(t607) % 97". Then comments until "bump_all(arr, 5)". Then comments until "arr[3], arr[4] = arr[4], arr[3]". Then comments until "s148 = ''.join(...)". Then comments until "arr[2] = len(re.findall(r'\d', s148)) % 50". Then comments until "arr[5] = acc(arr, 7) % 100". Then comments until "arr[9] -= 7". Then comments until "arr[9] -= 6". Then comments until "bump_all(arr, 5)". Then comments until "apply_twice(arr, 5, 1)". Then comments until "arr[2] *= 2". Then comments until "t345 = str(arr[8]) + str(arr[1])". Then comments until "arr[9] = int(t345) % 97". Then comments until "arr[1], arr[8] = arr[8], arr[1]". Then comments until "t556 = str(arr[5]) + str(arr[8])". Then comments until "arr[3] = int(t556) % 97". Then comments until "bump_all(arr, 5)". Then comments until "arr[6], arr[9] = arr[9], arr[6]". Then comments until "s108 = ''.join(str(x) for x in arr)". Then comments until "arr[1] = len(re.findall(r'\d', s108)) % 50". Then comments to the end.
+
+That matches my trace. Let me double-check a couple more careful things: are there really only three `bump_all(arr, 5)` calls? I see them at: after arr[5] = int(t607) % 97; after arr[9] -= 6; after arr[3] = int(t556) % 97. Yes, three occurrences of "bump_all(arr, 5)" in the code region. Let me search: "bump_all(arr, 5)" appears — first one after `arr[5] = int(t607) % 97`; second after `arr[9] -= 6`; third after `arr[3] = int(t556) % 97`. Yes.
+
+And apply_twice appears once.
+
+Final answer: ARRAY: [42, 20, 49, 93, 58, 86, 62, 29, 14, 31], SUM: 484.
+
+Double-check step where arr[1] set to 20: s108 computed AFTER the swap of arr[6],arr[9]. The elements: 42, 15, 49, 93, 58, 86, 62, 29, 14, 31 — all two digits. Yes 20 digits. arr[1] = 20 (was 15).
+
+Final sum recheck: 42+20=62, 49+93=142, 58+86=144, 62+29=91, 14+31=45. Total: 62+142=204, +144=348, +91=439, +45=484. ✓

@@ -1,0 +1,360 @@
+We need to trace the program carefully.
+
+Initial arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+Indices 0..9.
+
+Let me list executable statements (non-comment lines) in order:
+
+1. `arr[0] = acc(arr, 7) % 100`
+2. `arr[0:3] = sorted(arr[0:3])`
+3. `arr[2], arr[0] = arr[0], arr[2]`
+4. `arr[5] = acc(arr, 9) % 100`
+5. `s360 = ''.join(str(x) for x in arr)`
+6. `arr[9] = len(re.findall(r'\d', s360)) % 50`
+7. `bump_all(arr, 1)`
+8. `arr[3] -= 6`
+9. `arr[0], arr[5] = arr[5], arr[0]`
+10. `arr[5] += 9`
+11. `arr[1] *= 2`
+12. `arr[8] -= 9`
+13. `arr[7] += 2`
+14. `arr.reverse()` (first)
+15. `arr.reverse()` (second) — wait, let me check. There are several `arr.reverse()` calls. Let me count them.
+
+Looking at the code: after `arr[7] += 2` there's `arr.reverse()`, then later `arr.reverse()` again, then `arr.reverse()` a third time. Let me verify by scanning.
+
+From the text:
+```
+arr[8] -= 9
+... comments ...
+arr[7] += 2
+... comments ...
+arr.reverse()
+... comments ...
+arr.reverse()
+... comments ...
+arr.reverse()
+... comments ...
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+Let me re-scan the actual text carefully.
+
+Sequence of code lines found in order (I'll scan the provided source):
+
+- `arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]`
+- variable assignments (copy_, code_, note_, tmp_, label_) — no effect on arr.
+- `arr[0] = acc(arr, 7) % 100`
+- comments...
+- `arr[0:3] = sorted(arr[0:3])`
+- comments...
+- `arr[2], arr[0] = arr[0], arr[2]`
+- comments...
+- `arr[5] = acc(arr, 9) % 100`
+- comments...
+- `s360 = ''.join(str(x) for x in arr)`
+- comments...
+- `arr[9] = len(re.findall(r'\d', s360)) % 50`
+- comments...
+- `bump_all(arr, 1)`
+- comments...
+- `arr[3] -= 6`
+- comments...
+- `arr[0], arr[5] = arr[5], arr[0]`
+- comments...
+- `arr[5] += 9`
+- comments...
+- `arr[1] *= 2`
+- comments...
+- `arr[8] -= 9`
+- comments...
+- `arr[7] += 2`
+- comments...
+- `arr.reverse()`
+- comments...
+- `arr.reverse()`
+- comments...
+- `arr.reverse()`
+- comments...
+- `arr[5], arr[0] = arr[0], arr[5]`
+- comments...
+- `arr[6] *= 2`
+- comments...
+- `apply_twice(arr, 7, 1)`
+- comments...
+- `arr[2], arr[7] = arr[7], arr[2]`
+- comments...
+- `arr[1], arr[8] = arr[8], arr[1]`
+- comments...
+- final print
+
+Let me double-check the reverses. In the given text I see:
+
+After `arr[7] += 2`:
+```
+arr.reverse()
+```
+then a bunch of comments, then
+```
+arr.reverse()
+```
+then comments, then
+```
+arr.reverse()
+```
+then comments, then
+```
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+Hmm, let me actually re-read. In the provided code I see "arr.reverse()" occurrences. Let me search: 
+
+1. After `arr[7] += 2` block — "arr.reverse()" appears right after the comments following `arr[7] += 2`. Yes: 
+```
+# пометка: arr[6] += 44 — не выполняется
+arr.reverse()
+# временная запись: запись 879 обработана, изменений нет
+```
+
+2. Then later:
+```
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+```
+
+3. Then later:
+```
+# архив: arr[1] += 73 — не выполняется  ... 
+```
+Hmm. Let me look again more carefully at the source text between `arr[7] += 2` and `arr[5], arr[0] = arr[0], arr[5]`.
+
+Text excerpt (from the prompt):
+
+```
+arr[7] += 2
+# архив: arr[2] *= 94 — не выполняется
+...
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# временная запись: запись 879 обработана, изменений нет
+... many comments ...
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+... many comments ...
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# черновик: arr[7] *= 83 — не выполняется
+... 
+# архив: arr[1] += 73 — не выполняется
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+Yes, I recall seeing three `arr.reverse()` lines. Let me verify by scanning the prompt text for "arr.reverse()":
+
+Occurrence 1: after "arr[7] += 2" section — "arr.reverse()" followed by "# временная запись: запись 879 обработана".
+Occurrence 2: "arr.reverse()" followed by "# проверено: arr[8] = 84 — не выполняется".
+Occurrence 3: "arr.reverse()" followed by "# черновик: arr[7] *= 83 — не выполняется".
+
+Yes, three reverses. Three reverses = identity (odd number). Wait 3 reverses = net one reverse.
+
+Hmm, but I need to be careful: three reverses nets to a single reverse.
+
+Let me now confirm ordering of remaining ops after the reverses:
+- `arr[5], arr[0] = arr[0], arr[5]`
+- `arr[6] *= 2`
+- `apply_twice(arr, 7, 1)` → adds 2 to arr[7]
+- `arr[2], arr[7] = arr[7], arr[2]`
+- `arr[1], arr[8] = arr[8], arr[1]`
+
+Let me re-check the order in the source. After third reverse:
+```
+arr[5], arr[0] = arr[0], arr[5]
+...
+arr[6] *= 2
+...
+apply_twice(arr, 7, 1)
+...
+arr[2], arr[7] = arr[7], arr[2]
+...
+arr[1], arr[8] = arr[8], arr[1]
+```
+
+Yes that matches: "arr[5], arr[0] = arr[0], arr[5]" then "arr[6] *= 2" then "apply_twice(arr, 7, 1)" then "arr[2], arr[7] = arr[7], arr[2]" then "arr[1], arr[8] = arr[8], arr[1]".
+
+Now let's trace.
+
+Start: arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+indices: 0=1, 1=26, 2=28, 3=1, 4=26, 5=11, 6=29, 7=26, 8=1, 9=27
+
+Step 1: arr[0] = acc(arr,7) % 100.
+acc(arr,7) = sum of arr[0..6] = 1+26+28+1+26+11+29.
+1+26=27; +28=55; +1=56; +26=82; +11=93; +29=122.
+122 % 100 = 22.
+arr[0] = 22.
+arr = [22, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+Step 2: arr[0:3] = sorted(arr[0:3]) → sorted([22,26,28]) = [22,26,28]. No change.
+arr unchanged.
+
+Step 3: arr[2], arr[0] = arr[0], arr[2] → arr[2]=22, arr[0]=28.
+arr = [28, 26, 22, 1, 26, 11, 29, 26, 1, 27]
+
+Step 4: arr[5] = acc(arr, 9) % 100 = sum(arr[0..8]) % 100.
+sum of arr[0..8] = 28+26+22+1+26+11+29+26+1.
+28+26=54; +22=76; +1=77; +26=103; +11=114; +29=143; +26=169; +1=170.
+170 % 100 = 70.
+arr[5] = 70.
+arr = [28, 26, 22, 1, 26, 70, 29, 26, 1, 27]
+
+Step 5: s360 = ''.join(str(x) for x in arr) = "28" + "26" + "22" + "1" + "26" + "70" + "29" + "26" + "1" + "27" = "28262 2..." let's write: "28","26","22","1","26","70","29","26","1","27" concatenated = "28262212670292 6127"? Let me carefully: 
+"28" → 2 chars
+"26" → 2
+"22" → 2
+"1" → 1
+"26" → 2
+"70" → 2
+"29" → 2
+"26" → 2
+"1" → 1
+"27" → 2
+Total = 2*8 + 1*2 = 18.
+
+Step 6: arr[9] = len(re.findall(r'\d', s360)) % 50 = 18 % 50 = 18.
+arr = [28, 26, 22, 1, 26, 70, 29, 26, 1, 18]
+
+Step 7: bump_all(arr, 1): for i in range(0, len(a), 2) → indices 0,2,4,6,8, each += 1.
+arr[0]=29, arr[2]=23, arr[4]=27, arr[6]=30, arr[8]=2.
+arr = [29, 26, 23, 1, 27, 70, 30, 26, 2, 18]
+
+Step 8: arr[3] -= 6 → 1-6 = -5.
+arr = [29, 26, 23, -5, 27, 70, 30, 26, 2, 18]
+
+Step 9: arr[0], arr[5] = arr[5], arr[0] → arr[0]=70, arr[5]=29.
+arr = [70, 26, 23, -5, 27, 29, 30, 26, 2, 18]
+
+Step 10: arr[5] += 9 → 29+9=38.
+arr = [70, 26, 23, -5, 27, 38, 30, 26, 2, 18]
+
+Step 11: arr[1] *= 2 → 52.
+arr = [70, 52, 23, -5, 27, 38, 30, 26, 2, 18]
+
+Step 12: arr[8] -= 9 → 2-9 = -7.
+arr = [70, 52, 23, -5, 27, 38, 30, 26, -7, 18]
+
+Step 13: arr[7] += 2 → 28.
+arr = [70, 52, 23, -5, 27, 38, 30, 28, -7, 18]
+
+Steps 14-16: three reverses → net reverse.
+Reversed: [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+
+Let me do it step by step to be safe:
+After first reverse: [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+After second reverse: [70, 52, 23, -5, 27, 38, 30, 28, -7, 18]
+After third reverse: [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+
+Step 17: arr[5], arr[0] = arr[0], arr[5] → arr[5]=18, arr[0]=38.
+arr = [38, -7, 28, 30, 38, 18, -5, 23, 52, 70]
+
+Wait: current arr = [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]. arr[0]=18, arr[5]=27.
+Swap: arr[5] = 18, arr[0] = 27.
+arr = [27, -7, 28, 30, 38, 18, -5, 23, 52, 70]
+
+Step 18: arr[6] *= 2 → -5*2 = -10.
+arr = [27, -7, 28, 30, 38, 18, -10, 23, 52, 70]
+
+Step 19: apply_twice(arr, 7, 1) → arr[7] += 1 twice → +2 → 25.
+arr = [27, -7, 28, 30, 38, 18, -10, 25, 52, 70]
+
+Step 20: arr[2], arr[7] = arr[7], arr[2] → arr[2]=25, arr[7]=28.
+arr = [27, -7, 25, 30, 38, 18, -10, 28, 52, 70]
+
+Step 21: arr[1], arr[8] = arr[8], arr[1] → arr[1]=52, arr[8]=-7.
+arr = [27, 52, 25, 30, 38, 18, -10, 28, -7, 70]
+
+Sum: 27+52 = 79; +25 = 104; +30 = 134; +38 = 172; +18 = 190; -10 = 180; +28 = 208; -7 = 201; +70 = 271.
+
+Sum = 271.
+
+Let me double check step 1 (acc) and re-verify everything.
+
+Initial arr: [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]. Sum of first 7 elements (indices 0-6): 1,26,28,1,26,11,29 → 1+26=27, +28=55, +1=56, +26=82, +11=93, +29=122. Yes 122 → 22.
+
+Now verify no other non-comment code lines exist that I missed. The big blocks are all comments except these. Also there were assignments like copy_0 = arr[0], etc., and code_, note_, tmp_, label_ variables which don't modify arr. Let's confirm none of them assign to arr. e.g., "tmp_6 = arr[6] + 30" — just reads. Yes.
+
+Also `MANUAL` string is never applied. TRAP_* are unused strings. mix() and bump() unused except apply_twice uses bump.
+
+So final: arr = [27, 52, 25, 30, 38, 18, -10, 28, -7, 70], sum = 271.
+
+Let me double-check the third reverse claim more carefully by re-reading that portion of the source. I'll scan for "reverse".
+
+In the prompt: after "arr[7] += 2" and lots of comments, I see:
+```
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# временная запись: запись 879 обработана, изменений нет
+```
+Yes.
+
+Then later:
+```
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+```
+Yes.
+
+Then later:
+```
+# архив: arr[1] += 73 — не выполняется
+arr.reverse()
+# черновик: arr[7] *= 83 — не выполняется
+```
+Yes.
+
+Then after the third reverse's comments:
+```
+# архив: arr[1] += 73 — не выполняется
+arr[5], arr[0] = arr[0], arr[5]
+```
+Hmm, in the text after the third block of comments I see "arr[5], arr[0] = arr[0], arr[5]". Let me check the actual prompt: after the second reverse block ends with "# отладка: arr[8], arr[4] = arr[4], arr[8] — не выполняется" then "arr.reverse()" then "# черновик: arr[7] *= 83 — не выполняется"... and then eventually "arr[5], arr[0] = arr[0], arr[5]" appears after "# архив: arr[1] += 73 — не выполняется". Yes I see in the prompt:
+
+```
+# архив: arr[1] += 73 — не выполняется
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+Correct.
+
+Then after that, "arr[6] *= 2" appears after "# пометка: arr[2] += 75 — не выполняется". Yes.
+
+Then "apply_twice(arr, 7, 1)".
+
+Then "arr[2], arr[7] = arr[7], arr[2]" after "# архив: запись 639 обработана...". Yes I see near end: "arr[2], arr[7] = arr[7], arr[2]".
+
+Then "arr[1], arr[8] = arr[8], arr[1]" near the very end.
+
+Great, that's consistent with what I traced.
+
+Now let me double check sum once more: [27, 52, 25, 30, 38, 18, -10, 28, -7, 70].
+27+52=79
+79+25=104
+104+30=134
+134+38=172
+172+18=190
+190-10=180
+180+28=208
+208-7=201
+201+70=271
+
+Sum = 271.
+
+Note: The MANUAL string and TRAP entries are traps designed to distract. Also note that arr[3] = -5 is fine.
+
+Let me double-check step 6: len of digit count in s360. s360 built from arr at that point: [28, 26, 22, 1, 26, 70, 29, 26, 1, 27]. Wait — step 5 happens after step 4 where arr[5]=70. Yes. So strings: "28","26","22","1","26","70","29","26","1","27" = 2+2+2+1+2+2+2+2+1+2 = 16? Let me recount: that's 10 numbers. Eight of them have 2 digits and two have 1 digit: 8*2=16, +2*1=2 → total 18. Which ones are 1-digit? arr[3]=1 and arr[8]=1. Yes two of them. So 8 two-digit numbers: 28,26,22,26,70,29,26,27 → that's 8. Total = 16+2 = 18. Good. 18 % 50 = 18.
+
+All digits are digits (no negative numbers at this point), so findall count = 18. Good.
+
+Final answer.
