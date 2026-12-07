@@ -52,10 +52,11 @@ cap, R aborted by the loop guard, · task not in this set.
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · zh · 16k · default | 73s ✓ | 149s ✓ | 22s ✓ | 22s ✓ | 24s ✓ | 23s ✓ | 263s ✓ | 56s ✓ | 84s ✓ | 66s ✓ | 127s ✗ | 284s ✓ | 246s ✗ | 176s ✓ | 82s ✓ | 86s ✓ | 344s ✗ | 14/17 |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · zh · 32k · rerun | 196s ✗ | 157s ✓ | 14s ✓ | 13s ✓ | 13s ✓ | 13s ✓ | 128s ✓ | 58s ✓ | 90s ✓ | 64s ✓ | 205s ✗ | 150s ✓ | 224s ✗ | 180s ✓ | 64s ✓ | 59s ✓ | 287s ✗ | 13/17 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · en · 32k · default | 19s ✓ | 59s ✗ | 8s ✓ | 6s ✓ | 6s ✓ | 5s ✓ | 93s ✓ | 6s ✓ | 9s ✗ | 6s ✓ | 10s ✗ | 6s ✓ | 42s ✗ | 79s ✗ | 18s ✗ | 11s ✗ | 94s ✗ | 9/17 |
-| Qwen4-35B-A3B-UD-Q4_K_XL · en · 32k · rerun | 7s ✓ | 166s ✓ | 8s ✓ | 5s ✓ | 7s ✓ | 5s ✓ | 26s ✗ | 6s ✓ | 19s ✗ | 98s ✗ | 34s ✓ | 9s ✓ | 25s ✗ | · | · | · | · | 9/13 (partial 13/17) |
+| Qwen4-35B-A3B-UD-Q4_K_XL · en · 32k · rerun | 7s ✓ | 166s ✓ | 8s ✓ | 5s ✓ | 7s ✓ | 5s ✓ | 26s ✗ | 6s ✓ | 19s ✗ | 98s ✗ | 34s ✓ | 9s ✓ | 25s ✗ | 18s ✗ | 18s ✓ | 12s ✓ | 17s ✗ | 11/17 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · ru · 32k · default | 1s ✓ | 53s ✗ | 8s ✓ | 8s ✓ | 8s ✓ | 7s ✓ | 76s ✗ | 10s ✓ | 14s ✗ | 6s ✗ | 14s ✓ | 11s ✗ | 37s ✗ | 42s ✗ | 17s ✓ | 35s ✓ | 135s ✗ | 9/17 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · ru · 32k · rerun | 19s ✓ | 32s ✗ | 10s ✓ | 10s ✓ | 10s ✓ | 7s ✓ | 38s ✗ | 9s ✓ | 12s ✓ | 6s ✗ | 11s ✗ | 14s ✗ | 25s ✗ | 80s ✗ | 19s ✓ | 30s ✗ | 36s ✗ | 8/17 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · default | 24s ✓ | 18s ✓ | 3s ✓ | 3s ✓ | 4s ✓ | 2s ✓ | 54s ✗ | 8s ✓ | 37s ✗ | 6s ✓ | 37s ✓ | 8s ✗ | 16s ✗ | 49s ✓ | 12s ✗ | 18s ✓ | 109s ✗ | 11/17 |
+| Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · rerun | 6s ✓ | 7s ✗ | 2s ✓ | 2s ✓ | 2s ✓ | 2s ✓ | 47s ✗ | 4s ✓ | 12s ✗ | 4s ✓ | 19s ✓ | 8s ✗ | 58s ✗ | 62s ✓ | 55s ✗ | 23s ✓ | 80s ✗ | 10/17 |
 | Ripple-65B-Preview-Q6_K · en · 16k · default | 174s ✓ | 514s ✓ | 8s ✓ | 14s ✓ | 11s ✓ | 11s ✓ | 1180s ✓ | 18s ✓ | 247s ✗ | 38s ✓ | 370s ✗ | 1692s L | 1017s ✗ | 586s ✓ | 215s ✓ | 757s ✓ | 405sw R | 12/17 |
 | deepseek-v4.1-flash · en · 16k · default | 4sw ✓ | 36sw ✗ | 1sw ✓ | 1sw ✓ | 2sw ✓ | 1sw ✓ | 72sw ✓ | 2sw ✓ | 16sw ✗ | 3sw ✓ | 50sw ✗ | 57sw ✗ | 48sw ✗ | 67sw ✓ | 5sw ✓ | 12sw ✓ | 47sw ✓ | 12/17 |
 | gemma-4-31B-it-UD-Q8_K_XL · en · 16k · default | 17s ✓ | 25s ✓ | 5s ✓ | 7s ✓ | 6s ✓ | 6s ✓ | 115s ✗ | 7s ✓ | 97s ✗ | 7s ✓ | 33s ✗ | 131s ✗ | 80s ✗ | 86s ✗ | 15s ✓ | 20s ✗ | 43s ✗ | 9/17 |
@@ -109,8 +110,11 @@ cap, R aborted by the loop guard, · task not in this set.
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · zh · 16k · 8tasks | 43s ✓ | 34s ✓ | 23s ✓ | 22s ✓ | 86s ✗ | 45s ✓ | 83s ✗ | 256s ✓ | 6/8 |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · zh · 32k · rerun_8tasks | 32s ✓ | 14s ✓ | 13s ✓ | 12s ✓ | 75s ✗ | 51s ✓ | 28s ✗ | 96s ✓ | 6/8 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · en · 32k · 8tasks | 5s ✓ | 5s ✓ | 5s ✓ | 5s ✓ | 7s ✗ | 7s ✗ | 8s ✗ | 23s ✗ | 4/8 |
+| Qwen4-35B-A3B-UD-Q4_K_XL · en · 32k · 8tasks_rerun | 3s ✓ | 3s ✓ | 2s ✓ | 6s ✓ | 6s ✗ | 3s ✗ | 8s ✗ | 32s ✗ | 4/8 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · ru · 32k · 8tasks | 13s ✓ | 7s ✓ | 7s ✓ | 7s ✓ | 10s ✗ | 9s ✓ | 10s ✗ | 47s ✓ | 6/8 |
+| Qwen4-35B-A3B-UD-Q4_K_XL · ru · 32k · 8tasks_rerun | 2s ✓ | 4s ✓ | 1s ✓ | 2s ✓ | 6s ✗ | 4s ✗ | 5s ✗ | 19s ✗ | 4/8 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · 8tasks | 13s ✓ | 6s ✓ | 3s ✓ | 3s ✓ | 7s ✗ | 6s ✗ | 6s ✗ | 39s ✓ | 5/8 |
+| Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · 8tasks_rerun | 4s ✓ | 3s ✓ | 3s ✗ | 2s ✓ | 7s ✗ | 5s ✗ | · | · | 3/6 (partial 6/8) |
 | gemma-4-31B-it-UD-Q8_K_XL · en · 16k · 8tasks | 18s ✓ | 5s ✓ | 6s ✓ | 7s ✓ | 76s ✗ | 7s ✗ | 41s ✗ | 131s ✗ | 4/8 |
 | gemma-4-31B-it-UD-Q8_K_XL · ru · 16k · 8tasks | 24s ✓ | 7s ✓ | 6s ✓ | 7s ✓ | 22s ✗ | 12s ✗ | 29s ✗ | 50s ✓ | 5/8 |
 | gemma-4-31B-it-UD-Q8_K_XL · zh · 16k · 8tasks | 55s ✓ | 10s ✓ | 6s ✓ | 6s ✓ | 35s ✗ | 15s ✗ | 26s ✗ | 76s ✓ | 5/8 |
