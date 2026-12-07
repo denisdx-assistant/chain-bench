@@ -1,0 +1,199 @@
+We need to simulate the program. Let's carefully extract the actual executed statements (non-comment lines).
+
+Initial arr = [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]
+
+Let me list executed code lines in order:
+
+1. Many assignments of code_x, tmp_x, note_x, label_x, copy_x — these don't modify arr. But some capture values used later (t607, s148, t345, t556, s108). Let's track.
+
+Actually the only arr-modifying statements are those not commented out. Let me scan through the file for non-comment lines after the initial block.
+
+From the listing, after all the code_x/tmp_x/... assignments, the following non-comment statements appear (I need to find them):
+
+- `arr[4] = acc(arr, 7) % 100`
+- `arr[2] += 3`
+- `arr[3] *= 2`
+- `t607 = str(arr[2]) + str(arr[5])`
+- `arr[5] = int(t607) % 97`
+- `bump_all(arr, 5)`
+- `arr[3], arr[4] = arr[4], arr[3]`
+- `s148 = ''.join(str(x) for x in arr)`
+- `arr[2] = len(re.findall(r'\d', s148)) % 50`
+- `arr[5] = acc(arr, 7) % 100`
+- `arr[9] -= 7`
+- `arr[9] -= 6`
+- `bump_all(arr, 5)`
+- `arr[2] += 2`
+- `apply_twice(arr, 5, 1)`
+- `arr[2] *= 2`
+- `t345 = str(arr[8]) + str(arr[1])`
+- `arr[9] = int(t345) % 97`
+- `arr[1], arr[8] = arr[8], arr[1]`
+- `t556 = str(arr[5]) + str(arr[8])`
+- `arr[3] = int(t556) % 97`
+- `bump_all(arr, 5)`
+- `arr[6], arr[9] = arr[9], arr[6]`
+- `s108 = ''.join(str(x) for x in arr)`
+- `arr[1] = len(re.findall(r'\d', s108)) % 50`
+
+Also `mix` isn't called. `acc` defined. Note MANUAL and TRAP arrays are never applied.
+
+Let's compute.
+
+Initial: arr = [27, 9, 9, 24, 3, 14, 16, 29, 5, 9]
+Indices:    0   1  2   3  4   5   6   7  8  9
+
+Step 1: arr[4] = acc(arr,7) % 100.
+acc(arr,7) = sum of arr[0..6] = 27+9+9+24+3+14+16 = 102. 
+27+9=36, +9=45, +24=69, +3=72, +14=86, +16=102. Yes 102.
+102 % 100 = 2. arr[4] = 2.
+arr = [27, 9, 9, 24, 2, 14, 16, 29, 5, 9]
+
+Step 2: arr[2] += 3 → arr[2] = 12.
+arr = [27, 9, 12, 24, 2, 14, 16, 29, 5, 9]
+
+Step 3: arr[3] *= 2 → arr[3] = 48.
+arr = [27, 9, 12, 48, 2, 14, 16, 29, 5, 9]
+
+Step 4: t607 = str(arr[2]) + str(arr[5]) = "12" + "14" = "1214".
+Step 5: arr[5] = int("1214") % 97 = 1214 mod 97. 97*12 = 1164. 1214-1164 = 50. So arr[5] = 50.
+arr = [27, 9, 12, 48, 2, 50, 16, 29, 5, 9]
+
+Step 6: bump_all(arr, 5): adds 5 to indices 0,2,4,6,8.
+arr[0]=32, arr[2]=17, arr[4]=7, arr[6]=21, arr[8]=10.
+arr = [32, 9, 17, 48, 7, 50, 21, 29, 10, 9]
+
+Step 7: arr[3], arr[4] = arr[4], arr[3] → arr[3]=7, arr[4]=48.
+arr = [32, 9, 17, 7, 48, 50, 21, 29, 10, 9]
+
+Step 8: s148 = ''.join(str(x) for x in arr) = "32" + "9" + "17" + "7" + "48" + "50" + "21" + "29" + "10" + "9"
+Let's count digits: 32(2) + 9(1)=3 + 17(2)=5 + 7(1)=6 + 48(2)=8 + 50(2)=10 + 21(2)=12 + 29(2)=14 + 10(2)=16 + 9(1)=17. Total 17 digits.
+
+Step 9: arr[2] = len % 50 = 17 % 50 = 17. So arr[2] stays 17.
+arr unchanged: [32, 9, 17, 7, 48, 50, 21, 29, 10, 9]
+
+Step 10: arr[5] = acc(arr,7) % 100 = sum of arr[0..6] = 32+9+17+7+48+50+21 = 
+32+9=41, +17=58, +7=65, +48=113, +50=163, +21=184. 184 % 100 = 84. arr[5] = 84.
+arr = [32, 9, 17, 7, 48, 84, 21, 29, 10, 9]
+
+Step 11: arr[9] -= 7 → arr[9] = 2.
+arr = [32, 9, 17, 7, 48, 84, 21, 29, 10, 2]
+
+Step 12: arr[9] -= 6 → arr[9] = -4.
+arr = [32, 9, 17, 7, 48, 84, 21, 29, 10, -4]
+
+Step 13: bump_all(arr, 5): indices 0,2,4,6,8 +=5.
+arr[0]=37, arr[2]=22, arr[4]=53, arr[6]=26, arr[8]=15.
+arr = [37, 9, 22, 7, 53, 84, 26, 29, 15, -4]
+
+Step 14: arr[2] += 2 → 24.
+arr = [37, 9, 24, 7, 53, 84, 26, 29, 15, -4]
+
+Step 15: apply_twice(arr, 5, 1): arr[5] += 1 twice → arr[5] = 86.
+arr = [37, 9, 24, 7, 53, 86, 26, 29, 15, -4]
+
+Step 16: arr[2] *= 2 → 48.
+arr = [37, 9, 48, 7, 53, 86, 26, 29, 15, -4]
+
+Step 17: t345 = str(arr[8]) + str(arr[1]) = "15" + "9" = "159".
+Step 18: arr[9] = int("159") % 97 = 159 - 97 = 62. arr[9] = 62.
+arr = [37, 9, 48, 7, 53, 86, 26, 29, 15, 62]
+
+Step 19: arr[1], arr[8] = arr[8], arr[1] → arr[1]=15, arr[8]=9.
+arr = [37, 15, 48, 7, 53, 86, 26, 29, 9, 62]
+
+Step 20: t556 = str(arr[5]) + str(arr[8]) = "86" + "9" = "869".
+Step 21: arr[3] = int("869") % 97. 97*8 = 776; 869-776 = 93. So arr[3] = 93.
+arr = [37, 15, 48, 93, 53, 86, 26, 29, 9, 62]
+
+Step 22: bump_all(arr, 5): indices 0,2,4,6,8 +=5.
+arr[0]=42, arr[2]=53, arr[4]=58, arr[6]=31, arr[8]=14.
+arr = [42, 15, 53, 93, 58, 86, 31, 29, 14, 62]
+
+Step 23: arr[6], arr[9] = arr[9], arr[6] → arr[6]=62, arr[9]=31.
+arr = [42, 15, 53, 93, 58, 86, 62, 29, 14, 31]
+
+Step 24: s108 = ''.join(str(x) for x in arr).
+Digits: 42(2)=2, 15(2)=4, 53(2)=6, 93(2)=8, 58(2)=10, 86(2)=12, 62(2)=14, 29(2)=16, 14(2)=18, 31(2)=20. Total = 20.
+
+Step 25: arr[1] = 20 % 50 = 20.
+arr = [42, 20, 53, 93, 58, 86, 62, 29, 14, 31]
+
+Sum: 42+20 = 62; +53 = 115; +93 = 208; +58 = 266; +86 = 352; +62 = 414; +29 = 443; +14 = 457; +31 = 488.
+
+Let me double-check I haven't missed any executed statement. Let me re-scan the code text for non-comment lines between the big variable block and the end.
+
+The initial block: from code_0 through note_799 — all assignments to temp variables. Then:
+`arr[4] = acc(arr, 7) % 100` ✓
+comments...
+`arr[2] += 3` ✓
+comments...
+`arr[3] *= 2` ✓
+comments...
+`t607 = str(arr[2]) + str(arr[5])` ✓
+comments...
+`arr[5] = int(t607) % 97` ✓
+comments...
+`bump_all(arr, 5)` ✓
+comments...
+`arr[3], arr[4] = arr[4], arr[3]` ✓
+comments...
+`s148 = ''.join(str(x) for x in arr)` ✓
+comments...
+`arr[2] = len(re.findall(r'\d', s148)) % 50` ✓
+comments...
+`arr[5] = acc(arr, 7) % 100` ✓
+comments...
+`arr[9] -= 7` ✓
+comments...
+`arr[9] -= 6` ✓
+comments...
+`bump_all(arr, 5)` ✓
+comments...
+`arr[2] += 2` ✓
+comments...
+`apply_twice(arr, 5, 1)` ✓
+comments...
+`arr[2] *= 2` ✓
+comments...
+`t345 = str(arr[8]) + str(arr[1])` ✓
+comments...
+`arr[9] = int(t345) % 97` ✓
+comments...
+`arr[1], arr[8] = arr[8], arr[1]` ✓
+comments...
+`t556 = str(arr[5]) + str(arr[8])` ✓
+comments...
+`arr[3] = int(t556) % 97` ✓
+comments...
+`bump_all(arr, 5)` ✓
+comments...
+`arr[6], arr[9] = arr[9], arr[6]` ✓
+comments...
+`s108 = ''.join(str(x) for x in arr)` ✓
+comments...
+`arr[1] = len(re.findall(r'\d', s108)) % 50` ✓
+comments...
+
+That matches. 
+
+Double-check step: at step 9, arr[2] was 17 and new value 17 — no change. Good.
+
+Final: ARRAY: [42, 20, 53, 93, 58, 86, 62, 29, 14, 31], SUM: 488.
+
+Wait — need to double check t345 = str(arr[8]) + str(arr[1]) at that point. After step 16: arr = [37, 9, 48, 7, 53, 86, 26, 29, 15, -4]. arr[8]=15, arr[1]=9. Yes "159". 159 % 97 = 62. ✓
+
+t556: after step 19, arr[5]=86, arr[8]=9 → "869". 869 % 97: 97*8=776, remainder 93. ✓
+
+Also verify step 5 t607: at that point arr[2]=12 (after +=3), arr[5]=14. "1214" % 97 = 50. 97*12=1164, 1214-1164=50 ✓.
+
+Sum check: 42+20+53+93+58+86+62+29+14+31.
+42+20=62
+62+53=115
+115+93=208
+208+58=266
+266+86=352
+352+62=414
+414+29=443
+443+14=457
+457+31=488 ✓
