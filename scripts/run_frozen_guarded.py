@@ -26,6 +26,12 @@ BASE = (os.environ.get("CHAIN_BENCH_ENDPOINT")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from guard import ask_guarded
 
+# A reasoning-effort knob does not exist on the local route: reasoning_effort, thinking_budget,
+# chat_template_kwargs and ollama's `think` are all ignored. What does move the model is an
+# explicit prefix, so a "deep" variant is a different prompt, not a different server setting,
+# and its rows are labelled separately.
+REASON_PREFIX = os.environ.get("CHAIN_BENCH_REASON_PREFIX", "")
+
 QUESTION = ("\n\nQuestion: name the final array arr after running this program and its sum. "
             "Answer strictly as:\nARRAY: [numbers, comma separated]\nSUM: number")
 
@@ -168,7 +174,8 @@ def main():
             raise SystemExit("schema error in %s: expected_array/array missing; refusing to score"
                              % os.path.basename(stem))
         for _attempt in range(3):
-            out = ask_guarded(code + QUESTION, a.model, max_tokens=a.max_tokens,
+            _prompt = (REASON_PREFIX + "\n\n" + code + QUESTION) if REASON_PREFIX else (code + QUESTION)
+            out = ask_guarded(_prompt, a.model, max_tokens=a.max_tokens,
                               timeout=a.timeout, temperature=TEMP_DEFAULT,
                               frequency_penalty=a.fp, presence_penalty=a.pp,
                               top_p=a.top_p, min_p=a.min_p, repeat_penalty=a.repeat_penalty,
