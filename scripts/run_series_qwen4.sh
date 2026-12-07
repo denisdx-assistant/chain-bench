@@ -10,6 +10,8 @@ FOLDER="Qwen4-35B-A3B-UD-Q4_K_XL"
 # run, and file names carry it so rows with different budgets are never mixed.
 PBUDGET="${1:-32000}"
 TAG="32k"; [ "$PBUDGET" = "16000" ] && TAG="16k"
+# Второй прогон для усреднения идёт с суффиксом, файлы не перезаписываются.
+SUF="${2:-}"
 export CHAIN_BENCH_ENDPOINT="http://192.168.1.110:21434"
 
 LOCK="results/.series.lock"
@@ -33,7 +35,7 @@ run_chains() {
 }
 
 run_programs() {
-  f="$OUT/programs_v4_${TAG}.json"
+  f="$OUT/programs_v4_${TAG}${SUF}.json"
   if [ -f "$f" ]; then echo "skip programs"; return 0; fi
   echo "=== $(date '+%H:%M') start programs"
   python3 -u scripts/run_frozen_guarded.py --dir datasets/programs/v4 $COMMON --out "$f" > "${f%.json}.log" 2>&1
@@ -41,10 +43,10 @@ run_programs() {
 }
 
 for L in ru en zh; do
-  run_chains "chains_${L}_20k_${TAG}.json" "datasets/chains/$L/dataset_20k_17tasks.json" "full 17 $L"
+  run_chains "chains_${L}_20k_${TAG}${SUF}.json" "datasets/chains/$L/dataset_20k_17tasks.json" "full 17 $L"
 done
 for L in ru en zh; do
-  run_chains "chains_${L}_20k_${TAG}_8tasks.json" "datasets/chains/$L/dataset_20k_8tasks.json" "subset 8 $L"
+  run_chains "chains_${L}_20k_${TAG}_8tasks${SUF}.json" "datasets/chains/$L/dataset_20k_8tasks.json" "subset 8 $L"
 done
 run_programs
 echo "=== $(date '+%H:%M') series finished"
