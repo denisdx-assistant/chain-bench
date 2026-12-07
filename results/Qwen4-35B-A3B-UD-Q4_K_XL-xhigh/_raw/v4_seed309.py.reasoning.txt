@@ -1,0 +1,167 @@
+We need to trace only the actual executable lines, ignoring comments.
+
+Start: arr = [3, 10, 1, 5, 7, 29, 29, 8, 7, 8]
+
+All those tmp_/code_/note_ assignments don't modify arr.
+
+Then MANUAL block? Wait — MANUAL is a string; it's not executed. It's just a string variable. So arr2 = arr ... let's check: there's `arr2 = arr` line after the manual string. Yes, `arr2 = arr` appears (aliasing).
+
+Let me list executable operations in order:
+
+1. arr2 = arr (alias)
+... many comments ...
+2. `bump_all(arr, 4)` — adds 4 to even indices (0,2,4,6,8).
+3. `arr.reverse()`
+4. `arr[0] += 8`
+5. `arr[1] -= 8`
+6. `bump_all(arr, 1)` — adds 1 to indices 0,2,4,6,8
+7. `arr.reverse()`
+8. `arr[8] *= 2`
+9. `arr[9] += 8`
+10. `apply_twice(arr, 0, 5)` — bump twice: arr[0] += 10
+11. `arr.reverse()`
+12. `arr[5] *= 2`
+13. `arr2 = arr`
+14. `arr2[7] += 5`
+15. `bump_all(arr, 1)`
+16. `arr[7] += 8`
+17. `arr[3], arr[9] = arr[9], arr[3]`
+18. `arr[4] -= 6`
+19. t990 = str(arr[3]) + str(arr[3])
+20. `arr[4] = int(t990) % 97`
+21. `arr[7], arr[5] = arr[5], arr[7]`
+22. `arr2 = arr`
+23. `arr2[5] += 1`
+24. `arr[2] -= 3`
+Print arr and sum.
+
+Let me carefully find the order in the source. Let me re-scan the source in order for non-comment statements after the tmp block.
+
+Order as they appear:
+- `bump_all(arr, 4)` appears before `arr.reverse()` (the first reverse). Yes: "bump_all(arr, 4)" then later "arr.reverse()". Then "arr[0] += 8". Then "arr[1] -= 8". Then "bump_all(arr, 1)". Then "arr[8] *= 2". Then "arr[9] += 8". Then "apply_twice(arr, 0, 5)". Then "arr.reverse()". Then "arr[5] *= 2". Then "arr2 = arr". Then "arr2[7] += 5". Then "bump_all(arr, 1)". Then "arr[7] += 8". Then "arr[3], arr[9] = arr[9], arr[3]". Then "arr[4] -= 6". Then "t990 = ...". Then "arr[4] = int(t990) % 97". Then "arr[7], arr[5] = arr[5], arr[7]". Then "arr2 = arr". Then "arr2[5] += 1". Then "arr[2] -= 3".
+
+Wait, I need to check the order: after "arr[2] -= 3" appears near the end. Let me verify sequence in the text: 
+
+After `arr[7], arr[5] = arr[5], arr[7]` there's `arr2 = arr`, then comments, then `arr2[5] += 1`, then comments, then `arr[2] -= 3`, then more comments, then print.
+
+Yes. Now trace.
+
+Initial: [3, 10, 1, 5, 7, 29, 29, 8, 7, 8]
+
+bump_all(arr,4): indices 0,2,4,6,8 += 4 → [7, 10, 5, 5, 11, 29, 33, 8, 11, 8]
+
+reverse: [11, 8, 33, 29, 11, 5, 5, 10, 7, 7]
+
+arr[0] += 8 → [19, 8, 33, 29, 11, 5, 5, 10, 7, 7]
+
+arr[1] -= 8 → [19, 0, 33, 29, 11, 5, 5, 10, 7, 7]
+
+bump_all(arr,1): indices 0,2,4,6,8 +=1 → [20, 0, 34, 29, 12, 5, 6, 10, 8, 7]
+
+arr[8] *= 2 → [20, 0, 34, 29, 12, 5, 6, 10, 16, 7]
+
+arr[9] += 8 → [20, 0, 34, 29, 12, 5, 6, 10, 16, 15]
+
+apply_twice(arr,0,5): arr[0] += 10 → [30, 0, 34, 29, 12, 5, 6, 10, 16, 15]
+
+reverse: [15, 16, 6, 12, 29, 34, 0, 30, 0, 20]
+
+Wait reverse of [30, 0, 34, 29, 12, 5, 6, 10, 16, 15] = [15, 16, 10, 6, 5, 12, 29, 34, 0, 30].
+
+Let me redo: original list indices 0..9: 30,0,34,29,12,5,6,10,16,15. Reversed: 15,16,10,6,5,12,29,34,0,30.
+
+So arr = [15, 16, 10, 6, 5, 12, 29, 34, 0, 30].
+
+arr[5] *= 2 → arr[5] = 24 → [15, 16, 10, 6, 5, 24, 29, 34, 0, 30]
+
+arr2 = arr (alias same object).
+
+arr2[7] += 5 → arr[7] = 39 → [15, 16, 10, 6, 5, 24, 29, 39, 0, 30]
+
+bump_all(arr,1): indices 0,2,4,6,8 +=1 → [16, 16, 11, 6, 6, 24, 30, 39, 1, 30]
+
+arr[7] += 8 → arr[7] = 47 → [16, 16, 11, 6, 6, 24, 30, 47, 1, 30]
+
+swap arr[3], arr[9]: arr[3]=30, arr[9]=6 → [16, 16, 11, 30, 6, 24, 30, 47, 1, 6]
+
+arr[4] -= 6 → arr[4] = 0 → [16, 16, 11, 30, 0, 24, 30, 47, 1, 6]
+
+t990 = str(arr[3]) + str(arr[3]) = "30" + "30" = "3030". int = 3030. 3030 % 97: 97*31 = 3007. 3030-3007 = 23. So arr[4] = 23 → [16, 16, 11, 30, 23, 24, 30, 47, 1, 6]
+
+arr[7], arr[5] = arr[5], arr[7]: arr[7]=24, arr[5]=47 → [16, 16, 11, 30, 23, 47, 30, 24, 1, 6]
+
+arr2 = arr (alias again)
+
+arr2[5] += 1 → arr[5] = 48 → [16, 16, 11, 30, 23, 48, 30, 24, 1, 6]
+
+arr[2] -= 3 → arr[2] = 8 → [16, 16, 8, 30, 23, 48, 30, 24, 1, 6]
+
+Sum: 16+16=32; +8=40; +30=70; +23=93; +48=141; +30=171; +24=195; +1=196; +6=202.
+
+Sum = 202.
+
+Let me double-check each step by re-reading the source order once more for correctness of ordering (particularly whether bump_all(arr,4) came before the first reverse, and arr[8] *= 2 vs arr[9] += 8 order).
+
+From text: 
+"...примечание: arr[1] += 96 — не выполняется
+bump_all(arr, 4)" ... then later "arr.reverse()" appears after many comments... yes.
+
+Then "arr[0] += 8" appears. Then "arr[1] -= 8". Then "bump_all(arr, 1)". Then "arr[8] *= 2". Then "arr[9] += 8". Then "apply_twice(arr, 0, 5)". Then "arr.reverse()". Then "arr[5] *= 2". Then "arr2 = arr". Then "arr2[7] += 5". Then "bump_all(arr, 1)". Then "arr[7] += 8". Then "arr[3], arr[9] = arr[9], arr[3]". Then "arr[4] -= 6". Then "t990". Then "arr[4] = int(t990) % 97". Then "arr[7], arr[5] = arr[5], arr[7]". Then "arr2 = arr". Then "arr2[5] += 1". Then "arr[2] -= 3".
+
+Good, matches my trace.
+
+Double-check first reverse: after bump_all(arr,4), arr = [7,10,5,5,11,29,33,8,11,8]. Reversed: [8,11,33,29,11,5,5,10,7,7]. 
+
+Hmm! I made an error. Original arr = [3,10,1,5,7,29,29,8,7,8]. Indices 0..9: 3,10,1,5,7,29,29,8,7,8. Add 4 to indices 0,2,4,6,8: 7,10,5,5,11,29,33,8,11,8. Reversed: reverse order: 8,11,33,29,11,5,5,10,7,7... wait let's write list properly: index0=7,1=10,2=5,3=5,4=11,5=29,6=33,7=8,8=11,9=8. Reversed = [index9, index8, ..., index0] = [8, 11, 33, 8, 11, 5, 5, 29, 10, 7].
+
+I earlier wrote wrong. Let me redo carefully.
+
+reversed: pos0=9th elem = 8; pos1=8th=11; pos2=7th=8; pos3=6th=33; pos4=5th=11; pos5=4th=5; pos6=3rd=5; pos7=2nd=29; pos8=1st=10; pos9=0th=7.
+
+So arr = [8, 11, 8, 33, 11, 5, 5, 29, 10, 7].
+
+Then arr[0] += 8 → [16, 11, 8, 33, 11, 5, 5, 29, 10, 7]
+arr[1] -= 8 → [16, 3, 8, 33, 11, 5, 5, 29, 10, 7]
+bump_all(+1): indices 0,2,4,6,8 → [17, 3, 9, 33, 12, 5, 6, 29, 11, 7]
+arr[8] *= 2 → arr[8]=22 → [17, 3, 9, 33, 12, 5, 6, 29, 22, 7]
+arr[9] += 8 → [17, 3, 9, 33, 12, 5, 6, 29, 22, 15]
+apply_twice(arr,0,5): arr[0] = 17+10 = 27 → [27, 3, 9, 33, 12, 5, 6, 29, 22, 15]
+arr.reverse() → [15, 22, 29, 6, 5, 12, 33, 9, 3, 27]
+
+Check: original indices: 0=27,1=3,2=9,3=33,4=12,5=5,6=6,7=29,8=22,9=15. Reversed: [15,22,29,6,5,12,33,9,3,27]. Yes.
+
+arr[5] *= 2 → arr[5]=24 → [15, 22, 29, 6, 5, 24, 33, 9, 3, 27]
+arr2 = arr
+arr2[7] += 5 → arr[7] = 14 → [15, 22, 29, 6, 5, 24, 33, 14, 3, 27]
+bump_all(arr,1): indices 0,2,4,6,8 +=1 → [16, 22, 30, 6, 6, 24, 34, 14, 4, 27]
+arr[7] += 8 → arr[7] = 22 → [16, 22, 30, 6, 6, 24, 34, 22, 4, 27]
+swap arr[3], arr[9]: arr[3]=27, arr[9]=6 → [16, 22, 30, 27, 6, 24, 34, 22, 4, 6]
+arr[4] -= 6 → arr[4]=0 → [16, 22, 30, 27, 0, 24, 34, 22, 4, 6]
+t990 = str(arr[3])*2 = "2727" → 2727 % 97. 97*28 = 2716. 2727-2716 = 11. So arr[4]=11 → [16, 22, 30, 27, 11, 24, 34, 22, 4, 6]
+swap arr[7], arr[5]: arr[7]=24, arr[5]=22 → [16, 22, 30, 27, 11, 22, 34, 24, 4, 6]
+arr2 = arr
+arr2[5] += 1 → arr[5] = 23 → [16, 22, 30, 27, 11, 23, 34, 24, 4, 6]
+arr[2] -= 3 → arr[2] = 27 → [16, 22, 27, 27, 11, 23, 34, 24, 4, 6]
+
+Sum: 16+22=38; +27=65; +27=92; +11=103; +23=126; +34=160; +24=184; +4=188; +6=194.
+
+Sum = 194.
+
+Now verify: also check that arr2 aliases don't cause separate objects — arr2 = arr makes the same object, so modifications via arr2 affect arr. Fine.
+
+Also note: does any code use `mix`, `acc`? Not called in main. Fine.
+
+Double-check 2727 % 97: 97 * 28 = 2716; 2727 - 2716 = 11. ✓.
+
+Also check the sum with a different order: (16+4)=20, (22+ ... ) let's just re-add: 16,22,27,27,11,23,34,24,4,6.
+16+22=38
+38+27=65
+65+27=92
+92+11=103
+103+23=126
+126+34=160
+160+24=184
+184+4=188
+188+6=194 ✓
+
+Final answer.
