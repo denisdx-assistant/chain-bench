@@ -187,6 +187,15 @@ def ask_guarded(prompt, model, max_tokens=65535, timeout=900, temperature=0.3,
         pass
     try:
         while True:
+            # A cancelled server-side request leaves the socket open with no data. Without
+            # this check the client spins at 100% CPU until the request timeout (an hour at
+            # 3600 s), and the whole series looks frozen.
+            if last_data and time.time() - last_data > 300:
+                try: r.close()
+                except Exception: pass
+                return {"content": ''.join(content), "loop": False, "timeout": False,
+                        "stalled": True, "error": "connection idle >300s",
+                        "latency": time.time() - t0, "finish": "stalled"}
             try:
                 raw = r.readline()
             except Exception as exc:

@@ -22,7 +22,7 @@ mkdir -p "$OUT"
 # Reasoning model: 16k truncates the thinking and would measure the budget, not the model.
 # 32k matches the Flash-Next profile so rows stay comparable; timeout is generous because
 # every answer also carries reasoning tokens.
-COMMON="--model $MODEL_ID --max-tokens $PBUDGET --timeout 3600 --temp -1 --fp 0 --pp 0"
+COMMON="--model $MODEL_ID --max-tokens $PBUDGET --timeout 900 --temp -1 --fp 0 --pp 0"
 
 run_chains() {
   f="$OUT/$1"
