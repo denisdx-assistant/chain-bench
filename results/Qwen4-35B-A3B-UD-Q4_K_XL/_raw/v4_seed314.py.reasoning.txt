@@ -1,0 +1,219 @@
+We need to execute the program carefully. Let's track arr.
+
+Initial: arr = [7, 15, 4, 6, 1, 21, 21, 10, 8, 13]
+Indices:      0    1   2  3  4  5    6    7   8   9
+
+MANUAL block is just a string (not executed). TRAP_ variables not executed. The only real code executed is the top-level statements interleaved with comments.
+
+Let me list all executable lines in order:
+
+1. arr = [7, 15, 4, 6, 1, 21, 21, 10, 8, 13]
+2. code_0 ... etc. (many non-modifying assignments) — these don't modify arr.
+3. `arr[0], arr[4] = arr[4], arr[0]` — swap
+4. many comments
+5. `arr2 = arr` (first occurrence, after some comments)
+6. comments
+7. `arr2[2] += 5`
+8. ... 
+9. `s131 = ''.join(str(x) for x in arr)`
+10. `arr[9] = len(re.findall(r'\d', s131)) % 50`
+11. `arr[0], arr[2] = arr[2], arr[0]`
+12. `arr[4] += 3`
+13. `arr[2], arr[5] = arr[5], arr[2]`
+14. `arr[5], arr[5] = arr[5], arr[5]` (no-op)
+15. `arr[0] *= 2`
+16. `arr[0], arr[6] = arr[6], arr[0]`
+17. `arr[5] += 1`
+18. `arr2 = arr` (second)
+19. `arr2[8] += 4`
+20. `arr[4], arr[2] = arr[2], arr[4]`
+21. `s240 = ''.join(...)`
+22. `arr[6] = len(re.findall(r'\d', s240)) % 50`
+23. `arr[2] += 2`
+24. `s858 = ''.join(...)`
+25. `arr[9] = len(...) % 50`
+26. `s44 = ''.join(...)`
+27. `arr[5] = len(...) % 50`
+28. `arr[2], arr[3] = arr[3], arr[2]`
+29. `s13 = ''.join(...)`
+30. `arr[7] = len(...) % 50`
+31. `arr[3] = acc(arr, 7) % 100`
+32. `apply_twice(arr, 4, 5)`
+
+Let me carefully verify the order by scanning the text.
+
+Order in the file:
+
+- imports, functions
+- MANUAL string
+- TRAP definitions
+- arr = [...]
+- big block of code_N/tmp_N/etc assignments (no arr modification)
+- `arr[0], arr[4] = arr[4], arr[0]` ← yes, appears right after the tmp/copy block ("arr[0], arr[4] = arr[4], arr[0]") then comments.
+- Then a long list of comments... then `arr2 = arr` (line "arr2 = arr") appearing after "# замечание: запись 638 обработана..." — yes there's `arr2 = arr`.
+- Then comments, then `arr2[2] += 5`.
+- Then comments, then `s131 = ''.join(str(x) for x in arr)`.
+- Then comments, then `arr[9] = len(re.findall(r'\d', s131)) % 50`.
+- ... comments ...
+- `arr[0], arr[2] = arr[2], arr[0]`
+- ... comments ...
+- `arr[4] += 3`
+- ... comments ...
+- `arr[2], arr[5] = arr[5], arr[2]`
+- ... comments ...
+- `arr[5], arr[5] = arr[5], arr[5]`
+- ... comments ...
+- `arr[0] *= 2`
+- ... comments ...
+- `arr[0], arr[6] = arr[6], arr[0]`
+- ... comments ...
+- `arr[5] += 1`
+- ... comments ...
+- `arr2 = arr`
+- ... comments ...
+- `arr2[8] += 4`
+- ... comments ...
+- `arr[4], arr[2] = arr[2], arr[4]`
+- ... comments ...
+- `s240 = ''.join(...)`
+- ... comments ...
+- `arr[6] = len(re.findall(r'\d', s240)) % 50`
+- ... comments ...
+- `arr[2] += 2`
+- ... comments ...
+- `s858 = ''.join(...)`
+- ... comments ...
+- `arr[9] = len(re.findall(r'\d', s858)) % 50`
+- ... comments ...
+- `s44 = ''.join(...)`
+- ... comments ...
+- `arr[5] = len(re.findall(r'\d', s44)) % 50`
+- ... comments ...
+- `arr[2], arr[3] = arr[3], arr[2]`
+- ... comments ...
+- `s13 = ''.join(...)`
+- ... comments ...
+- `arr[7] = len(re.findall(r'\d', s13)) % 50`
+- ... comments ...
+- `arr[3] = acc(arr, 7) % 100`
+- ... comments ...
+- `apply_twice(arr, 4, 5)`
+
+Wait — I need to double-check: after `arr[2], arr[3] = arr[3], arr[2]` we have `s13` line then `arr[7] = ...`. Let me re-scan. Yes: "arr[2], arr[3] = arr[3], arr[2]" appears, then comments, then "s13 = ''.join(str(x) for x in arr)", then comments, then "arr[7] = len(re.findall(r'\d', s13)) % 50", then comments, then "arr[3] = acc(arr, 7) % 100", then comments, then "apply_twice(arr, 4, 5)".
+
+Now let's compute step by step.
+
+Start: arr = [7, 15, 4, 6, 1, 21, 21, 10, 8, 13]
+
+Step A: arr[0], arr[4] = arr[4], arr[0]
+arr[0]=1, arr[4]=7 → [1, 15, 4, 6, 7, 21, 21, 10, 8, 13]
+
+Step B: arr2 = arr (alias).
+
+Step C: arr2[2] += 5 → arr[2] = 4+5 = 9 → [1, 15, 9, 6, 7, 21, 21, 10, 8, 13]
+
+Step D: s131 = ''.join(str(x) for x in arr)
+Values: 1,15,9,6,7,21,21,10,8,13 → "1" + "15" + "9" + "6" + "7" + "21" + "21" + "10" + "8" + "13"
+= "1"+"15"="115", +"9"="1159", +"6"="11596", +"7"="115967", +"21"="11596721", +"21"="1159672121", +"10"="115967212110", +"8"="1159672121108", +"13"="115967212110813"
+
+Count digits: Let's compute digit count: lengths: 1→1, 15→2, 9→1, 6→1, 7→1, 21→2, 21→2, 10→2, 8→1, 13→2. Total = 1+2+1+1+1+2+2+2+1+2 = 15.
+
+All digits are numeric characters, so findall(r'\d') count = 15.
+arr[9] = 15 % 50 = 15. → arr = [1, 15, 9, 6, 7, 21, 21, 10, 8, 15]
+
+Step E: arr[0], arr[2] = arr[2], arr[0]
+arr[0]=9, arr[2]=1 → [9, 15, 1, 6, 7, 21, 21, 10, 8, 15]
+
+Step F: arr[4] += 3 → 7+3=10 → [9, 15, 1, 6, 10, 21, 21, 10, 8, 15]
+
+Step G: arr[2], arr[5] = arr[5], arr[2]
+arr[2]=21, arr[5]=1 → [9, 15, 21, 6, 10, 1, 21, 10, 8, 15]
+
+Step H: arr[5], arr[5] = arr[5], arr[5] — no-op.
+
+Step I: arr[0] *= 2 → 9*2=18 → [18, 15, 21, 6, 10, 1, 21, 10, 8, 15]
+
+Step J: arr[0], arr[6] = arr[6], arr[0]
+arr[0]=21, arr[6]=18 → [21, 15, 21, 6, 10, 1, 18, 10, 8, 15]
+
+Step K: arr[5] += 1 → 1+1=2 → [21, 15, 21, 6, 10, 2, 18, 10, 8, 15]
+
+Step L: arr2 = arr (re-alias; arr2 already alias).
+
+Step M: arr2[8] += 4 → 8+4=12 → [21, 15, 21, 6, 10, 2, 18, 10, 12, 15]
+
+Step N: arr[4], arr[2] = arr[2], arr[4]
+arr[4]=21, arr[2]=10 → [21, 15, 10, 6, 21, 2, 18, 10, 12, 15]
+
+Step O: s240 = ''.join of arr: values 21,15,10,6,21,2,18,10,12,15
+Digits: 21→2, 15→2, 10→2, 6→1, 21→2, 2→1, 18→2, 10→2, 12→2, 15→2. Total = 2+2+2+1+2+1+2+2+2+2 = 18.
+arr[6] = 18 % 50 = 18 → arr = [21, 15, 10, 6, 21, 2, 18, 10, 12, 15]. (unchanged since already 18)
+
+Step P: arr[2] += 2 → 10+2 = 12 → [21, 15, 12, 6, 21, 2, 18, 10, 12, 15]
+
+Step Q: s858 = ''.join: values 21,15,12,6,21,2,18,10,12,15
+Digits: 2+2+2+1+2+1+2+2+2+2 = 18.
+arr[9] = 18 % 50 = 18 → arr = [21, 15, 12, 6, 21, 2, 18, 10, 12, 18]
+
+Step R: s44 = ''.join: values 21,15,12,6,21,2,18,10,12,18
+Digits: 21→2,15→2,12→2,6→1,21→2,2→1,18→2,10→2,12→2,18→2 = 18.
+arr[5] = 18 % 50 = 18 → arr = [21, 15, 12, 6, 21, 18, 18, 10, 12, 18]
+
+Step S: arr[2], arr[3] = arr[3], arr[2]
+arr[2]=6, arr[3]=12 → [21, 15, 6, 12, 21, 18, 18, 10, 12, 18]
+
+Step T: s13 = ''.join: values 21,15,6,12,21,18,18,10,12,18
+Digits: 2+2+1+2+2+2+2+2+2+2 = 19.
+arr[7] = 19 % 50 = 19 → arr = [21, 15, 6, 12, 21, 18, 18, 19, 12, 18]
+
+Step U: arr[3] = acc(arr, 7) % 100
+acc(arr,7) = sum of arr[0..6] = 21+15+6+12+21+18+18 = 111.
+Let's compute: 21+15=36, +6=42, +12=54, +21=75, +18=93, +18=111.
+111 % 100 = 11 → arr[3] = 11 → arr = [21, 15, 6, 11, 21, 18, 18, 19, 12, 18]
+
+Step V: apply_twice(arr, 4, 5): bump(arr,4,5) twice → arr[4] += 10 → 21+10 = 31.
+arr = [21, 15, 6, 11, 31, 18, 18, 19, 12, 18]
+
+Sum: 21+15=36, +6=42, +11=53, +31=84, +18=102, +18=120, +19=139, +12=151, +18=169.
+
+Sum = 169.
+
+Let me double check the digit counting for s131 etc. — all values non-negative ints, str() gives digits only. Yes.
+
+Double-check step D: arr[9] was 13 → changed to 15. Then in later computations arr[9]=18.
+
+Let me re-verify step C onwards carefully since arr2 aliasing matters. arr2 = arr makes them same object; arr2[2] += 5 modifies arr. Fine.
+
+Also check: is there any modification I missed in the giant tmp/copy/note/label/code blocks? Those lines only read from arr. `code_0 = re.sub(...)` etc. No modifications. `copy_N = arr[i]` reads. OK.
+
+But wait — also need to check whether any lines in comments contain actual code — no, all comments start with '#'.
+
+Let me double-check there aren't executable statements I've missed between. Let me re-scan the file structure for lines not starting with '#' and not being part of already-known code. The known executable lines from my scan: functions defs, MANUAL, TRAPs, arr init, the big block, then the mutations. There could be some I missed. Let me carefully search for "arr[" assignments in the text again...
+
+Looking through the given text sections I identified:
+- "arr[0], arr[4] = arr[4], arr[0]" — right after tmp_799/note_799 block. Yes.
+- "arr2 = arr" — appears twice.
+- "arr2[2] += 5"
+- "s131 = ..." and "arr[9] = len(...)"
+- "arr[0], arr[2] = arr[2], arr[0]"
+- "arr[4] += 3"
+- "arr[2], arr[5] = arr[5], arr[2]"
+- "arr[5], arr[5] = arr[5], arr[5]"
+- "arr[0] *= 2"
+- "arr[0], arr[6] = arr[6], arr[0]"
+- "arr[5] += 1"
+- "arr2 = arr"
+- "arr2[8] += 4"
+- "arr[4], arr[2] = arr[2], arr[4]"
+- "s240" / "arr[6] = ..."
+- "arr[2] += 2"
+- "s858" / "arr[9] = ..."
+- "s44" / "arr[5] = ..."
+- "arr[2], arr[3] = arr[3], arr[2]"
+- "s13" / "arr[7] = ..."
+- "arr[3] = acc(arr, 7) % 100"
+- "apply_twice(arr, 4, 5)"
+
+That matches my ordering. Good.
+
+Final: ARRAY: [21, 15, 6, 11, 31, 18, 18, 19, 12, 18], SUM: 169.

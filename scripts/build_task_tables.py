@@ -405,7 +405,8 @@ def summary():
             elif c.get("subset"):
                 m += " (8)"
             if c.get("partial_of"):
-                m += " of %d run" % c["partial_of"]
+                # "5/11 done of 20" читается однозначно: сделано 11 из 20, верных 5
+                m += " done of %d" % c["partial_of"]
             return "%s %s" % (human(c["t"]), m)
         t, ok, n = r["overall"]
         overall = ("%s · %d%% err" % (human(t), round(100 * (n - ok) / n))) if n else "—"
