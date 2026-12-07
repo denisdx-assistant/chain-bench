@@ -62,3 +62,14 @@ The KV format (`k8v4`) is the same in all three. Note that `k8v4` is the strata 
 
 Per-run configuration lives in `results/run-configs.json` (`ctx`, `yarn`,
 `temp`, `penalty`, `budget`, `guard`, and now `kv_k` / `kv_v` where known).
+
+## Qwen4-35B-A3B-UD-Q4_K_XL.gguf
+
+| Host | Context | Parallel | Note |
+|---|---|---|---|
+| host B — RTX 3090 24 GB (Z390, i7-8700, DDR4 64 GB) | 1 000 000 | 1 | MoE 35B, 3B active; ~22 GB VRAM for weights, rest of the machine holds the context |
+
+Single GPU, so the series cannot use the two-card host. Measured on this row: generation
+115–155 t/s, prefill 2.0–3.7k t/s at 20k prompts, falling as the prompt grows (3.1k at 484k,
+lower still at 880k). Full series at a 32k budget: chains 9/17 en, 9/17 ru, 11/17 zh,
+subsets 15/24, programs 9/20.

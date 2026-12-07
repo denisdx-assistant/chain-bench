@@ -112,6 +112,13 @@ made before the fields were captured show —.
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 16k · v4_16k | default | 20 | 88.8 | 84.2 | 1802.7 | 19 | 6961 | 142558 | 81 s |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 32k · v4_32k_rerun | default | 20 | 86.6 | 83.1 | 1800.8 | 18 | 6795 | 142558 | 83 s |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 64k · v4_64k_rerun | default | 20 | 86.1 | 83.6 | 1801.3 | 20 | 7096 | 142558 | 86 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains en · 32k | default | 17 | 150.5 | 131.7 | 3423.5 | 16 | 629 | 14032 | 6 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains en · 32k | 8tasks | 8 | 193.6 | 147.8 | 3499.3 | 8 | 299 | 13705 | 2 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains ru · 32k | default | 17 | 144.5 | 114.6 | 3500.8 | 15 | 912 | 19226 | 7 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains ru · 32k | 8tasks | 8 | 155.6 | 136.9 | 3718.0 | 8 | 358 | 19078 | 3 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains zh · 32k | default | 17 | 154.7 | 116.0 | 1988.6 | 1 | 1063 | 38329 | 10 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · chains zh · 32k | 8tasks | 8 | 154.3 | 130.8 | 3606.1 | 1 | 496 | 38111 | 4 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL · programs · 32k · v4_32k | default | 20 | 144.2 | 125.6 | 3185.4 | 18 | 4710 | 142528 | 37 s |
 | Ripple-65B-Preview-Q6_K · chains en · 16k | default | 17 | 20.6 | 20.5 | 482.4 | 1 | 4684 | 12913 | 230 s |
 | Ripple-65B-Preview-Q6_K · programs · 16k · v4_16k | default | 7 | 13.7 | 13.7 | 371.9 | 3 | 12358 | 162746 | 902 s |
 | deepseek-v4.1-flash · chains en · 16k | default | 17 | — | — | — | 0 | — | — | — |
