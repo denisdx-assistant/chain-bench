@@ -1,394 +1,185 @@
-We need to carefully execute the program. Let's track arr only (the comments are noise, and variables like tmp_, copy_, note_, code_, label_ don't affect arr).
+We need to execute the program carefully, ignoring all comments.
 
-Initial arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
+Let me trace the actual executable lines.
 
-Now let's find the actual statements (non-comment lines) in order.
+Initial:
+arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
 
-1. `arr[0] -= 9`
-2. `t705 = str(arr[5]) + str(arr[1])`
-3. `arr[7] = int(t705) % 97`
-4. `arr2 = arr`
-5. `arr2[8] += 4`
-6. `arr[3] += 9`
-7. `bump_all(arr, 2)`
-8. `t400 = str(arr[4]) + str(arr[8])`
-9. `arr[5] = int(t400) % 97`
-10. `arr[2] += 2`
-11. `arr2 = arr`
-12. `arr2[3] += 7`
-13. `arr[3] *= 2`
-14. `t972 = str(arr[0]) + str(arr[6])`
-15. `arr[0] = int(t972) % 97`
-16. `arr[1], arr[4] = arr[4], arr[1]`
-17. `s24 = ''.join(str(x) for x in arr)`
-18. `arr[2] = len(re.findall(r'\d', s24)) % 50`
-19. `arr[0], arr[8] = arr[8], arr[0]`
-20. `arr[1], arr[1] = arr[1], arr[1]`
-21. `arr[1], arr[4] = arr[4], arr[1]`
-22. `bump_all(arr, 2)`
-23. `arr[5], arr[2] = arr[2], arr[5]`
-24. `s168 = ''.join(str(x) for x in arr)`
-25. `arr[0] = len(re.findall(r'\d', s168)) % 50`
-26. `s509 = ''.join(str(x) for x in arr)`
-27. `arr[0] = len(re.findall(r'\d', s509)) % 50`
-28. `arr[4] -= 6`
+Indices: 0:6, 1:29, 2:30, 3:2, 4:26, 5:23, 6:18, 7:25, 8:20, 9:20
 
-Wait, I need to check order carefully; let me re-scan the source in order of appearance.
+Then there's a big block of assignments (tmp_, code_, etc.) that don't change arr. Let me check for any assignments to arr in the first block... The lines like tmp_0 = arr[4] + 5 — no change. All those are reads.
 
-Let me go through the file sequentially and pick out executable lines.
+Then first executable arr modification: `arr[0] -= 9` → arr[0] = 6-9 = -3.
 
-After TRAP definitions and `arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]`, there's a huge block of tmp_/copy_/etc. assignments — these don't modify arr.
-
-Then:
-- `arr[0] -= 9` (first real statement after the noise block)
-- ...comments...
-- `t705 = str(arr[5]) + str(arr[1])`
-- ...comments...
-- `arr[7] = int(t705) % 97`
-- ...comments...
-- `arr2 = arr`
-- ...comments...
-- `arr2[8] += 4`
-- ...comments...
-- `arr[3] += 9`
-- ...comments...
-- `bump_all(arr, 2)`
-- ...comments...
-- `t400 = str(arr[4]) + str(arr[8])`
-- ...comments...
-- `arr[5] = int(t400) % 97`
-- ...comments...
-- `arr[2] += 2`
-- ...comments...
-- `arr2 = arr`
-- ...comments...
-- `arr2[3] += 7`
-- ...comments...
-- `arr[3] *= 2`
-- ...comments...
-- `t972 = str(arr[0]) + str(arr[6])`
-- ...comments...
-- `arr[0] = int(t972) % 97`
-- ...comments...
-- `arr[1], arr[4] = arr[4], arr[1]`
-- ...comments...
-- `s24 = ''.join(str(x) for x in arr)`
-- ...comments...
-- `arr[2] = len(re.findall(r'\d', s24)) % 50`
-- ...comments...
-- `arr[0], arr[8] = arr[8], arr[0]`
-- ...comments...
-- `arr[1], arr[1] = arr[1], arr[1]`
-- ...comments...
-- `arr[1], arr[4] = arr[4], arr[1]`
-- ...comments...
-- `bump_all(arr, 2)`
-- ...comments...
-- `arr[5], arr[2] = arr[2], arr[5]`
-- ...comments...
-- `s168 = ''.join(str(x) for x in arr)`
-- ...comments...
-- `arr[0] = len(re.findall(r'\d', s168)) % 50`
-- ...comments...
-- `s509 = ''.join(str(x) for x in arr)`
-- ...comments...
-- `arr[0] = len(re.findall(r'\d', s509)) % 50`
-- ...comments...
-- `arr[4] -= 6`
-
-Wait, I need to double-check the ordering of `arr[1], arr[1] = ...`, `arr[1], arr[4] = ...`, bump_all, `arr[5], arr[2] = ...`. Let me re-read the relevant portion.
-
-From the text:
-
-```
-s24 = ''.join(str(x) for x in arr)
-...
-arr[2] = len(re.findall(r'\d', s24)) % 50
-...
-arr[0], arr[8] = arr[8], arr[0]
-...
-arr[1], arr[1] = arr[1], arr[1]
-...
-arr[1], arr[4] = arr[4], arr[1]
-...
-bump_all(arr, 2)
-...
-arr[5], arr[2] = arr[2], arr[5]
-...
-s168 = ''.join(str(x) for x in arr)
-...
-arr[0] = len(re.findall(r'\d', s168)) % 50
-...
-s509 = ''.join(str(x) for x in arr)
-...
-arr[0] = len(re.findall(r'\d', s509)) % 50
-...
-arr[4] -= 6
-```
-
-Yes, that matches what I see in the text. Let me verify order of `arr[1], arr[4] = arr[4], arr[1]` occurrences: There's one right after `arr[0] = int(t972) % 97`, then later `arr[1], arr[1] = arr[1], arr[1]`, then another `arr[1], arr[4] = arr[4], arr[1]`. Let me carefully re-scan.
-
-Looking at the text after `arr[0] = int(t972) % 97`:
-```
-arr[0] = int(t972) % 97
-# ... comments ...
-arr[1], arr[4] = arr[4], arr[1]
-# ... comments ...
-s24 = ''.join(str(x) for x in arr)
-```
-Yes.
-
-Then after `arr[0], arr[8] = arr[8], arr[0]`:
-```
-arr[0], arr[8] = arr[8], arr[0]
-# comments
-arr[1], arr[1] = arr[1], arr[1]
-# comments
-arr[1], arr[4] = arr[4], arr[1]
-# comments
-bump_all(arr, 2)
-```
-Yes, I see "arr[1], arr[1] = arr[1], arr[1]" then a big comment block, then "arr[1], arr[4] = arr[4], arr[1]" then comments then "bump_all(arr, 2)".
-
-Let me double check by searching the text: after `arr[0], arr[8] = arr[8], arr[0]` there is a comment block, then `arr[1], arr[1] = arr[1], arr[1]`. Yes that's present in text: "arr[1], arr[1] = arr[1], arr[1]" appears once. Then later "arr[1], arr[4] = arr[4], arr[1]" appears — I saw it after the bump_all? Let me look again.
-
-In the text I see these lines in sequence:
-
-```
-arr[0], arr[8] = arr[8], arr[0]
-... (comments)
-arr[1], arr[1] = arr[1], arr[1]
-... (comments)
-arr[1], arr[4] = arr[4], arr[1]
-... (comments)
-bump_all(arr, 2)
-```
-
-Hmm, I need to verify. In the provided text: after `arr[0], arr[8] = arr[8], arr[0]` there's a long comment block ending with "# пометка: запись 413 обработана..." then "arr[1], arr[1] = arr[1], arr[1]"? Let me search the text again.
-
-The text region:
-```
-arr[0], arr[8] = arr[8], arr[0]
-# пометка: запись 786 обработана, изменений нет
-...
-# черновик: запись 402 обработана, изменений нет
-arr[1], arr[1] = arr[1], arr[1]
-# черновик: запись 618 обработана, изменений нет
-...
-# справка: запись 934 обработана, изменений нет
-arr[1], arr[4] = arr[4], arr[1]
-# черновик: запись 214 обработана, изменений нет
-...
-# примечание: запись 788 обработана, изменений нет
-bump_all(arr, 2)
-```
-
-Yes. That matches my reading.
-
-Then:
-```
-bump_all(arr, 2)
-... comments ...
-arr[5], arr[2] = arr[2], arr[5]
-... comments ...
-s168 = ''.join(str(x) for x in arr)
-... comments ...
-arr[0] = len(re.findall(r'\d', s168)) % 50
-... comments ...
-s509 = ''.join(str(x) for x in arr)
-... comments ...
-arr[0] = len(re.findall(r'\d', s509)) % 50
-... comments ...
-arr[4] -= 6
-```
-
-Then final print.
-
-Also need to check: is there any other executable line I missed? Let's also check the beginning: `MANUAL` string is defined but never used (no eval). TRAP_x are just strings, unused. Good.
-
-Also need to double-check statements between `arr[3] += 9` and `bump_all(arr, 2)`: In the text, after `arr[3] += 9` there's a big comment block, then `bump_all(arr, 2)`. Yes.
-
-Wait — before `arr[3] += 9` I saw `arr2[8] += 4`. And before that `arr2 = arr`. Let's verify order:
-
-```
-arr[7] = int(t705) % 97
-# ... comments ...
-arr2 = arr
-# ... comments ...
-arr2[8] += 4
-# ... comments ...
-arr[3] += 9
-# ... comments ...
-bump_all(arr, 2)
-```
-
-Yes.
-
-Then:
-```
-t400 = str(arr[4]) + str(arr[8])
-... comments ...
-arr[5] = int(t400) % 97
-... comments ...
-arr[2] += 2
-... comments ...
-arr2 = arr
-... comments ...
-arr2[3] += 7
-... comments ...
-arr[3] *= 2
-... comments ...
-t972 = str(arr[0]) + str(arr[6])
-```
-
-Yes.
-
-Now, note `arr2 = arr` makes arr2 an alias to the same list. So `arr2[8] += 4` modifies arr[8]. And `arr2[3] += 7` modifies arr[3].
-
-Now let's compute.
-
-Start: arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
-
-Step 1: arr[0] -= 9 → 6-9 = -3.
 arr = [-3, 29, 30, 2, 26, 23, 18, 25, 20, 20]
 
-Step 2: t705 = str(arr[5]) + str(arr[1]) = "23" + "29" = "2329".
-Step 3: arr[7] = int("2329") % 97. 97*24 = 2328. So 2329 % 97 = 1.
-arr[7] = 1.
+Then t705 = str(arr[5]) + str(arr[1]) = "23" + "29" = "2329". arr[7] = int("2329") % 97. 97*24 = 2328. So 2329 % 97 = 1. arr[7] = 1.
+
 arr = [-3, 29, 30, 2, 26, 23, 18, 1, 20, 20]
 
-Step 4: arr2 = arr (alias).
-Step 5: arr2[8] += 4 → arr[8] = 24.
+Then `arr2 = arr` (alias). 
+
+Then `arr2[8] += 4` → arr[8] = 24.
 arr = [-3, 29, 30, 2, 26, 23, 18, 1, 24, 20]
 
-Step 6: arr[3] += 9 → 2+9 = 11.
+Then `arr[3] += 9` → arr[3] = 11.
 arr = [-3, 29, 30, 11, 26, 23, 18, 1, 24, 20]
 
-Step 7: bump_all(arr, 2): for i in 0,2,4,6,8: a[i] += 2.
-arr[0] = -1, arr[2] = 32, arr[4] = 28, arr[6] = 20, arr[8] = 26.
+Then `bump_all(arr, 2)`: for i in range(0, 10, 2): a[i] += 2. Indices 0,2,4,6,8.
+arr[0] = -3+2 = -1
+arr[2] = 30+2 = 32
+arr[4] = 26+2 = 28
+arr[6] = 18+2 = 20
+arr[8] = 24+2 = 26
+
 arr = [-1, 29, 32, 11, 28, 23, 20, 1, 26, 20]
 
-Step 8: t400 = str(arr[4]) + str(arr[8]) = "28" + "26" = "2826".
-Step 9: arr[5] = int("2826") % 97. 97*29 = 2813. 2826-2813 = 13. So arr[5] = 13.
+Then t400 = str(arr[4]) + str(arr[8]) = "28" + "26" = "2826". arr[5] = int("2826") % 97.
+97 * 29 = 2813. 2826 - 2813 = 13. So arr[5] = 13.
 arr = [-1, 29, 32, 11, 28, 13, 20, 1, 26, 20]
 
-Step 10: arr[2] += 2 → 34.
+Then `arr[2] += 2` → arr[2] = 34.
 arr = [-1, 29, 34, 11, 28, 13, 20, 1, 26, 20]
 
-Step 11: arr2 = arr (alias again).
-Step 12: arr2[3] += 7 → arr[3] = 18.
+Then `arr2 = arr` (again alias, same).
+
+Then `arr2[3] += 7` → arr[3] = 18.
 arr = [-1, 29, 34, 18, 28, 13, 20, 1, 26, 20]
 
-Step 13: arr[3] *= 2 → 36.
+Then `arr[3] *= 2` → arr[3] = 36.
 arr = [-1, 29, 34, 36, 28, 13, 20, 1, 26, 20]
 
-Step 14: t972 = str(arr[0]) + str(arr[6]) = "-1" + "20" = "-120".
-Step 15: arr[0] = int("-120") % 97. In Python, -120 % 97 = ? 97*2 = 194; -120 + 194 = 74. So -120 % 97 = 74.
+Then t972 = str(arr[0]) + str(arr[6]) = "-1" + "20" = "-120". int("-120") % 97. In Python, -120 % 97 = ? 97*2 = 194; -120 + 194 = 74. So -120 % 97 = 74. Check: -120 = 97*(-2) + 74 → -194 + 74 = -120. Yes, so 74.
 arr[0] = 74.
+
 arr = [74, 29, 34, 36, 28, 13, 20, 1, 26, 20]
 
-Step 16: arr[1], arr[4] = arr[4], arr[1] → swap: arr[1]=28, arr[4]=29.
+Then `arr[1], arr[4] = arr[4], arr[1]` → swap indices 1 and 4: arr[1]=28, arr[4]=29.
 arr = [74, 28, 34, 36, 29, 13, 20, 1, 26, 20]
 
-Step 17: s24 = ''.join(str(x) for x in arr) = "74" + "28" + "34" + "36" + "29" + "13" + "20" + "1" + "26" + "20"
-= "7428343629132012620"? Let's concatenate carefully:
-74 → "74"
-28 → "7428"
-34 → "742834"
-36 → "74283436"
-29 → "7428343629"
-13 → "742834362913"
-20 → "74283436291320"
-1 → "742834362913201"
-26 → "74283436291320126"
-20 → "7428343629132012620"
+Then s24 = ''.join(str(x) for x in arr) = "74" + "28" + "34" + "36" + "29" + "13" + "20" + "1" + "26" + "20"
+Let me build: 74, 28, 34, 36, 29, 13, 20, 1, 26, 20 → "7428343629132012620"
 
-Count digits: all are digits, so number of \d matches = length. Length: let's count: "7428343629132012620" — count characters: 7,4,2,8,3,4,3,6,2,9,1,3,2,0,1,2,6,2,0 = 19.
-Let's verify: two-digit numbers contribute 2 each; arr[7]=1 contributes 1. There are 9 two-digit numbers (74,28,34,36,29,13,20,26,20) = 18 digits, plus 1 = 19. Yes, 19.
+Let's count digits: 
+"74" (2) → 2
+"28" → 4
+"34" → 6
+"36" → 8
+"29" → 10
+"13" → 12
+"20" → 14
+"1" → 15
+"26" → 17
+"20" → 19
+Total 19 digits. All digits (no minus signs now). So len(findall(r'\d', s24)) = 19.
 
-Step 18: arr[2] = 19 % 50 = 19.
+arr[2] = 19 % 50 = 19.
 arr = [74, 28, 19, 36, 29, 13, 20, 1, 26, 20]
 
-Step 19: arr[0], arr[8] = arr[8], arr[0] → arr[0]=26, arr[8]=74.
+Then `arr[0], arr[8] = arr[8], arr[0]` → swap: arr[0]=26, arr[8]=74.
 arr = [26, 28, 19, 36, 29, 13, 20, 1, 74, 20]
 
-Step 20: arr[1], arr[1] = arr[1], arr[1] → no change.
+Then `arr[1], arr[1] = arr[1], arr[1]` → no change.
 
-Step 21: arr[1], arr[4] = arr[4], arr[1] → arr[1]=29, arr[4]=28.
+Then `arr[1], arr[4] = arr[4], arr[1]` → swap again: arr[1]=29, arr[4]=28.
 arr = [26, 29, 19, 36, 28, 13, 20, 1, 74, 20]
 
-Step 22: bump_all(arr, 2): indices 0,2,4,6,8.
+Then `bump_all(arr, 2)` → indices 0,2,4,6,8 +2:
 arr[0]=28, arr[2]=21, arr[4]=30, arr[6]=22, arr[8]=76.
 arr = [28, 29, 21, 36, 30, 13, 22, 1, 76, 20]
 
-Step 23: arr[5], arr[2] = arr[2], arr[5] → arr[5]=21, arr[2]=13.
+Then `arr[5], arr[2] = arr[2], arr[5]` → swap: arr[5]=21, arr[2]=13.
 arr = [28, 29, 13, 36, 30, 21, 22, 1, 76, 20]
 
-Step 24: s168 = ''.join(...) = "28"+"29"+"13"+"36"+"30"+"21"+"22"+"1"+"76"+"20"
-Digits: all two-digit except arr[7]=1 → 9*2+1 = 19 digits.
-
-Step 25: arr[0] = 19 % 50 = 19.
+Then s168 = ''.join(str(x) for x in arr) = "28"+"29"+"13"+"36"+"30"+"21"+"22"+"1"+"76"+"20"
+digits: 2+2+2+2+2+2+2+1+2+2 = 19. All digits → 19.
+arr[0] = 19 % 50 = 19.
 arr = [19, 29, 13, 36, 30, 21, 22, 1, 76, 20]
 
-Step 26: s509 = ''.join → same digits count = 19? Wait arr[0] changed from 28 to 19, both two-digit. So still 19 digits.
+Then s509 = ''.join(str(x) for x in arr) = "19"+"29"+"13"+"36"+"30"+"21"+"22"+"1"+"76"+"20" → again 19 digits.
+arr[0] = 19 % 50 = 19. (unchanged)
 
-Step 27: arr[0] = 19 % 50 = 19. No change.
-
-Step 28: arr[4] -= 6 → 30-6 = 24.
+Then `arr[4] -= 6` → arr[4] = 30-6 = 24.
 arr = [19, 29, 13, 36, 24, 21, 22, 1, 76, 20]
+
+Then final print.
+
+Wait — I need to double-check there are no other executable statements hidden. Let me scan carefully for lines not starting with '#'.
+
+In the region after initial arr definition and the tmp/copy/note/code/label block, I saw:
+- `arr[0] -= 9`
+- t705 = ... ; `arr[7] = int(t705) % 97`
+- `arr2 = arr`
+- `arr2[8] += 4`
+- `arr[3] += 9`
+- `bump_all(arr, 2)`
+- t400 = ...; `arr[5] = int(t400) % 97`
+- `arr[2] += 2`
+- `arr2 = arr`
+- `arr2[3] += 7`
+- `arr[3] *= 2`
+- t972; `arr[0] = int(t972) % 97`
+- `arr[1], arr[4] = arr[4], arr[1]`
+- s24; `arr[2] = len(re.findall(r'\d', s24)) % 50`
+- `arr[0], arr[8] = arr[8], arr[0]`
+- `arr[1], arr[1] = arr[1], arr[1]`
+- `arr[1], arr[4] = arr[4], arr[1]`
+- `bump_all(arr, 2)`
+- `arr[5], arr[2] = arr[2], arr[5]`
+- s168; `arr[0] = len(re.findall(r'\d', s168)) % 50`
+- s509; `arr[0] = len(re.findall(r'\d', s509)) % 50`
+- `arr[4] -= 6`
+
+Hmm, also need to check for MANUAL — it's just a string, not executed. TRAP lines are unused strings. Functions acc, bump, bump_all, mix, apply_twice defined; only bump_all used.
+
+Wait, is there a `mix(arr)` call anywhere? Let me search... I don't see any call in the text. Only definitions. OK.
+
+Let me double check the t972 computation: str(arr[0]) where arr[0] = -1 → "-1"; str(arr[6]) where arr[6]=20 → "20". So "-120". int("-120") = -120. -120 % 97 in Python = 74 (since Python's modulo returns non-negative for positive divisor). Yes.
+
+Hmm, but wait — let me re-verify arr[6] at that time. After bump_all: arr[6] = 18+2 = 20. Yes. And arr[3] += 9 happened before bump_all: arr[3]=2+9=11, then bump_all doesn't touch index 3 (odd). Then arr2[3] += 7 → 18, then arr[3] *= 2 → 36. Yes.
+
+Let me recheck order: `arr[0] -= 9` first (before t705). Then t705 uses arr[5]=23 and arr[1]=29 → "2329" → 2329 % 97. 97*24 = 2328, remainder 1. Yes, arr[7] = 1.
+
+Then arr2 = arr (alias). arr2[8] += 4 → arr[8] = 20+4 = 24. ✓.
+
+Then arr[3] += 9 → 11. ✓
+
+bump_all(arr,2): indices 0,2,4,6,8: -3→-1, 30→32, 26→28, 18→20, 24→26. arr = [-1,29,32,11,28,23,20,1,26,20]. ✓
+
+t400 = str(arr[4]) + str(arr[8]) = "28"+"26" = "2826". 2826 % 97: 97*29 = 2813, remainder 13. arr[5] = 13. ✓
+
+arr[2] += 2 → 34. ✓
+
+arr2 = arr; arr2[3] += 7 → arr[3]=18; arr[3] *= 2 → 36. ✓
+
+t972: arr[0]=-1, arr[6]=20 → "-120" → 74. arr[0]=74. arr = [74,29,34,36,28,13,20,1,26,20]. ✓
+
+swap 1,4: arr[1]=28, arr[4]=29. arr = [74,28,34,36,29,13,20,1,26,20]. ✓
+
+s24 digits count: elements: 74(2),28(2),34(2),36(2),29(2),13(2),20(2),1(1),26(2),20(2) = 19. arr[2] = 19.
+
+arr = [74,28,19,36,29,13,20,1,26,20]. ✓
+
+swap 0,8: arr[0]=26, arr[8]=74 → [26,28,19,36,29,13,20,1,74,20]. ✓
+
+arr[1],arr[1] swap: no change.
+
+swap 1,4: arr[1]=29, arr[4]=28 → [26,29,19,36,28,13,20,1,74,20]. ✓
+
+bump_all(arr,2): indices 0,2,4,6,8: 26→28, 19→21, 28→30, 20→22, 74→76 → [28,29,21,36,30,13,22,1,76,20]. ✓
+
+swap 5,2: arr[5]=21, arr[2]=13 → [28,29,13,36,30,21,22,1,76,20]. ✓
+
+s168: digits: 28(2),29(2),13(2),36(2),30(2),21(2),22(2),1(1),76(2),20(2)=19. arr[0]=19 → [19,29,13,36,30,21,22,1,76,20]. ✓
+
+s509: 19(2),29(2),13(2),36(2),30(2),21(2),22(2),1(1),76(2),20(2) = 19. arr[0]=19. unchanged. ✓
+
+arr[4] -= 6 → 30-6=24 → [19,29,13,36,24,21,22,1,76,20].
 
 Sum: 19+29 = 48; +13 = 61; +36 = 97; +24 = 121; +21 = 142; +22 = 164; +1 = 165; +76 = 241; +20 = 261.
 
 Sum = 261.
 
-Let me double-check some computations.
-
-Step 3: 2329 / 97: 97*24 = 2328, remainder 1. ✓.
-
-Step 9: 2826 % 97: 97*29 = 2813, remainder 13. ✓
-
-Step 15: arr[0] is -3 at that time? Wait — let's recheck. At step 7 bump_all made arr[0] = -1. Then step 14 uses arr[0] = -1, arr[6] = 20. So t972 = "-1" + "20" = "-120". int("-120") = -120. -120 % 97 in Python: result has sign of divisor (positive), 97 - (120 mod 97) = 120 mod 97 = 23, so 97-23 = 74. ✓ arr[0] = 74.
-
-Note arr[6]: after step 7 bump_all, arr[6] = 18+2 = 20. ✓
-
-Double-check arr values through steps:
-Initial: [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
-indices:    0   1   2  3   4   5   6   7   8   9
-
-Step1: arr[0] = -3.
-Step3: arr[7] = 1.
-Step5: arr[8] = 20+4 = 24.
-Step6: arr[3] = 11.
-Step7: bump evens: arr[0]=-1, arr[2]=32, arr[4]=28, arr[6]=20, arr[8]=26.
-arr = [-1, 29, 32, 11, 28, 23, 20, 1, 26, 20]. ✓
-
-Step9: t400 uses arr[4]=28 and arr[8]=26 → "2826" → 13. arr[5] = 13. ✓
-
-Step10: arr[2] = 34.
-Step12: arr2[3] += 7 → arr[3] = 18.
-Step13: arr[3] = 36.
-
-arr = [-1, 29, 34, 36, 28, 13, 20, 1, 26, 20]. ✓
-
-Step15: arr[0] = 74.
-Step16: swap idx1 & idx4: arr[1]=28, arr[4]=29. arr = [74, 28, 34, 36, 29, 13, 20, 1, 26, 20]. ✓
-
-s24 digits = 19 (all elements nonneg; arr[0]=74 two digits).
-
-Step18: arr[2] = 19.
-Step19: swap 0 and 8: arr[0]=26, arr[8]=74 → [26, 28, 19, 36, 29, 13, 20, 1, 74, 20].
-Step20: no-op.
-Step21: swap 1 and 4: arr[1]=29, arr[4]=28 → [26, 29, 19, 36, 28, 13, 20, 1, 74, 20].
-Step22: bump evens: arr[0]=28, arr[2]=21, arr[4]=30, arr[6]=22, arr[8]=76 → [28, 29, 21, 36, 30, 13, 22, 1, 76, 20].
-Step23: swap 5 and 2: arr[5]=21, arr[2]=13 → [28, 29, 13, 36, 30, 21, 22, 1, 76, 20].
-s168 digits: 19. arr[0] = 19 → [19, 29, 13, 36, 30, 21, 22, 1, 76, 20].
-s509 digits: 19. arr[0] = 19 again.
-Step28: arr[4] = 24 → [19, 29, 13, 36, 24, 21, 22, 1, 76, 20].
-
-Sum = 261.
-
-Wait — careful with `arr[2] = len(re.findall(r'\d', s24)) % 50` at step 18: arr[2] was 34, becomes 19. But note this changes the digit string for subsequent computations? No, s24 is already computed.
-
-Also check: in step 25, arr[0] = 19 which is 2 digits; fine.
+Wait — but arr2 is aliased to arr, and arr[0] changes affect arr2 too. That's fine since all modifications are through arr or arr2 pointing to same list. Nothing separates them.
 
 Final: ARRAY: [19, 29, 13, 36, 24, 21, 22, 1, 76, 20], SUM: 261.
