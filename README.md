@@ -129,7 +129,7 @@ run more than once shows the mean over its valid runs, so a cell can be fraction
 | Qwen3.8-Flash-Next-UD-IQ4_XS · pen 0.2 | 138m21s · 27% err | 5511 | 31m20s 11.5/17 | 27m22s 11/17 | 24m52s 12.5/17 | 18m21s 15.5/24 | 54m47s 16.5/20 |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · pen 0.2 | 154m10s · 27% err | 5616 | 34m18s 12.5/17 | 28m21s 11/17 | 33m41s 13.5/17 | 24m28s 15.5/24 | 57m50s 15/20 |
 | Qwen4-35B-A3B-UD-Q4_K_XL | 58m16s · 47% err | 901 | 7m58s 10/17 | 7m05s 8.5/17 | 6m40s 10.5/17 | 3m58s 13.5/24 | 36m32s 8.5/20 |
-| ⚠ Qwen4-35B-A3B-UD-Q4_K_XL-xhigh | — | — | — | — | — | — | 37m35s 3/17 done of 20 |
+| ⚠ Qwen4-35B-A3B-UD-Q4_K_XL-xhigh | 42m24s · 75% err | 6760 | — | — | — | — | 42m24s 5/20 |
 | ⚠ Ripple-65B-Preview-Q6_K · unresolved 6 | 120m57s · 25% err | 4684 | 120m57s 12/16 | — | — | — | 121m49s 0/7 done of 20 |
 | ⚠ deepseek-v4.1-flash | 16m48s · 30% err | — | 7m04s 12/17 | — | — | — | 9m44s 14/20 |
 | gemma-4-31B-it-UD-Q8_K_XL | 168m44s · 58% err | 1601 | 11m40s 9/17 | 7m24s 10/17 | 8m22s 11/17 | 11m17s 14/24 | 141m18s 0/20 |

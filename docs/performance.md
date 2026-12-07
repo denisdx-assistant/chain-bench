@@ -112,6 +112,7 @@ made before the fields were captured show —.
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 16k · v4_16k | default | 20 | 88.8 | 84.2 | 1802.7 | 19 | 6961 | 142558 | 81 s |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 32k · v4_32k_rerun | default | 20 | 86.6 | 83.1 | 1800.8 | 18 | 6795 | 142558 | 83 s |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL · programs · 64k · v4_64k_rerun | default | 20 | 86.1 | 83.6 | 1801.3 | 20 | 7096 | 142558 | 86 s |
+| Qwen4-35B-A3B-UD-Q4_K_XL-xhigh · programs · 32k · v4_32k | default | 20 | 155.4 | 139.4 | 3126.3 | 20 | 6760 | 142557 | 47 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · chains en · 32k | default | 17 | 150.5 | 131.7 | 3423.5 | 16 | 629 | 14032 | 6 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · chains en · 32k | 8tasks | 8 | 193.6 | 147.8 | 3499.3 | 8 | 299 | 13705 | 2 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · chains en · 32k | 8tasks_rerun | 8 | 114.6 | 95.2 | — | 0 | 413 | 13705 | 4 s |
