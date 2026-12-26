@@ -127,6 +127,13 @@ made before the fields were captured show —.
 | Qwen4-35B-A3B-UD-Q4_K_XL · chains zh · 32k | rerun | 17 | 127.3 | 102.4 | — | 0 | 627 | 38329 | 7 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · programs · 32k · v4_32k | default | 20 | 144.2 | 125.6 | 3185.4 | 18 | 4710 | 142528 | 37 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · programs · 32k · v4_32k_rerun | default | 20 | 163.9 | 138.8 | 3307.2 | 18 | 4957 | 142528 | 35 s |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | default | 17 | 277.9 | 245.7 | — | 0 | 512 | 28048 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | 8tasks | 8 | 282.9 | 249.5 | 1187.2 | 1 | 289 | 27366 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | default | 17 | 276.7 | 219.3 | — | 0 | 995 | 38446 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | 8tasks | 8 | 260.9 | 241.9 | 1204.1 | 2 | 382 | 36792 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | default | 17 | 267.3 | 215.1 | — | 0 | 514 | 76617 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | 8tasks | 8 | 273.9 | 252.1 | 1186.8 | 4 | 422 | 54496 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · programs · 64k · v4_64k | default | 20 | 269.8 | 265.1 | 1159.1 | 2 | 3935 | 142693 | — |
 | Ripple-65B-Preview-Q6_K · chains en · 16k | default | 17 | 20.6 | 20.5 | 482.4 | 1 | 4684 | 12913 | 230 s |
 | Ripple-65B-Preview-Q6_K · programs · 16k · v4_16k | default | 7 | 13.7 | 13.7 | 371.9 | 3 | 12358 | 162746 | 902 s |
 | deepseek-v4.1-flash · chains en · 16k | default | 17 | — | — | — | 0 | — | — | — |
