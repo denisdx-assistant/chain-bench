@@ -124,6 +124,26 @@ def build_prompt(target_tokens, reserve):
     return ASK + body, {"markers": expected, "tail": tail}
 
 
+
+def norm_timings(d):
+    """llama.cpp returns "timings"; the newer ai111 backend returns usage.timings (seconds)."""
+    st = d.get("timings")
+    if isinstance(st, dict) and st.get("prompt_n"):
+        return st
+    u = d.get("usage") or {}
+    ut = u.get("timings")
+    if isinstance(ut, dict):
+        pt = u.get("prompt_tokens") or 0
+        ct = u.get("completion_tokens") or 0
+        cached = ((u.get("prompt_tokens_details") or {}).get("cached_tokens")
+                  or u.get("prompt_cache_hit_tokens") or 0)
+        pre = ut.get("prefill_s") or 0
+        dec = ut.get("decode_s") or 0
+        return {"prompt_n": pt, "predicted_n": ct, "cache_n": cached,
+                "prompt_per_second": (pt / pre) if pre else None,
+                "predicted_per_second": (ct / dec) if dec else None}
+    return {}
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -161,7 +181,7 @@ def main():
     try:
         probe_prompt, _ = build_prompt(5000, a.max_tokens)
         d0, _ = call(probe_prompt, mt=16)
-        st0 = d0.get("timings") or {}
+        st0 = norm_timings(d0)
         if st0.get("prompt_n"):
             CHARS_PER_TOKEN = len(probe_prompt) / float(st0["prompt_n"])
             print("калибровка: %.2f символа на токен (проверочный промпт %d токенов, кэш %s)"
@@ -180,7 +200,7 @@ def main():
                 print("  %7s | ошибка: %s" % (want, str(e)[:120]), flush=True)
                 recs.append({"want": want, "expected_markers": expected if "expected" in dir() else None, "error": str(e)[:160]})
                 break
-            st = d.get("timings") or {}
+            st = norm_timings(d)
             got = st.get("prompt_n") or 0
             cached = st.get("cache_n") or 0
             # calibrate from the first real measurement, then verify every size once
