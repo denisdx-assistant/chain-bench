@@ -1,0 +1,420 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+...
+...
+
+We need execute program mentally? It's huge. Need parse real operations vs comments / traps.
+
+We have initial definitions.
+
+Functions:
+acc(a,n) sum first n elements? recursively: if n <=0 return 0 else a[n-1] + acc(a, n-1) => sum first n.
+bump(a,i,v): a[i]+=v
+bump_all(a,v): for i in range(0,len(a),2): a[i]+=v
+mix(a): out...
+apply_twice(a,i,v): bump twice => a[i]+=2v
+
+MANUAL = """ ... """ string, not executed? Just definition.
+
+TRAP_0 ... TRAP_149 = strings, not executed.
+
+arr = [20, 12, 12, 1, 16, 12, 17, 27, 29, 14]
+
+Then many lines note_0 ... tmp_799 etc. Those appear to be assignments to other variables reading arr, not modifying arr. Need check if any of those modify arr? Scanning: note, tmp, code, copy, label. All read-only. label = string "запись X не применялась". So no effect.
+
+Then arr2 = arr   # alias same object.
+
+Then many comments # ... — not executed.
+
+Then real executable lines interspersed among comments.
+
+We need extract all non-comment executable statements after initial tmp block.
+
+Let's systematically scan prompt text in order.
+
+I'll go through sequentially as given.
+
+After tmp_799 = arr[6] + 8
+
+arr2 = arr
+# comments ...
+...
+arr2[8] += 2
+... comments ...
+arr[1], arr[8] = arr[8], arr[1]
+... comments ...
+arr2 = arr   (second assignment, still alias)
+... comments ...
+arr2[6] += 1
+... comments ...
+arr.reverse()
+... comments ...
+t681 = str(arr[2]) + str(arr[9])
+... comments ...
+arr[1] = int(t681) % 97
+... comments ...
+arr[9] += 2
+... comments ...
+arr[1], arr[1] = arr[1], arr[1]   # no-op
+... comments ...
+arr[0] += 2
+... comments ...
+apply_twice(arr, 0, 2)
+... comments ...
+t494 = str(arr[2]) + str(arr[6])
+... comments ...
+arr[8] = int(t494) % 97
+... comments ...
+arr[4] = acc(arr, 6) % 100
+... comments ...
+arr[9] = acc(arr, 7) % 100
+... comments ...
+arr[1] += 6
+... comments ...
+arr[0:3] = sorted(arr[0:3])
+... comments ...
+arr[8] -= 3
+... comments ...
+arr[4] *= 2
+... comments ...
+arr.reverse()
+... comments ...
+arr[5] -= 3
+... comments ...
+arr[2] += 5
+... comments ...
+t168 = str(arr[8]) + str(arr[8])
+... comments ...
+arr[5] = int(t168) % 97
+... comments ...
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Need double-check if missed any executable lines between. Search mental scanning: after arr.reverse() first, there was t681 ... yes.
+
+After arr[1] = int(t681) %97 , next arr[9] +=2 yes.
+
+Then arr[1], arr[1] = ...
+
+Then arr[0] +=2
+
+Then apply_twice(arr,0,2)
+
+Then t494 ...
+
+Then arr[8] = int(t494)%97
+
+Then arr[4] = acc(arr,6)%100
+
+Then arr[9] = acc(arr,7)%100
+
+Then arr[1] +=6
+
+Then arr[0:3] = sorted(arr[0:3])
+
+Then arr[8] -=3
+
+Then arr[4] *=2
+
+Then arr.reverse()
+
+Then arr[5] -=3
+
+Then arr[2] +=5
+
+Then t168 ...
+
+Then arr[5] = int(t168)%97
+
+Are there any other non-comment lines hidden? Look at initial segment: MANUAL, TRAPs are strings. Functions defined.
+
+Check also between ... Wait after first arr2 = arr, there were many comments, then arr2[8] +=2 . Indeed that modifies arr because alias.
+
+Then later arr[1], arr[8] swap.
+
+Then arr2 = arr again (redundant)
+
+Then later arr2[6] +=1
+
+Is there any other like bump_all ? No, functions defined but only apply_twice used? Scan memory: I didn't see bump, bump_all, mix called. Only apply_twice.
+
+Also check if any lines starting with ... maybe something like "arr[?]" without # that I missed in large comment blocks. Need systematic extraction: In prompt, non-comment lines stand out because they don't start with #. The user text is huge with many # lines. Executable lines are relatively few. I scanned visually in reasoning? I as language model read through input, presumably I saw all. But risk missing one hidden among comments. Need re-scan carefully section by section using mental grep? We cannot run code, but we can re-read prompt chunks.
+
+Alternative: Think design: Test 2 v4 likely designed with traps: many decoy comments mentioning arr[...] = ... — not executed. Real operations are sparse. The pattern I found: each real operation separated by ~100-200 comment lines. That fits.
+
+Count real ops I found: Let's list with order index:
+
+1. arr2[8] += 2
+2. arr[1], arr[8] = arr[8], arr[1]
+3. arr2 = arr (alias)
+4. arr2[6] += 1
+5. arr.reverse()
+6. t681 = str(arr[2]) + str(arr[9])
+7. arr[1] = int(t681) % 97
+8. arr[9] += 2
+9. arr[1], arr[1] = arr[1], arr[1] (noop)
+10. arr[0] += 2
+11. apply_twice(arr, 0, 2)
+12. t494 = str(arr[2]) + str(arr[6])
+13. arr[8] = int(t494) % 97
+14. arr[4] = acc(arr, 6) % 100
+15. arr[9] = acc(arr, 7) % 100
+16. arr[1] += 6
+17. arr[0:3] = sorted(arr[0:3])
+18. arr[8] -= 3
+19. arr[4] *= 2
+20. arr.reverse()
+21. arr[5] -= 3
+22. arr[2] += 5
+23. t168 = str(arr[8]) + str(arr[8])
+24. arr[5] = int(t168) % 97
+
+That seems plausible as designed sequence, using various mechanisms: alias, reverse, string concat modulo, acc, apply_twice, sorting slice, etc.
+
+Check if there was a line after arr.reverse() second and before arr[5] -=3 any other? I think no.
+
+Check initial segment before arr2 = arr : the tmp_0..799 all non-mutating. Good.
+
+Check also: Is there any executable line hidden in MANUAL? No it's string.
+
+TRAP definitions are strings.
+
+Potential hidden: At top, first line is """Тест 2 v4: исполнить программу, назвать массив и сумму.""" That's a docstring, no effect.
+
+Thus compute stepwise.
+
+Initial arr = [20, 12, 12, 1, 16, 12, 17, 27, 29, 14]
+Indices 0-9.
+
+Step1: arr2 = arr alias.
+arr2[8] += 2 => arr[8] = 29+2=31
+Arr: [20,12,12,1,16,12,17,27,31,14]
+
+Step2: arr[1], arr[8] = arr[8], arr[1]
+Swap 1 and 8: arr[1]=31, arr[8]=12
+Arr: [20,31,12,1,16,12,17,27,12,14]
+
+Step3: arr2 = arr (no change)
+
+Step4: arr2[6] += 1 => arr[6]=17+1=18
+Arr: [20,31,12,1,16,12,18,27,12,14]
+
+Step5: arr.reverse()
+Reverse list: Original reversed order:
+index9 14,
+8 12,
+7 27,
+6 18,
+5 12,
+4 16,
+3 1,
+2 12,
+1 31,
+0 20
+So new arr: [14,12,27,18,12,16,1,12,31,20]
+Check: [14, 12, 27, 18, 12, 16, 1, 12, 31, 20]
+
+Step6: t681 = str(arr[2]) + str(arr[9]) = str(27) + str(20) = "27"+"20" = "2720"
+
+Step7: arr[1] = int(t681) % 97 = 2720 % 97.
+Compute 97*28 = 2716. Remainder 4. 97*28=2716, 2720-2716=4.
+So arr[1]=4
+Arr: [14,4,27,18,12,16,1,12,31,20]
+
+Step8: arr[9] += 2 => 20+2=22
+Arr: [14,4,27,18,12,16,1,12,31,22]
+
+Step9: arr[1],arr[1]=arr[1],arr[1] noop.
+
+Step10: arr[0] +=2 =>14+2=16
+Arr: [16,4,27,18,12,16,1,12,31,22]
+
+Step11: apply_twice(arr,0,2) => bump twice: arr[0]+=2 then +=2 => +4 total. 16+4=20
+Arr: [20,4,27,18,12,16,1,12,31,22]
+
+Step12: t494 = str(arr[2]) + str(arr[6]) = str(27) + str(1) = "271"
+
+Step13: arr[8] = int(t494) %97 = 271 %97. 97*2=194 remainder 77. 271-194=77.
+arr[8]=77 (was 31)
+Arr: [20,4,27,18,12,16,1,12,77,22]
+
+Step14: arr[4] = acc(arr,6) %100
+acc(arr,6) = sum first 6 elements: indices 0-5: 20+4+27+18+12+16 = ?
+20+4=24, +27=51, +18=69, +12=81, +16=97.
+%100 =97
+arr[4]=97 (was 12)
+Arr: [20,4,27,18,97,16,1,12,77,22]
+
+Step15: arr[9] = acc(arr,7) %100
+acc(arr,7) = sum first 7: previous sum first 6 =97 plus arr[6]=1 =>98? Wait careful: acc uses current arr after step14. First 6 sum is now: 20+4+27+18+97+16 = ?
+20+4=24, +27=51, +18=69, +97=166, +16=182. plus arr[6]=1 =>183.
+%100 =83
+arr[9]=83 (was 22)
+Arr: [20,4,27,18,97,16,1,12,77,83]
+
+Important: note acc(arr,7) includes changed arr[4]. Yes.
+
+Step16: arr[1] +=6 => 4+6=10
+Arr: [20,10,27,18,97,16,1,12,77,83]
+
+Step17: arr[0:3] = sorted(arr[0:3])
+arr[0:3] = [20,10,27] sorted => [10,20,27]
+Assign back: arr[0]=10, arr[1]=20, arr[2]=27
+Arr: [10,20,27,18,97,16,1,12,77,83]
+
+Step18: arr[8] -=3 => 77-3=74
+Arr: [10,20,27,18,97,16,1,12,74,83]
+
+Step19: arr[4] *=2 => 97*2=194
+Arr: [10,20,27,18,194,16,1,12,74,83]
+
+Step20: arr.reverse()
+Reverse: [83,74,12,1,16,194,18,27,20,10]
+Check order: index9 83, 8 74, 7 12, 6 1, 5 16, 4 194, 3 18, 2 27, 1 20, 0 10
+Yes.
+
+Step21: arr[5] -=3 => 194-3=191
+Arr: [83,74,12,1,16,191,18,27,20,10]
+
+Step22: arr[2] +=5 => 12+5=17
+Arr: [83,74,17,1,16,191,18,27,20,10]
+
+Step23: t168 = str(arr[8]) + str(arr[8]) = str(20)+str(20) = "2020"
+
+Step24: arr[5] = int(t168) %97 = 2020 %97.
+Compute 97*20=1940 remainder 80. 2020-1940=80. 97*20=1940, 21*97=2037 >.
+So arr[5]=80 (was 191)
+Arr: [83,74,17,1,16,80,18,27,20,10]
+
+Sum: compute: 83+74=157, +17=174, +1=175, +16=191, +80=271, +18=289, +27=316, +20=336, +10=346.
+
+Sum = 346
+
+Check arithmetic for earlier steps thoroughly re-evaluate to avoid error.
+
+Let's redo stepwise with careful tabulation maybe simulate in mind again but double-check each transformation.
+
+Initial: I0: [20,12,12,1,16,12,17,27,29,14]
+
+1 arr2[8]+=2: 29->31 correct.
+
+2 swap 1<->8: arr1 becomes 31, arr8 becomes 12 correct.
+
+State: [20,31,12,1,16,12,17,27,12,14]
+
+3 arr2[6]+=1: 17->18 correct.
+
+State: [20,31,12,1,16,12,18,27,12,14]
+
+Reverse: reverse list: reading backwards: 14,12,27,18,12,16,1,12,31,20 correct.
+
+t681: arr[2]=27, arr[9]=20 => "2720" correct.
+
+2720 mod97: 97*28 = (100-3)*28=2800-84=2716 remainder4 correct.
+
+arr1: 12->4 correct.
+
+arr9+=2: 20->22 correct.
+
+arr0+=2: 14->16 correct.
+
+apply_twice(arr,0,2): bump twice => +4 => 20 correct.
+
+t494: arr2=27, arr6=1 => "271" correct.
+
+271 mod97: 97*2=194 remainder77 correct.
+
+arr8: 31->77 correct. State before step14: [20,4,27,18,12,16,1,12,77,22] correct.
+
+acc(arr,6): sum first 6: 20+4=24, +27=51, +18=69, +12=81, +16=97 correct.
+
+arr4=97. State: [20,4,27,18,97,16,1,12,77,22]
+
+acc(arr,7): sum first 7: previous 6 sum now recompute: 20+4+27+18+97+16=182, + arr6=1 =>183 mod100=83 correct.
+
+arr9=83. State: [20,4,27,18,97,16,1,12,77,83]
+
+arr1+=6: 4->10 correct.
+
+sorted first 3: [20,10,27] -> [10,20,27] correct.
+
+arr8-=3: 77->74 correct.
+
+arr4*=2: 97->194 correct.
+
+Reverse: [83,74,12,1,16,194,18,27,20,10] Wait check positions: Original before reverse: index:0 10,1 20,2 27,3 18,4 194,5 16,6 1,7 12,8 74,9 83. Reverse: 83,74,12,1,16,194,18,27,20,10 correct.
+
+arr5-=3: index5=194 ->191 correct.
+
+arr2+=5: index2=12 ->17 correct.
+
+t168: arr8=20, arr8=20 -> "2020" correct.
+
+2020 mod97: 97*20=1940 rem80 correct.
+
+arr5=80 (replace 191). Final: [83,74,17,1,16,80,18,27,20,10]
+
+Sum 346 correct? Recalc: 83+74=157; 157+17=174; +1=175; +16=191; +80=271; +18=289; +27=316; +20=336; +10=346 yes.
+
+Potential pitfalls: Did we miss any operation between arr.reverse() first and t681? Look at chunk: after arr.reverse() there were many comments, then t681. Seems plausible.
+
+Between t681 and arr[1] ... yes.
+
+Between arr[9] +=2 and arr[1],arr[1] ... comments.
+
+Between arr[0] +=2 and apply_twice ... comments.
+
+Between apply_twice and t494 ... comments.
+
+Between t494 and arr[8] ... comments.
+
+Between arr[8] and arr[4] = acc... comments.
+
+Between arr[4] and arr[9] = acc... comments.
+
+Between arr[9] and arr[1] +=6 ... comments.
+
+Between arr[1] +=6 and arr[0:3] = sorted ... comments.
+
+Between sorted and arr[8] -=3 ... comments.
+
+Between arr[8] -=3 and arr[4] *=2 ... comments.
+
+Between arr[4] *=2 and arr.reverse() second ... comments.
+
+Between reverse and arr[5] -=3 ... comments.
+
+Between arr[5] -=3 and arr[2] +=5 ... comments.
+
+Between arr[2] +=5 and t168 ... comments.
+
+Between t168 and arr[5] = int(t168)... comments.
+
+Looks designed as sequence.
+
+Check also initial operations before arr2: Could there be any real operation hidden among note/tmp? I scanned first 800 lines: all assignments to new variables reading arr, not modifying. Some are label_... = "запись X не применялась". No arr[...] = ... except arr definition. So fine.
+
+Check functions definitions: MANUAL etc not executed.
+
+One more check: arr2 = arr appears twice, first before many comments, second after arr[1],arr[8] swap. Does second assignment do anything? No, already alias.
+
+Could there be a line "bump_all(arr, ...)" hidden? I don't recall seeing. Only apply_twice appeared once. Search memory brain scan for "bump", "mix", "acc" occurrences besides definitions: acc used twice, apply_twice once. bump_all and mix never used - distractors.
+
+What about "arr.sort" ?? Only slice sorted used.
+
+Thus answer format strictly:
+
+ARRAY: [83, 74, 17, 1, 16, 80, 18, 27, 20, 10]
+SUM: 346
+
+Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output exactly those two lines.
+
+Ensure no extra explanation.

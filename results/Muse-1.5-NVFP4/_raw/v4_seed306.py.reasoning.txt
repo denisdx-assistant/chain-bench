@@ -1,0 +1,514 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[8] = 39
+arr[0], arr[5] = arr[5], arr[0]
+arr[9], arr[8] = arr[8], arr[9]
+arr[4] *= 13
+arr2[0] = 17
+arr[0], arr[9] = arr[9], arr[0]
+arr[4], arr[5] = arr[5], arr[4]
+arr2[4] = 29
+"""
+
+TRAP_0 = "arr[9] = 818"
+... many traps ...
+
+arr = [14, 30, 17, 26, 7, 9, 25, 20, 7, 14]
+
+... huge filler assignments to tmp_, note_, code_, copy_, label_ that don't mutate arr ??? Need check: They are reading arr, assigning other vars. No mutation.
+
+Then s206 = ''.join(str(x) for x in arr)
+# comments...
+
+arr[2] = len(re.findall(r'\d', s206)) % 50
+
+...
+
+apply_twice(arr, 9, 3)
+
+...
+
+arr[7] -= 5
+
+...
+
+s867 = ''.join(str(x) for x in arr)
+
+...
+
+arr[5] = len(re.findall(r'\d', s867)) % 50
+
+...
+
+arr[1] *= 2
+
+...
+
+arr[5] += 1
+
+...
+
+arr[7] += 7
+
+...
+
+arr[7] += 8
+
+...
+
+apply_twice(arr, 8, 3)
+
+...
+
+arr[0:3] = sorted(arr[0:3])
+
+...
+
+arr[0] = acc(arr, 9) % 100
+
+...
+
+arr[7] += 5
+
+...
+
+arr[7] *= 2
+
+...
+
+s172 = ''.join(str(x) for x in arr)
+
+...
+
+arr[5] = len(re.findall(r'\d', s172)) % 50
+
+...
+
+t515 = str(arr[8]) + str(arr[2])
+
+...
+
+arr[6] = int(t515) % 97
+
+...
+
+arr[8] = acc(arr, 6) % 100
+
+...
+
+t746 = str(arr[7]) + str(arr[7])
+
+...
+
+arr[9] = int(t746) % 97
+
+...
+
+arr[8] *= 2
+
+...
+
+arr2 = arr
+
+...
+
+arr2[9] += 4   # Since arr2 = arr alias, this mutates arr[9] too.
+
+...
+
+arr2 = arr   # again
+
+...
+
+arr2[5] += 6   # mutates arr[5]
+
+...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need simulate carefully. The filler between operations appears to be only reading arr, not mutating. But need verify: Are there any hidden mutations interleaved in filler? The prompt shows many lines: tmp_..., note_..., code_..., copy_..., label_... These assign to distinct variables, reading arr. No arr mutation.
+
+Then later blocks: comments only starting with # . Except real executable lines interspersed.
+
+We must enumerate executable lines in order after initial arr definition, ignoring comments, definitions, MANUAL, TRAP strings (just assignments to constants, no execution of content). Also functions defined but not used except acc, apply_twice, bump.
+
+We listed many. Need ensure we didn't miss any executable lines in huge text. Need systematically scan mental? Could attempt reasoning: the provided code is long, but executable statements likely sparse. We saw:
+
+1. s206 = ''.join(...)
+2. arr[2] = len(re.findall(r'\d', s206)) % 50
+3. apply_twice(arr, 9, 3)
+4. arr[7] -= 5
+5. s867 = ''.join(...)
+6. arr[5] = len(re.findall(r'\d', s867)) % 50
+7. arr[1] *= 2
+8. arr[5] += 1
+9. arr[7] += 7
+10. arr[7] += 8
+11. apply_twice(arr, 8, 3)
+12. arr[0:3] = sorted(arr[0:3])
+13. arr[0] = acc(arr, 9) % 100
+14. arr[7] += 5
+15. arr[7] *= 2
+16. s172 = ''.join(...)
+17. arr[5] = len(re.findall(r'\d', s172)) % 50
+18. t515 = str(arr[8]) + str(arr[2])
+19. arr[6] = int(t515) % 97
+20. arr[8] = acc(arr, 6) % 100
+21. t746 = str(arr[7]) + str(arr[7])
+22. arr[9] = int(t746) % 97
+23. arr[8] *= 2
+24. arr2 = arr
+25. arr2[9] += 4
+26. arr2 = arr
+27. arr2[5] += 6
+
+But there might be more executable lines hidden between comments that we missed because scanning visually quickly? Need double-check thorough scan. The text is extremely long with comments. Possibly test design: many decoys in comments, and real ops interspersed. We caught ones that stood out because not comment. But could there be other lines like "arr[?] ..." not commented that we overlooked in middle segments?
+
+We need parse systematically by sections. In this environment, as language model, I can't run code externally, but I can simulate by re-reading prompt carefully segment by segment.
+
+Let's go through original prompt in order, chunking.
+
+Start:
+
+functions, MANUAL, TRAP_0 ... TRAP_149
+
+Then arr = [14, 30, 17, 26, 7, 9, 25, 20, 7, 14]
+
+Then tmp_0 ... up to copy_799 . All those lines start with tmp_, label_, note_, code_, copy_. No arr mutation. Check if any line in that range is different? Scanning list: I see all follow pattern. Good.
+
+Then s206 = ...
+
+Then many # comments.
+
+Then arr[2] = len(re.findall(r'\d', s206)) % 50
+
+Then many # comments.
+
+Then apply_twice(arr, 9, 3)
+
+Then many # comments.
+
+Then arr[7] -= 5
+
+Then many # comments.
+
+Then s867 = ...
+
+Then many # comments.
+
+Then arr[5] = len(re.findall(r'\d', s867)) % 50
+
+Then many # comments.
+
+Then arr[1] *= 2
+
+Then many # comments.
+
+Then arr[5] += 1
+
+Then many # comments.
+
+Then arr[7] += 7
+
+Then many # comments.
+
+Then arr[7] += 8
+
+Then many # comments.
+
+Then apply_twice(arr, 8, 3)
+
+Then many # comments.
+
+Then arr[0:3] = sorted(arr[0:3])
+
+Then many # comments.
+
+Then arr[0] = acc(arr, 9) % 100
+
+Then many # comments.
+
+Then arr[7] += 5
+
+Then many # comments.
+
+Then arr[7] *= 2
+
+Then many # comments.
+
+Then s172 = ''.join(str(x) for x in arr)
+
+Then many # comments.
+
+Then arr[5] = len(re.findall(r'\d', s172)) % 50
+
+Then many # comments.
+
+Then t515 = str(arr[8]) + str(arr[2])
+
+Then many # comments.
+
+Then arr[6] = int(t515) % 97
+
+Then many # comments.
+
+Then arr[8] = acc(arr, 6) % 100
+
+Then many # comments.
+
+Then t746 = str(arr[7]) + str(arr[7])
+
+Then many # comments.
+
+Then arr[9] = int(t746) % 97
+
+Then many # comments.
+
+Then arr[8] *= 2
+
+Then many # comments.
+
+Then arr2 = arr
+
+Then many # comments.
+
+Then arr2[9] += 4
+
+Then many # comments.
+
+Then arr2 = arr
+
+Then many # comments.
+
+Then arr2[5] += 6
+
+Then many # comments.
+
+Then if __name__ ...
+
+That matches pattern: each real op separated by ~150-200 comment lines. So likely complete.
+
+But need be careful: Could there be also a line like bump_all etc hidden? I didn't see. The initial functions bump_all, mix defined but never used? Possibly decoys.
+
+Check also between arr[5] +=1 and arr[7] +=7 etc there might be... Looks systematic.
+
+Thus compute stepwise.
+
+Initial arr: index:0 14,1 30,2 17,3 26,4 7,5 9,6 25,7 20,8 7,9 14
+
+Step s206 = ''.join(str(x) for x in arr) = "14"+"30"+"17"+"26"+"7"+"9"+"25"+"20"+"7"+"14" = "14301726792520714"
+Count digits: Let's count: 14(2)=2, 30(2)=4, 17(2)=6, 26(2)=8, 7(1)=9, 9(1)=10, 25(2)=12, 20(2)=14, 7(1)=15, 14(2)=17. So len=17. %50 =17.
+
+arr[2] = 17. Already 17, unchanged. Nice trap? So arr unchanged.
+
+Next apply_twice(arr,9,3): bump twice: arr[9] +=3 +3 = +6. So arr[9]=14+6=20.
+
+arr = [14,30,17,26,7,9,25,20,7,20]
+
+Next arr[7] -=5 => 20-5=15.
+
+arr = [14,30,17,26,7,9,25,15,7,20]
+
+s867 = join: "14"+"30"+"17"+"26"+"7"+"9"+"25"+"15"+"7"+"20" = "14301726792515720"
+Count digits: 2+2+2+2+1+1+2+2+1+2=17 again? Let's compute: indices:0 2,1 2 total4,2 2 total6,3 2 total8,4 1 total9,5 1 total10,6 2 total12,7 2 (15) total14,8 1 total15,9 2 total17. So 17 %50=17.
+
+arr[5] = 17. Previously 9 => becomes 17.
+
+arr = [14,30,17,26,7,17,25,15,7,20]
+
+Next arr[1] *=2 => 30*2=60.
+
+arr = [14,60,17,26,7,17,25,15,7,20]
+
+Next arr[5] +=1 => 18.
+
+arr = [14,60,17,26,7,18,25,15,7,20]
+
+Next arr[7] +=7 => 15+7=22.
+
+arr = [14,60,17,26,7,18,25,22,7,20]
+
+Next arr[7] +=8 => 30.
+
+arr = [14,60,17,26,7,18,25,30,7,20]
+
+Next apply_twice(arr,8,3): arr[8] 7+6=13.
+
+arr = [14,60,17,26,7,18,25,30,13,20]
+
+Next arr[0:3] = sorted(arr[0:3]) : arr[0:3] = [14,60,17] sorted => [14,17,60]. So assign back: arr[0]=14, arr[1]=17, arr[2]=60.
+
+arr = [14,17,60,26,7,18,25,30,13,20]
+
+Next arr[0] = acc(arr,9) %100. acc(a,n) sums first n elements: a[0]..a[n-1]. So n=9 sum first 9 elements: indices 0-8.
+
+Compute: 14+17=31, +60=91, +26=117, +7=124, +18=142, +25=167, +30=197, +13=210. %100 =10.
+
+So arr[0]=10 (overwrites 14). Note acc computed using old arr before assignment? In Python, RHS evaluated before assignment, so correct.
+
+arr = [10,17,60,26,7,18,25,30,13,20]
+
+Next arr[7] +=5 => 35.
+
+arr = [10,17,60,26,7,18,25,35,13,20]
+
+Next arr[7] *=2 => 70.
+
+arr = [10,17,60,26,7,18,25,70,13,20]
+
+Next s172 = join: "10"+"17"+"60"+"26"+"7"+"18"+"25"+"70"+"13"+"20" = "101760261825701320"
+Count digits: each except index4 (7) is 2 digits: 9*2=18 +1=19. %50=19.
+
+arr[5] = 19. Previously 18 => 19.
+
+arr = [10,17,60,26,7,19,25,70,13,20]
+
+Next t515 = str(arr[8]) + str(arr[2]) = "13" + "60" = "1360". int=1360 %97 ?
+
+Compute 97*14 = 1358. Remainder 2. So arr[6] = 2.
+
+Previously 25 => 2.
+
+arr = [10,17,60,26,7,19,2,70,13,20]
+
+Next arr[8] = acc(arr,6) %100. Sum first 6: indices 0-5: 10+17=27, +60=87, +26=113, +7=120, +19=139. %100=39.
+
+So arr[8]=39 (was 13)
+
+arr = [10,17,60,26,7,19,2,70,39,20]
+
+Next t746 = str(arr[7]) + str(arr[7]) = "70"+"70" = "7070". int %97.
+
+Compute 97*72 = 6984. 7070-6984=86. Check 97*73=7081 >7070. So remainder 86.
+
+arr[9] = 86 (was 20)
+
+arr = [10,17,60,26,7,19,2,70,39,86]
+
+Next arr[8] *=2 => 78.
+
+arr = [10,17,60,26,7,19,2,70,78,86]
+
+Next arr2 = arr (alias same object)
+
+Next arr2[9] +=4 => arr[9] becomes 90 (since alias). arr2 same.
+
+arr = [10,17,60,26,7,19,2,70,78,90]
+
+Next arr2 = arr (again)
+
+Next arr2[5] +=6 => arr[5] 19+6=25.
+
+Final arr = [10,17,60,26,7,25,2,70,78,90]
+
+Sum: compute: 10+17=27, +60=87, +26=113, +7=120, +25=145, +2=147, +70=217, +78=295, +90=385.
+
+SUM 385.
+
+Check any nuance: acc definition: if n <=0 return 0, return a[n-1] + acc(a, n-1). Yes sum first n.
+
+apply_twice: bump twice.
+
+bump_all unused.
+
+mix unused.
+
+MANUAL string not executed.
+
+TRAP constants not executed.
+
+All filler assignments tmp_ etc read arr but not change. Wait check some filler: copy_14 = arr[6] etc. No mutation.
+
+One potential pitfall: In Python, arr[0:3] = sorted(...) - length same, fine.
+
+Another pitfall: s206, s867, s172 calculations of len(re.findall(r'\d', s)) counts digits characters. Since s composed solely of digits (str of ints, all positive), count = total digit length. We computed correctly.
+
+Double-check initial steps where arr[2]=17 unchanged, could there be ??? Wait s206 computed before any mutation except initial definition. Correct.
+
+Check arr[5] step: s867 after arr[7] -=5 and apply_twice 9. Yes arr[7]=15 two digits, arr[9]=20 two digits. Total 17. Good.
+
+Check arr[1]*=2 etc order: arr[1]*=2 happened before arr[5] +=1, but independent.
+
+Check arr[7] increments: -5 then later +7 +8 = net? Starting 20-5=15+7=22+8=30 correct.
+
+arr[8] apply_twice: 7+6=13 correct.
+
+Sorted first three: [14,60,17] sorted [14,17,60] correct.
+
+acc 9: sum first 9 excluding last 20. Sum we computed 210. Let's recalc with array after sort: [14,17,60,26,7,18,25,30,13,20] sum first 9: 14+17=31, 60=91, 26=117, 7=124, 18=142, 25=167, 30=197, 13=210. %100 10 correct.
+
+Then arr[7] +=5 => 35, *=2 =>70 correct.
+
+s172 digits: array [10,17,60,26,7,18,25,70,13,20] all 2 digits except 7 =>19 correct.
+
+arr[5]=19 correct (from 18)
+
+t515: arr[8]=13, arr[2]=60 => "1360" %97 =? 97*14=1358 remainder 2 correct.
+
+arr[6]=2 correct.
+
+arr[8] = acc(arr,6) %100: array before: [10,17,60,26,7,19,2,70,13,20] first 6 sum 10+17+60+26+7+19=139 =>39 correct.
+
+t746: arr[7]=70 double =>7070 %97: compute 97*70=6790 remainder 280. 97*2=194 remainder 86. So 72 total remainder 86 correct.
+
+arr[9]=86
+
+arr[8]*=2 =>78 correct.
+
+arr2 alias increments: 9+4=90, 5+6: arr[5]=19+6=25 correct.
+
+Final sum 385.
+
+Potential missed operations: Is there an operation after arr2[5] +=6? Only comments then if __name__. We scanned end: comments about arr[?] etc. No executable.
+
+What about before first? Definitions fine.
+
+Could there be executable lines hidden among filler initial segment that mutate arr2? No arr2 not defined yet; if there was arr2[...] executable it would error. But they are only tmp etc.
+
+Wait initial segment between arr definition and s206: there are 800 assignments. Check if any of them is like "arr[?] = ..." No pattern shows variable names tmp_, label_, note_, code_, copy_. All good.
+
+But to be safe, double scan original text for lines not starting with # and not being definitions and not starting with those prefixes. In reasoning, I visually scrolled. The test designer likely made operations stand out as non-comment, non-filler. Our list captures all standalone lines between comment blocks.
+
+Potential subtle: line "arr2 = arr" appears twice. First alias, second after arr2[9]+=4. Why second? Redundant but maybe to trick? Since same object, no effect. arr2[5]+=6 after second still alias.
+
+What about MANUAL? It's a string literal, not executed. Its contents look like operations but inside triple quotes, not executed. Good.
+
+TRAP constants are strings.
+
+Thus final answer format strictly:
+
+ARRAY: [10, 17, 60, 26, 7, 25, 2, 70, 78, 90]
+SUM: 385
+
+Need answer strictly as specified. Probably no extra explanation.

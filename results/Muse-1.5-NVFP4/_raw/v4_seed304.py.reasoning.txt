@@ -1,0 +1,451 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[3] *= 48
+arr[0] += 19
+arr[1] *= 25
+arr[2] += 30
+arr[5], arr[9] = arr[9], arr[5]
+arr[9] *= 30
+arr[1] *= 18
+arr[5], arr[8] = arr[8], arr[5]
+"""
+
+TRAP_0 = ...
+...
+
+arr = [5, 7, 14, 17, 28, 15, 2, 8, 26, 22]
+
+tmp_0 = arr[2] + 36
+... many dummy reads, no mutation? Need parse.
+
+Then sequence interspersed with comments (non-executing). Real executable lines: need extract all non-comment lines after arr initialization.
+
+We need simulate.
+
+We have huge program. Must carefully trace only mutating statements.
+
+Initial functions definitions irrelevant except acc, bump_all used later.
+
+MANUAL and TRAP_* are just strings, not executed.
+
+Then initial dummy assignments: tmp_*, note_*, label_*, code_*, copy_* – these read arr but do not mutate. Until t588 ?
+
+Let's scan sequentially in prompt.
+
+After initial block up to note_799 = str(arr[0]) + str(arr[9])
+
+Then t588 = str(arr[7]) + str(arr[2])
+# comments
+...
+arr[8] = int(t588) % 97
+
+So t588 computed from initial arr: arr[7]=8, arr[2]=14 => "814" => int 814 %97 . 97*8=776 remainder 38. So arr[8]=38 (was 26)
+
+Next comments, then:
+
+arr[2], arr[6] = arr[6], arr[2]
+
+arr initially: [5,7,14,17,28,15,2,8,38,22]
+Swap 2 and 6: arr[2]=2, arr[6]=14
+=> [5,7,2,17,28,15,14,8,38,22]
+
+Then comments, then:
+
+arr2 = arr   # alias, same object
+
+Then comments, then:
+
+arr2[3] += 5
+=> arr[3] 17+5=22
+=> [5,7,2,22,28,15,14,8,38,22]
+
+Then comments, then:
+
+s442 = ''.join(str(x) for x in arr)
+=> "572222815143822" ? Wait compute: 5 7 2 22 28 15 14 8 38 22 => "572222815143822" length digits: 1+1+1+2+2+2+2+1+2+2 =16 ?
+
+Then comments, then:
+
+arr[0] = len(re.findall(r'\d', s442)) % 50
+len digits =16 %50=16
+=> arr[0]=16
+=> [16,7,2,22,28,15,14,8,38,22]
+
+Then comments, then:
+
+bump_all(arr, 5)
+def bump_all(a, v):
+ for i in range(0, len(a), 2): a[i] += v
+Indices 0,2,4,6,8 +=5
+=> [21,7,7,22,33,15,19,8,43,22]
+
+Then comments, then:
+
+arr[8] -= 7
+=> 43-7=36
+=> [21,7,7,22,33,15,19,8,36,22]
+
+Then comments, then:
+
+arr[8], arr[9] = arr[9], arr[8]
+swap 8 and 9: arr[8]=22, arr[9]=36
+=> [21,7,7,22,33,15,19,8,22,36]
+
+Then comments, then:
+
+arr[5:8] = sorted(arr[5:8])
+Slice 5:8 = indices 5,6,7 => [15,19,8] sorted => [8,15,19]
+Assign back:
+arr[5]=8, arr[6]=15, arr[7]=19
+=> [21,7,7,22,33,8,15,19,22,36]
+
+Then comments, then:
+
+arr[8], arr[2] = arr[2], arr[8]
+swap: arr[8]=7 (old arr2), arr[2]=22
+=> [21,7,22,22,33,8,15,19,7,36]
+
+Then comments, then:
+
+arr[2] = acc(arr, 5) % 100
+acc(a,n) sum first n elements? Recursively: a[n-1]+acc(a,n-1). So sum a[0..4]
+Current arr[0..4] = 21+7+22+22+33=105 %100=5
+=> arr[2]=5
+=> [21,7,5,22,33,8,15,19,7,36]
+
+Then comments, then:
+
+arr.reverse()
+=> reversed: [36,7,19,15,8,33,22,5,7,21]
+
+Then comments, then:
+
+arr[8] -= 8
+arr[8] currently 7 => -1 ? 7-8 = -1
+=> [36,7,19,15,8,33,22,5,-1,21]
+
+Wait check: reversed list index: 0:36,1:7,2:19,3:15,4:8,5:33,6:22,7:5,8:7,9:21 correct.
+
+Then comments, then:
+
+arr[2:5] = sorted(arr[2:5])
+Indices 2,3,4 => [19,15,8] sorted => [8,15,19]
+=> [36,7,8,15,19,33,22,5,-1,21]
+
+Then comments, then:
+
+t196 = str(arr[6]) + str(arr[3])
+arr[6]=22, arr[3]=15 => "2215"
+
+Then comments, then:
+
+arr[5] = int(t196) % 97
+2215 %97: 97*22=2134 remainder 81. 2215-2134=81
+=> arr[5]=81 (was 33)
+=> [36,7,8,15,19,81,22,5,-1,21]
+
+Then comments, then:
+
+arr[4:7] = sorted(arr[4:7])
+Indices 4,5,6 => [19,81,22] sorted => [19,22,81]
+=> arr[4]=19 (same), arr[5]=22, arr[6]=81
+=> [36,7,8,15,19,22,81,5,-1,21]
+
+Then comments, then:
+
+arr2 = arr   # alias again (already same, no effect)
+
+Then comments, then:
+
+arr2[8] += 7
+arr[8] = -1+7=6
+=> [36,7,8,15,19,22,81,5,6,21]
+
+Then comments, then:
+
+s206 = ''.join(str(x) for x in arr)
+=> "36781519228156 21" ??? Compute: 36 7 8 15 19 22 81 5 6 21 => string "3678151922815621" ? Let's concatenate: "36"+"7"="367", +"8"="3678", +"15"="367815", +"19"="36781519", +"22"="3678151922", +"81"="367815192281", +"5"="3678151922815", +"6"="36781519228156", +"21"="3678151922815621"
+Digit count: 2+1+1+2+2+2+2+1+1+2 =16
+
+Then comments, then:
+
+arr[0] = len(re.findall(r'\d', s206)) % 50
+=16%50=16
+=> arr[0]=16 (was 36)
+=> [16,7,8,15,19,22,81,5,6,21]
+
+Then comments, then:
+
+arr.reverse()
+=> [21,6,5,81,22,19,15,8,7,16]
+
+Then comments, then:
+
+arr[9] *= 2
+arr[9]=16*2=32
+=> [21,6,5,81,22,19,15,8,7,32]
+
+Then comments, then:
+
+arr[7] += 2
+arr[7]=8+2=10
+=> [21,6,5,81,22,19,15,10,7,32]
+
+Then end: if __name__ ...
+
+Is that all executable mutations? Need double-check we didn't miss any hidden executable lines buried among comments. Comments start with # . Real code lines are not starting #. In provided text, I need scan systematically for lines not starting with # and not dummy assignments.
+
+Initial dummy section: Many lines tmp_, note_, label_, code_, copy_. They are non-mutating. Did any of those mutate? They assign to new variables only. So safe.
+
+But there could be other subtle lines after arr initialization besides those we captured? I scanned visually sequentially in order given in prompt - I went through in chunks. However need ensure I didn't miss e.g., a line like bump(...), apply_twice, mix, etc somewhere between comments.
+
+Search memory mentally: The prompt list of executable lines I extracted in order:
+
+1. t588 ...
+2. arr[8] = int(t588) % 97
+3. arr[2], arr[6] = arr[6], arr[2]
+4. arr2 = arr
+5. arr2[3] += 5
+6. s442 = ...
+7. arr[0] = len(...) % 50
+8. bump_all(arr, 5)
+9. arr[8] -= 7
+10. arr[8], arr[9] = arr[9], arr[8]
+11. arr[5:8] = sorted(...)
+12. arr[8], arr[2] = arr[2], arr[8]
+13. arr[2] = acc(arr, 5) % 100
+14. arr.reverse()
+15. arr[8] -= 8
+16. arr[2:5] = sorted(...)
+17. t196 = ...
+18. arr[5] = int(t196) % 97
+19. arr[4:7] = sorted(...)
+20. arr2 = arr
+21. arr2[8] += 7
+22. s206 = ...
+23. arr[0] = len(...) % 50
+24. arr.reverse()
+25. arr[9] *= 2
+26. arr[7] += 2
+
+Check if any other lines between arr.reverse second and ... Wait after second reverse there were many comments then arr[9]*=2 then many comments then arr[7]+=2 then end. Seems plausible test designed with ~26 real ops hidden in thousands comments.
+
+But need verify initial segment before t588: Are there any real ops before t588 that I missed? The segment from arr = ... to note_799 consists solely of tmp/note/label/code/copy assignments. I scanned names: tmp_0, note_1, label_2, tmp_3, note_4 ... Up to note_799. All follow pattern. Seems no mutation there. But to be safe, could there be a line like ??? Check numbers sequential: 0 to 799 inclusive presumably each line numbered incrementally. That suggests they are all decoys. t588 is after 799, name t588 maybe ??? Wait t588 variable name not sequential? Hmm.
+
+Similarly after each real op, huge comment blocks.
+
+But risk: Did I miss an op between e.g., arr[8] -=7 and swap? In text after arr[8] -=7 there were many comments then arr[8], arr[9] ... That seemed correct.
+
+Between bump_all and arr[8] -=7, also comments only.
+
+Between arr[0]=... (first) and bump_all, comments only.
+
+Between s442 and arr[0], comments only.
+
+Between arr2[3] +=5 and s442, comments only.
+
+Between arr2=arr first and arr2[3]+=5 comments only.
+
+Between swap 2,6 and arr2=arr comments only.
+
+Ok.
+
+Need double-check calculations step by step with precise arithmetic, re-evaluate each transformation using careful re-simulation.
+
+Let's redo in structured table, maybe use mental script simulation again but slower.
+
+Start: A0 = [5,7,14,17,28,15,2,8,26,22] index 0-9.
+
+t588 = str(arr[7]) + str(arr[2]) = str(8) + str(14) = "814". int = 814. 814 mod 97.
+97*8 = 776. remainder 38. Correct.
+A1 = [5,7,14,17,28,15,2,8,38,22]
+
+Swap arr[2] and arr[6]:
+arr[2] old 14, arr[6] old 2 => new arr[2]=2, arr[6]=14
+A2 = [5,7,2,17,28,15,14,8,38,22]
+
+arr2 = arr (alias)
+
+arr2[3] +=5 : arr[3]=17+5=22
+A3 = [5,7,2,22,28,15,14,8,38,22]
+
+s442 = join str: "5"+"7"+"2"+"22"+"28"+"15"+"14"+"8"+"38"+"22"
+Digit count: each: 1,1,1,2,2,2,2,1,2,2 sum=16.
+arr[0] = 16 %50 =16
+A4 = [16,7,2,22,28,15,14,8,38,22]
+
+bump_all(arr,5): even indices 0,2,4,6,8 add 5
+0:16+5=21
+2:2+5=7
+4:28+5=33
+6:14+5=19
+8:38+5=43
+Odd unchanged: 1:7,3:22,5:15,7:8,9:22
+A5 = [21,7,7,22,33,15,19,8,43,22]
+
+arr[8] -=7 : 43-7=36
+A6 = [21,7,7,22,33,15,19,8,36,22]
+
+Swap arr[8], arr[9]: 36 <->22 => arr[8]=22, arr[9]=36
+A7 = [21,7,7,22,33,15,19,8,22,36]
+
+arr[5:8] = sorted(arr[5:8])
+Slice indices 5,6,7: values 15,19,8 sorted ascending 8,15,19
+Assign: index5=8,6=15,7=19
+A8 = [21,7,7,22,33,8,15,19,22,36]
+
+Swap arr[8], arr[2]: arr[8]=22, arr[2]=7 => new arr[8]=7, arr[2]=22
+A9 = [21,7,22,22,33,8,15,19,7,36]
+
+arr[2] = acc(arr,5) %100
+acc sum first 5: a0+a1+a2+a3+a4 =21+7+22+22+33=105. %100=5
+A10 = [21,7,5,22,33,8,15,19,7,36]
+
+arr.reverse()
+Reverse order: last to first: 36,7,19,15,8,33,22,5,7,21
+Check: A10 reversed: index9=36 ->0, 8=7->1, 7=19->2, 6=15->3, 5=8->4, 4=33->5, 3=22->6, 2=5->7, 1=7->8, 0=21->9 correct.
+A11 = [36,7,19,15,8,33,22,5,7,21]
+
+arr[8] -=8 : 7-8=-1
+A12 = [36,7,19,15,8,33,22,5,-1,21]
+
+arr[2:5] = sorted(arr[2:5])
+Indices 2=19,3=15,4=8 sorted: 8,15,19
+A13 = [36,7,8,15,19,33,22,5,-1,21]
+
+t196 = str(arr[6]) + str(arr[3]) = str(22) + str(15) = "2215"
+int %97: compute 2215 /97.
+97*22=2134 remainder 81.
+97*23=2231 too high. So 81 correct.
+arr[5] =81 (was 33)
+A14 = [36,7,8,15,19,81,22,5,-1,21]
+
+arr[4:7] = sorted(arr[4:7])
+Indices 4=19,5=81,6=22 sorted: 19,22,81
+A15 = [36,7,8,15,19,22,81,5,-1,21]
+
+arr2 = arr (alias again)
+
+arr2[8] +=7 : -1+7=6
+A16 = [36,7,8,15,19,22,81,5,6,21]
+
+s206 = join: "36","7","8","15","19","22","81","5","6","21"
+Digits: 2+1+1+2+2+2+2+1+1+2=16
+arr[0] = 16%50=16
+A17 = [16,7,8,15,19,22,81,5,6,21]
+
+arr.reverse()
+Reverse: 21,6,5,81,22,19,15,8,7,16
+A18 = [21,6,5,81,22,19,15,8,7,16]
+
+arr[9] *=2 : 16*2=32
+A19 = [21,6,5,81,22,19,15,8,7,32]
+
+arr[7] +=2 : 8+2=10
+A20 = [21,6,5,81,22,19,15,10,7,32]
+
+Sum = compute: 21+6=27, +5=32, +81=113, +22=135, +19=154, +15=169, +10=179, +7=186, +32=218
+
+Sum =218
+
+Check if any other function calls hidden like mix(arr) ??? That would return new list not assign, so no effect unless assigned. I didn't see.
+
+Potential traps: MANUAL string not executed. TRAP definitions not executed.
+
+Initial dummy code_* using re.sub – no mutation.
+
+Note: label_* strings in Russian "запись X не применялась" – no effect.
+
+Is there possibility that some lines in comment blocks are actually not comments because ??? They all start with # . Good.
+
+But to be extra thorough, we should mentally grep for lines starting with "arr", "bump", "acc", "mix", "apply", "t", "s", "arr2" etc outside comments. The prompt is long; my visual scanning might miss one isolated line sandwiched. Typical generated tests: they plant maybe ~25 real operations among many decoys. Count we found 26 (including alias assignments). Could be maybe 1-2 more I missed near end after arr[7] +=2 ??? After that, there are many comments and then if __name__ print. I saw end sections: after arr[7] +=2, many comments, then if __name__. I think that was last.
+
+What about between arr[9] *=2 and arr[7] +=2 there were lots comments; could there be another op? I scanned: after arr[9] *=2, comments start, then arr[7] +=2 appears. In original text after arr[9] *=2 I saw block, then "arr[7] += 2" line distinct. No other non-# lines.
+
+Between arr.reverse second and arr[9] *=2: comments only.
+
+Between arr[0] = ... (second) and arr.reverse second: comments only.
+
+Check earlier segment between t588 definition and arr[8] = ...: comments only.
+
+Potential missed op: At very beginning, functions definitions: bump_all etc not called until later.
+
+Wait there is also line: ??? Search memory brain for "arr[" non-comment lines that I may have overlooked in initial dummy region: All dummy lines used arr[...] on RHS only. No LHS arr[ ]. Good.
+
+But initial dummy region includes 800 lines; maybe one of them is a mutation disguised like ??? Pattern: tmp_N, note_N, label_N, code_N, copy_N. Names cycles? It looks generated. Possibly one could be e.g., "arr[?] = ..." hidden among them? I scanned top part up to note_799 quickly; I think all follow pattern. However to be rigorous, we need think: test designer likely put real operations only after the initial 800 decoy reads, to test ??? Actually first real op was t588 after note_799. That matches naming: t588 maybe ... Hmm t588 variable name weird. Wait t588 and t196 names maybe reference ??? Anyway.
+
+Similarly after each real op, comment blocks of ~150-300 lines.
+
+Could there be a real op before t588 hidden as e.g., "something = ..." that mutates via function? e.g., bump(arr, ...). I don't recall seeing any function calls in initial block; all were simple assignments using arr[...] + const, str concatenation, re.sub, or copy. The variable prefixes were limited.
+
+To increase confidence, we can try reasoning about numbering: dummy lines numbered 0 to 799 sequentially, each variable name suffix = number. That suggests generated filler. If there were a mutation, its numbering would break? Possibly not.
+
+Similarly after t588, comment blocks are not numbered variables, they're comments.
+
+Thus final answer likely [21, 6, 5, 81, 22, 19, 15, 10, 7, 32] sum 218.
+
+Double-check bump_all definition: range(0, len(a), 2) -> even indices correct.
+
+acc definition: if n <=0 return 0; return a[n-1] + acc(a, n-1). So sum first n correct.
+
+sorted slice assignment in Python: arr[5:8] = sorted(arr[5:8]) length same 3, fine.
+
+reverse in place.
+
+arr2 alias: arr2 = arr, so arr2[3] +=5 mutates arr, and arr2[8] +=7 mutates. Good trap for those who think copy.
+
+s442 / s206 digit count: re.findall(r'\d', s) counts each digit character. Correct.
+
+t588 int %97, t196 similar.
+
+All good.
+
+Potential pitfall: At step arr[8] -=8 resulting -1, then later sorted etc not include -1? Wait arr[2:5] sorted didn't include index8. Good. Later arr2[8] +=7 brings to 6 positive. Good designed trap with negative.
+
+Check if any operation after A12 uses arr[8] as part of sorted? No.
+
+Check arr[4:7] sorted includes 81 etc.
+
+All consistent.
+
+Edge: arr[0] after first s442: len %50 =16. If digit count miscounted because some numbers ??? A3 numbers: 5(1),7(1),2(1),22(2),28(2),15(2),14(2),8(1),38(2),22(2) total 16 correct.
+
+Second s206: A16 numbers: 36(2),7(1),8(1),15(2),19(2),22(2),81(2),5(1),6(1),21(2) total 16 correct. Nice both 16 perhaps intended.
+
+t588 remainder 38, t196 remainder 81.
+
+Thus final answer format strictly as:
+
+ARRAY: [21, 6, 5, 81, 22, 19, 15, 10, 7, 32]
+SUM: 218
+
+Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output exactly those two lines.
