@@ -1,0 +1,361 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[6] *= 23
+arr[6] += 1
+arr[6] = 45
+arr2[7] = 31
+arr2[1] = 33
+arr[3] *= 5
+arr[5] += 15
+arr[8] = 6
+"""
+
+TRAP_0 = "arr[2] = 435"
+... huge traps ...
+
+arr = [23, 21, 2, 15, 13, 25, 14, 6, 20, 27]
+
+note_0 = str(arr[2]) + str(arr[7])
+tmp_1 = arr[5] + 46
+... many filler assignments that do not modify arr, just read.
+
+Then after ~800 filler lines:
+
+arr[3:6] = sorted(arr[3:6])
+# comments ...
+
+arr[6:9] = sorted(arr[6:9])
+... comments ...
+
+arr[0], arr[6] = arr[6], arr[0]
+... comments ...
+
+s879 = ''.join(str(x) for x in arr)
+... comments ...
+
+arr[2] = len(re.findall(r'\d', s879)) % 50
+... comments ...
+
+t928 = str(arr[5]) + str(arr[8])
+... comments ...
+
+arr[2] = int(t928) % 97
+... comments ...
+
+arr[8] = acc(arr, 9) % 100
+... comments ...
+
+arr[2] = acc(arr, 5) % 100
+... comments ...
+
+t473 = str(arr[3]) + str(arr[9])
+... comments ...
+
+arr[8] = int(t473) % 97
+... comments ...
+
+s886 = ''.join(str(x) for x in arr)
+... comments ...
+
+arr[5] = len(re.findall(r'\d', s886)) % 50
+... comments ...
+
+arr[2:5] = sorted(arr[2:5])
+... comments ...
+
+arr[4] += 7
+... comments ...
+
+arr[9] += 7
+... comments ...
+
+arr[7], arr[3] = arr[3], arr[7]
+... comments ...
+
+arr2 = arr
+... comments ...
+
+arr2[4] += 5
+... comments ...
+
+apply_twice(arr, 7, 5)
+... comments ...
+
+arr[5] -= 7
+... comments ...
+
+bump_all(arr, 1)
+... comments ...
+
+bump_all(arr, 2)
+... comments ...
+
+arr[7], arr[3] = arr[3], arr[7]
+... comments ...
+
+arr[7] -= 3
+... comments ...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name the final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need execute mentally carefully.
+
+Initial arr = [23, 21, 2, 15, 13, 25, 14, 6, 20, 27]
+Indices: 0:23,1:21,2:2,3:15,4:13,5:25,6:14,7:6,8:20,9:27
+
+Filler up to first effective operation: arr[3:6] = sorted(arr[3:6])
+
+arr[3:6] = elements indices 3,4,5 = [15,13,25] sorted => [13,15,25]
+So arr becomes: [23,21,2,13,15,25,14,6,20,27]
+
+Next: arr[6:9] = sorted(arr[6:9])
+Indices 6,7,8 = [14,6,20] sorted => [6,14,20]
+Arr: [23,21,2,13,15,25,6,14,20,27]
+
+Next: arr[0], arr[6] = arr[6], arr[0]
+Swap 0 and 6: arr0=6, arr6=23
+Arr: [6,21,2,13,15,25,23,14,20,27]
+
+Next: s879 = ''.join(str(x) for x in arr)
+Compute string: "6"+"21"+"2"+"13"+"15"+"25"+"23"+"14"+"20"+"27" = "621213152523142027" Let's count digits: each number digit length: 6:1,21:2,2:1,13:2,15:2,25:2,23:2,14:2,20:2,27:2 total = 1+2+1+2+2+2+2+2+2+2=18. Check.
+
+Next: arr[2] = len(re.findall(r'\d', s879)) % 50
+len = number of digits = 18. %50 =18
+So arr[2]=18 (was 2)
+Arr: [6,21,18,13,15,25,23,14,20,27]
+
+Next: t928 = str(arr[5]) + str(arr[8])
+arr5=25, arr8=20 => "25"+"20" = "2520"
+Next: arr[2] = int(t928) % 97
+2520 %97. 97*25=2425 remainder 95. 97*26=2522 too high. So 95.
+arr2=95
+Arr: [6,21,95,13,15,25,23,14,20,27]
+
+Next: arr[8] = acc(arr, 9) % 100
+acc(a,n) sums first n elements? definition: if n<=0 return 0 else return a[n-1] + acc(a, n-1). So sum a[0..n-1]. For n=9, sum indices 0-8: 6+21+95+13+15+25+23+14+20 = compute: 6+21=27, +95=122, +13=135, +15=150, +25=175, +23=198, +14=212, +20=232. %100 =32
+So arr8=32 (was 20)
+Arr: [6,21,95,13,15,25,23,14,32,27]
+
+Next: arr[2] = acc(arr, 5) % 100
+acc first 5: indices 0-4: 6+21+95+13+15 = 150. %100=50
+arr2=50
+Arr: [6,21,50,13,15,25,23,14,32,27]
+
+Next: t473 = str(arr[3]) + str(arr[9])
+arr3=13, arr9=27 => "1327"
+Next: arr[8] = int(t473) % 97
+1327 %97: 97*13=1261 remainder 66. 97*14=1358 too high. So 66.
+arr8=66
+Arr: [6,21,50,13,15,25,23,14,66,27]
+
+Next: s886 = ''.join(str(x) for x in arr)
+String: 6,21,50,13,15,25,23,14,66,27 => digits: 1+2+2+2+2+2+2+2+2+2 =19? Let's count: 6=1,21=2 total3,50=2 total5,13=2 total7,15=2 total9,25=2 total11,23=2 total13,14=2 total15,66=2 total17,27=2 total19.
+Next: arr[5] = len(re.findall(r'\d', s886)) % 50
+=19%50=19
+arr5 was 25 -> 19
+Arr: [6,21,50,13,15,19,23,14,66,27]
+
+Next: arr[2:5] = sorted(arr[2:5])
+indices 2,3,4 = [50,13,15] sorted => [13,15,50]
+Arr: [6,21,13,15,50,19,23,14,66,27]
+
+Next: arr[4] += 7
+arr4=50+7=57
+Arr: [6,21,13,15,57,19,23,14,66,27]
+
+Next: arr[9] += 7
+27+7=34
+Arr: [6,21,13,15,57,19,23,14,66,34]
+
+Next: arr[7], arr[3] = arr[3], arr[7]
+swap 7 and 3: arr7 was14, arr3 was15. So arr7=15, arr3=14
+Arr: [6,21,13,14,57,19,23,15,66,34]
+
+Next: arr2 = arr   (alias, same object)
+... comments no effect
+
+Next: arr2[4] += 5
+Since alias, arr[4] +=5: 57+5=62
+Arr: [6,21,13,14,62,19,23,15,66,34]
+
+Next: apply_twice(arr, 7, 5)
+Definition: bump twice: a[i] += v twice. So arr7 +=5+5=10. 15+10=25
+Arr: [6,21,13,14,62,19,23,25,66,34]
+
+Next: arr[5] -= 7
+19-7=12
+Arr: [6,21,13,14,62,12,23,25,66,34]
+
+Next: bump_all(arr, 1)
+Definition: for i in range(0, len(a), 2): a[i] += v
+Even indices: 0,2,4,6,8 add 1 each.
+arr0:6->7
+arr2:13->14
+arr4:62->63
+arr6:23->24
+arr8:66->67
+Odd unchanged.
+Arr: [7,21,14,14,63,12,24,25,67,34]
+
+Next: bump_all(arr, 2)
+Even indices add 2:
+arr0:7->9
+arr2:14->16
+arr4:63->65
+arr6:24->26
+arr8:67->69
+Arr: [9,21,16,14,65,12,26,25,69,34]
+
+Next: arr[7], arr[3] = arr[3], arr[7]
+Swap 7 and 3: arr7=25, arr3=14 => arr7=14, arr3=25
+Arr: [9,21,16,25,65,12,26,14,69,34]
+
+Next: arr[7] -= 3
+14-3=11
+Arr: [9,21,16,25,65,12,26,11,69,34]
+
+That's final? Check if any other effective lines after that before main. Scroll: after arr[7] -=3 there are many comments only, then if __name__.
+
+Thus final array: [9, 21, 16, 25, 65, 12, 26, 11, 69, 34]
+
+Sum: compute: 9+21=30, +16=46, +25=71, +65=136, +12=148, +26=174, +11=185, +69=254, +34=288.
+
+Sum = 288
+
+Need double-check earlier steps missed any effective operations hidden among filler? Filler sections between operations I saw: many lines like note_*, tmp_*, label_*, copy_*, code_* . Those only read arr, assign to new variables, do not mutate arr. Need ensure no hidden arr[...] = assignments among first 800 lines. Scanning visually initial dump: All lines listed have pattern note_, tmp_, label_, copy_, code_. Those are safe.
+
+But what about after first sorted? The comments start with # - those are comments, not executed. Indeed many # lines with arr[...] operations but preceded by #. So ignored.
+
+Between sorted operations, there were only comment lines? Need verify sequence: After arr[3:6] sorted, list of # lines, then arr[6:9] sorted. Yes.
+
+After that, # lines, then arr[0], arr[6] = ... Yes.
+
+Then # lines, then s879 = ... Yes.
+
+Then # lines, then arr[2] = len... Yes.
+
+Then # lines, then t928... Yes.
+
+Then # lines, then arr[2] = int(t928)... Yes.
+
+Then # lines, then arr[8] = acc(arr,9)... Yes.
+
+Then # lines, then arr[2] = acc(arr,5)... Yes.
+
+Then # lines, then t473... Yes.
+
+Then # lines, then arr[8] = int(t473)... Yes.
+
+Then # lines, then s886... Yes.
+
+Then # lines, then arr[5] = len... Yes.
+
+Then # lines, then arr[2:5] = sorted... Yes.
+
+Then # lines, then arr[4] +=7 Yes.
+
+Then # lines, then arr[9] +=7 Yes.
+
+Then # lines, then arr[7], arr[3] swap Yes.
+
+Then # lines, then arr2 = arr Yes.
+
+Then # lines, then arr2[4] +=5 Yes.
+
+Then # lines, then apply_twice(arr,7,5) Yes.
+
+Then # lines, then arr[5] -=7 Yes.
+
+Then # lines, then bump_all(arr,1) Yes.
+
+Then # lines, then bump_all(arr,2) Yes.
+
+Then # lines, then arr[7], arr[3] swap Yes.
+
+Then # lines, then arr[7] -=3 Yes.
+
+End.
+
+Check definitions:
+
+acc correct.
+
+bump_all range(0, len(a), 2) correct.
+
+apply_twice bump twice correct.
+
+Potential pitfalls: sorted slice assignment: arr[3:6] = sorted(arr[3:6]) - same length, ok.
+
+arr[6:9] etc.
+
+Potential trap: s879 digit count: Let's recount string manually to ensure 18. Arr at that point: [6,21,2,13,15,25,23,14,20,27]
+Strings: "6","21","2","13","15","25","23","14","20","27" concatenates: 6 21 2 13 15 25 23 14 20 27 = "621213152523142027" Length characters: Let's count groups: 1:6 (1), 21 (2 =>3), 2 (1=>4),13(2=>6),15(2=>8),25(2=>10),23(2=>12),14(2=>14),20(2=>16),27(2=>18). correct.
+
+t928: arr[5]=25, arr[8]=20 =>2520 %97=95 correct? Compute 97*25=2425 diff 95 yes.
+
+acc(arr,9): sum 0-8: Let's recompute with arr after arr2=95: [6,21,95,13,15,25,23,14,20,27] sum first9 = 232 %100=32 correct.
+
+acc(arr,5): first5: 6+21+95+13+15=150 %100=50 correct.
+
+t473: arr3=13 arr9=27 =>1327 %97: 97*13=1261 diff66 correct.
+
+s886 digit count: arr [6,21,50,13,15,25,23,14,66,27] digits: 6 1, 21 2, 50 2,13 2,15 2,25 2,23 2,14 2,66 2,27 2 total 19 correct.
+
+arr[2:5] sorted [50,13,15] => [13,15,50] correct.
+
+All later arithmetic checked.
+
+Check bump_all twice: first +1 even, second +2 even total +3 to evens from state before: evens before bump_all: arr0 6 ->9, arr2 13->16, arr4 62->65, arr6 23->26, arr8 66->69 matches.
+
+Swap 7,3: arr3=14? Wait before swap arr: [9,21,16,14,65,12,26,25,69,34] arr3=14, arr7=25 => swap => arr3=25, arr7=14 correct.
+
+Minus 3 =>11 correct.
+
+Sum 288.
+
+Double-check initial array maybe some operation in MANUAL / TRAP variables? Those are just strings / constants, not executed. MANUAL is a string literal, not exec. TRAP_* strings not executed.
+
+Function definitions not called except those listed.
+
+Thus answer format:
+
+ARRAY: [9, 21, 16, 25, 65, 12, 26, 11, 69, 34]
+SUM: 288
+
+Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Provide exactly that.
+

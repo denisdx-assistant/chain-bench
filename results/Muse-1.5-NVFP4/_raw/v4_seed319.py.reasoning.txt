@@ -1,0 +1,464 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[9] = 14
+arr[1] *= 44
+arr[9] += 23
+arr[3] += 58
+arr[9], arr[5] = arr[5], arr[9]
+arr2[7] = 57
+arr2[2] = 17
+arr2[7] = 8
+"""
+
+... [massive program]
+
+Question: name the final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need execute mentally? Must parse program systematically. Likely it's a generated test with many decoy lines: comments # ... are not executed. Many assignments to tmp_, copy_, note_, code_, label_ etc that read arr but don't modify arr. Only real modifying operations interspersed.
+
+We need extract all executable lines that mutate arr (or arr2 alias). Note arr2 = arr assigns reference, so subsequent arr2 mutations affect arr, and vice versa.
+
+Also functions: bump, bump_all, apply_twice, mix, acc defined but maybe only bump_all called? Check.
+
+We need scan whole code carefully.
+
+Start: initial arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
+
+Then a huge block of tmp_0 ... note_799 etc. Do any of those mutate arr? Looking through: tmp_0 = arr[4] + 5 etc. copy_ = arr[...] label_ = string. code_ = re.sub... note_ = str(arr[...]) + str(arr[...])
+
+Seems none mutate. Need verify if any hidden mutation in that block? Probably not. The naming pattern suggests filler. But must be careful: there might be a few? Scan mentally: list 0-799 sequential numbers. All seem read-only. Likely generated filler.
+
+Then after note_799:
+
+arr[0] -= 9
+
+So arr[0] = 6-9 = -3
+
+Then many comment lines # ... they are comments, ignore.
+
+Then t705 = str(arr[5]) + str(arr[1])
+
+arr[5]=23, arr[1]=29 => "2329" => t705 = "2329"
+
+Then arr[7] = int(t705) % 97
+
+int 2329 % 97 ? 97*24=2328 remainder 1. So arr[7]=1 (was 25)
+
+Then many comments.
+
+Then arr2 = arr  # alias
+
+Then many comments.
+
+Then arr2[8] += 4
+
+arr[8] was 20 => 24
+
+Then many comments.
+
+Then arr[3] += 9
+
+arr[3] was 2 => 11
+
+Then many comments.
+
+Then bump_all(arr, 2)
+
+Definition: for i in range(0, len(a), 2): a[i] += v
+
+So indices 0,2,4,6,8 add 2.
+
+Current arr before: Let's track:
+
+Initial: [6,29,30,2,26,23,18,25,20,20]
+After arr0 -=9: [-3,29,30,2,26,23,18,25,20,20]
+After arr7=1: [-3,29,30,2,26,23,18,1,20,20]
+After arr2[8]+=4: [-3,29,30,2,26,23,18,1,24,20]
+After arr3+=9: [-3,29,30,11,26,23,18,1,24,20]
+
+bump_all +2 even:
+0: -1
+2: 32
+4: 28
+6: 20
+8: 26
+Odd unchanged.
+=> [-1,29,32,11,28,23,20,1,26,20]
+
+Then comments, then:
+
+t400 = str(arr[4]) + str(arr[8])
+arr4=28, arr8=26 => "2826"
+arr[5] = int(t400) % 97
+2826 %97: 97*29=2813 remainder 13. So arr5=13 (was 23)
+
+=> [-1,29,32,11,28,13,20,1,26,20]
+
+Then comments long.
+
+Then arr[2] += 2 => 32+2=34
+
+=> [-1,29,34,11,28,13,20,1,26,20]
+
+Then comments, then arr2 = arr (again alias, same)
+
+Then comments, then arr2[3] += 7 => arr3: 11+7=18
+
+=> [-1,29,34,18,28,13,20,1,26,20]
+
+Then comments, then arr[3] *= 2 => 18*2=36
+
+=> [-1,29,34,36,28,13,20,1,26,20]
+
+Then comments, then t972 = str(arr[0]) + str(arr[6])
+arr0=-1, arr6=20 => "-120" ??? Wait str(-1) = "-1", + "20" = "-120". int(-120) % 97 in Python: -120 mod 97 = ? 97*-2 = -194, -120 - (-194)=74. Or Python % yields positive remainder. So 74? Compute: -120 % 97 = 74 because -120 + 194 =74, 74<97. Yes.
+
+arr[0] = int(t972) % 97 => 74
+
+=> [74,29,34,36,28,13,20,1,26,20]
+
+Then comments, then arr[1], arr[4] = arr[4], arr[1] swap.
+
+arr1=29, arr4=28 => swap => arr1=28, arr4=29
+
+=> [74,28,34,36,29,13,20,1,26,20]
+
+Then comments, then s24 = ''.join(str(x) for x in arr)
+
+That is concatenation: "74"+"28"+"34"+"36"+"29"+"13"+"20"+"1"+"26"+"20" = "7428343629132012620" ? Let's compute: 74 28 =>7428, 34 =>742834, 36 =>74283436, 29 =>7428343629, 13 =>742834362913, 20 =>74283436291320, 1 =>742834362913201, 26 =>74283436291320126, 20 =>7428343629132012620 length digits: 2*? Count: all 2 digits except arr7=1 is 1 digit. So 9*2+1=19 digits. Matches.
+
+Then comments, then arr[2] = len(re.findall(r'\d', s24)) % 50
+
+len digits = 19 %50 =19
+
+So arr2 =19 (was 34)
+
+=> [74,28,19,36,29,13,20,1,26,20]
+
+Then comments, then arr[0], arr[8] = arr[8], arr[0] swap.
+
+arr0=74, arr8=26 => arr0=26, arr8=74
+
+=> [26,28,19,36,29,13,20,1,74,20]
+
+Then comments, then arr[1], arr[1] = arr[1], arr[1] no op.
+
+=> same
+
+Then comments, then arr[1], arr[4] = arr[4], arr[1] swap again.
+
+arr1=28, arr4=29 => arr1=29, arr4=28
+
+=> [26,29,19,36,28,13,20,1,74,20]
+
+Then comments, then bump_all(arr, 2) again.
+
+Even indices +2: 0:28, 2:21, 4:30, 6:22, 8:76
+
+=> [28,29,21,36,30,13,22,1,76,20]
+
+Then comments, then arr[5], arr[2] = arr[2], arr[5] swap.
+
+arr5=13, arr2=21 => arr5=21, arr2=13
+
+=> [28,29,13,36,30,21,22,1,76,20]
+
+Then comments, then s168 = ''.join(str(x) for x in arr)
+
+Compute: 28 29 13 36 30 21 22 1 76 20 => digits: all 2 except 1 => 19 digits again.
+
+Then comments, then arr[0] = len(re.findall(r'\d', s168)) % 50
+
+=> 19
+
+So arr0=19 (was 28)
+
+=> [19,29,13,36,30,21,22,1,76,20]
+
+Then comments, then s509 = ''.join(str(x) for x in arr)
+
+Again digits: arr0=19 2 digits, etc all 2 except arr7=1 =>19 digits.
+
+Then arr[0] = len(...) %50 =>19 again (unchanged)
+
+=> same [19,29,13,36,30,21,22,1,76,20]
+
+Then comments, then arr[4] -= 6 => arr4=30-6=24
+
+=> [19,29,13,36,24,21,22,1,76,20]
+
+Then comments until end? Need check tail after arr[4] -=6. Scrolling: after that there are many comment lines, then if __name__ == "__main__": print...
+
+So no more mutations? Need ensure I didn't miss any executable lines buried among comments in middle sections. The program structure seems to be segments separated by many comment filler lines. The executable non-comment lines I identified:
+
+- initial definitions
+- MANUAL, TRAP definitions (strings, unused)
+- arr initial
+- tmp_0 ... note_799 (800 lines?)
+- arr[0] -= 9
+- t705 ...
+- arr[7] = ...
+- arr2 = arr
+- arr2[8] += 4
+- arr[3] += 9
+- bump_all(arr, 2)
+- t400 ...
+- arr[5] = ...
+- arr[2] += 2
+- arr2 = arr
+- arr2[3] += 7
+- arr[3] *= 2
+- t972 ...
+- arr[0] = ...
+- arr[1], arr[4] = ...
+- s24 ...
+- arr[2] = len...
+- arr[0], arr[8] = ...
+- arr[1], arr[1] = ...
+- arr[1], arr[4] = ...
+- bump_all(arr, 2)
+- arr[5], arr[2] = ...
+- s168 ...
+- arr[0] = len...
+- s509 ...
+- arr[0] = len...
+- arr[4] -= 6
+
+Is that all? Need double-check scanning original text for lines not starting with # and not def etc that I might have missed between comment blocks.
+
+We need systematic mental grep. The prompt text is huge. In reasoning, I can scroll mentally? The assistant has full context. Need to re-scan sections in order carefully, looking for non-comment lines.
+
+Alternative approach: think of generator design. Likely they insert traps: MANUAL string contains operations that should NOT be executed (it's just string). TRAP_ constants are strings unused. Then filler tmp etc read-only. Then real operations interspersed among comment decoys that look like operations but are comments: "# ... arr[...] ... — не выполняется" meaning not executed.
+
+Thus real operations are sparse, maybe about 20-30 as I found.
+
+But need ensure I didn't miss e.g. bump(...) , apply_twice, mix, acc calls somewhere hidden. Search memory: I saw only bump_all twice. No other function calls visible in scan after initial filler? At the point after bump_all first, I didn't see other function calls.
+
+Check middle sections after arr[2] +=2 etc: comments only.
+
+Check after arr[0] len etc: ... I need re-examine the raw text sequentially from top to bottom in chunks, verifying each non-# line.
+
+I'll reconstruct by scanning the provided prompt again visually in mind segments:
+
+Start top:
+"""Тест 2 v4..."""
+import re
+def acc...
+def bump...
+def bump_all...
+def mix...
+def apply_twice...
+MANUAL = """ ... """
+TRAP_0 ... TRAP_149
+arr = [...]
+tmp_0 ... through ... note_799
+
+Wait tmp list goes 0 to 799 inclusive? At end note_799 = str(arr[9]) + str(arr[8])
+Yes.
+
+Then:
+arr[0] -= 9
+# ... many comments (maybe ~200 lines)
+t705 = ...
+# many comments
+arr[7] = int(t705) % 97
+# many comments
+arr2 = arr
+# many comments
+arr2[8] += 4
+# many comments
+arr[3] += 9
+# many comments
+bump_all(arr, 2)
+# many comments
+t400 = ...
+# many comments
+arr[5] = int(t400) % 97
+# many comments
+arr[2] += 2
+# many comments
+arr2 = arr
+# many comments
+arr2[3] += 7
+# many comments
+arr[3] *= 2
+# many comments
+t972 = ...
+# many comments
+arr[0] = int(t972) % 97
+# many comments
+arr[1], arr[4] = arr[4], arr[1]
+# many comments
+s24 = ...
+# many comments
+arr[2] = len(re.findall(r'\d', s24)) % 50
+# many comments
+arr[0], arr[8] = arr[8], arr[0]
+# many comments
+arr[1], arr[1] = arr[1], arr[1]
+# many comments
+arr[1], arr[4] = arr[4], arr[1]
+# many comments
+bump_all(arr, 2)
+# many comments
+arr[5], arr[2] = arr[2], arr[5]
+# many comments
+s168 = ...
+# many comments
+arr[0] = len(re.findall(r'\d', s168)) % 50
+# many comments
+s509 = ...
+# many comments
+arr[0] = len(re.findall(r'\d', s509)) % 50
+# many comments
+arr[4] -= 6
+# many comments
+if __name__ ...
+
+That seems plausible as a generated sequence. Are there any other executable lines between e.g. s168 and arr[0]... I thought no.
+
+Wait also check between arr[1], arr[1] and arr[1], arr[4] ... that segment had many comments only.
+
+Check between arr[0], arr[8] and arr[1], arr[1]: comments only.
+
+Check between bump_all second and arr[5], arr[2]: comments only.
+
+Potential missed operation: after arr[2] +=2 there was arr2 = arr line - I included.
+
+After arr2[3] +=7 , arr[3] *=2 - included.
+
+What about initial filler: Is it possible some tmp lines are actually assignments to arr? Scanning first ~800 lines: pattern repeats tmp_, code_, copy_, label_, note_. All LHS are those prefixes with underscore number. I didn't see arr[ ... ] = on LHS there. All RHS use arr[...]. Good.
+
+What about MANUAL and TRAP strings: they are not executed.
+
+Functions definitions: no side effects.
+
+Edge cases: Python modulo for negative: t972 = str(arr[0]) + str(arr[6]). At that point arr[0] = -1 (after bump_all). Wait recalculate timeline: bump_all first gave arr0 = -1 correct. arr6 after bump_all = 20 correct. So string "-120". int(-120) %97 = 74 correct in Python.
+
+But what about t705: arr5=23, arr1=29 => "2329" %97 = 1 correct: 97*24=2328 remainder 1.
+
+t400: arr4=28, arr8=26 => "2826". 97*29=2813 remainder 13 correct.
+
+Now double-check bump_all effect on arr8 before t400: arr8 after arr2[8]+=4 =24, then bump_all +2 =26 correct. arr4: 26+2=28 correct.
+
+arr3: after arr3+=9 =11, bump_all odd unaffected, so 11. Then later arr2[3]+=7 =>18, then *2 =>36 correct.
+
+arr2 initial 30, bump_all =>32, then arr2+=2 =>34, then later after swap arr1/arr4 and s24, arr2 set to digit count 19. Good.
+
+Check s24 digit count carefully: arr before s24: [74,28,34,36,29,13,20,1,26,20] Digit counts: 74(2),28(2),34(2),36(2),29(2),13(2),20(2),1(1),26(2),20(2) total 19. %50=19. Good.
+
+After swap arr0/arr8: [26,28,19,36,29,13,20,1,74,20] digits still 19.
+
+Swap arr1/arr4: [26,29,19,36,28,13,20,1,74,20]
+
+bump_all: even indices: 0:26+2=28, 2:19+2=21, 4:28+2=30, 6:20+2=22, 8:74+2=76 => [28,29,21,36,30,13,22,1,76,20] correct.
+
+Swap arr5/arr2: arr5=13, arr2=21 => [28,29,13,36,30,21,22,1,76,20] correct.
+
+s168 digits: 28 2,29 2,13 2,36 2,30 2,21 2,22 2,1 1,76 2,20 2 =19 => arr0=19.
+
+s509 same array (arr0 already 19) digits 19 => arr0=19 again.
+
+arr4 -=6: 30-6=24 => final [19,29,13,36,24,21,22,1,76,20]
+
+Sum: compute: 19+29=48, +13=61, +36=97, +24=121, +21=142, +22=164, +1=165, +76=241, +20=261
+
+Sum = 261
+
+Check if any other operation after arr[4] -=6 that is not comment but perhaps I missed a line hidden like ??? At tail: after arr[4] -= 6, many comments starting "# отладка: arr[4], arr[7] ..." etc, then if __name__...
+
+Looks correct.
+
+But to be safe, do a second pass scanning original input for keywords: "bump", "mix", "acc", "apply_twice", "arr2", "arr[" assignment patterns at line start not #.
+
+In text, arr2 = arr appears twice. arr2[8] +=4, arr2[3] +=7. Any other arr2[...] executable? Search memory: comments mention arr2[...] many times but prefixed #.
+
+Arr assignments: arr[0] -=9, arr[7]=..., arr[3]+=9, arr[5]=..., arr[2]+=2, arr[3]*=2, arr[0]=..., swaps, arr[2]=len..., arr[0]=len..., arr[4]-=6. Also initial arr = ...
+
+What about variable t... s... only those.
+
+Potential trap: In Python, arr2 = arr aliases, but after first alias, bump_all(arr,2) affects both (same object). After second arr2=arr same.
+
+No copy.
+
+Potential subtlety: bump_all definition: for i in range(0, len(a), 2): a[i] += v . Yes even only.
+
+Potential subtlety: int(t705) %97 where t705 is "2329" OK.
+
+Potential subtlety: str(arr[0]) when arr[0] = -1 gives "-1". Yes.
+
+Is there any operation before arr[0] -=9 that changes arr0? tmp etc no.
+
+Wait: what about MANUAL string? It's just assigned, not exec.
+
+TRAPs: strings.
+
+All good.
+
+But test name "Тест 2 v4" might be designed to fool LLMs into executing trap comments etc. Our careful extraction likely matches intended.
+
+Double-check initial arr: [6, 29, 30, 2, 26, 23, 18, 25, 20, 20] Yes.
+
+Check arr[0] -=9 => -3, bump_all => -1, then later arr0 replaced by 74 via t972, then swapped with arr8 (26). Wait swap timing: After t972, arr0=74, arr8=26. Then swap arr1/arr4 (no effect on 0/8). Then s24, arr2=19. Then swap arr0/arr8: arr0 becomes 26, arr8 becomes 74. Correct.
+
+Then later bump_all: arr8 74+2=76, arr0 26+2=28, then later arr0 set to 19 via digit count.
+
+All consistent.
+
+Check arr1 sequence: initial 29, unaffected until swap with arr4 (28) => 28, then swap back =>29. bump_all odd unaffected. So final arr1=29 correct.
+
+arr4 sequence: initial 26, bump_all =>28, swap with arr1 =>29, swap back =>28, bump_all =>30, then -=6 =>24 correct.
+
+arr3 sequence: 2+9=11, +7=18, *2=36 final.
+
+arr5: 23 -> via t400 13 -> swap with arr2 (21) =>21 final.
+
+arr2: 30 bump =>32 +2=34 -> set 19 via s24 -> bump =>21 -> swap with arr5 =>13 final.
+
+arr6: 18 bump =>20 bump =>22 final.
+
+arr7: 25 ->1 final.
+
+arr8: 20+4=24 bump=>26 swap=>74 bump=>76 final.
+
+arr9: 20 untouched throughout! Indeed no operation touches arr9 except reads. So final 20 correct.
+
+arr0 final 19.
+
+Thus array: [19, 29, 13, 36, 24, 21, 22, 1, 76, 20] sum 261.
+
+Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably format: ARRAY: [19, 29, 13, 36, 24, 21, 22, 1, 76, 20]
+SUM: 261
+
+Ensure no extra text.

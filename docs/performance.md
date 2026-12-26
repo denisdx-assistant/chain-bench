@@ -12,6 +12,13 @@ made before the fields were captured show —.
 
 | Run | Variant | n | gen tok/s (best) | gen tok/s (median) | prefill tok/s (best) | uncached reqs | answer tokens | prompt tokens | gen time |
 |---|---|---|---|---|---|---|---|---|---|
+| Muse-1.5-NVFP4 · chains en · 64k | default | 17 | 180.1 | 148.7 | — | 0 | 7015 | 13012 | — |
+| Muse-1.5-NVFP4 · chains en · 64k | 8tasks | 8 | 200.0 | 157.5 | — | 0 | 3169 | 12814 | — |
+| Muse-1.5-NVFP4 · chains ru · 64k | default | 17 | 196.5 | 149.7 | 2982.3 | 2 | 6370 | 16496 | — |
+| Muse-1.5-NVFP4 · chains ru · 64k | 8tasks | 8 | 216.2 | 160.0 | — | 0 | 5317 | 16292 | — |
+| Muse-1.5-NVFP4 · chains zh · 64k | default | 17 | 354.0 | 131.4 | — | 0 | 6868 | 38311 | — |
+| Muse-1.5-NVFP4 · chains zh · 64k | 8tasks | 8 | 363.3 | 187.3 | — | 0 | 4482 | 38265 | — |
+| Muse-1.5-NVFP4 · programs · 64k · v4_64k | default | 20 | 212.9 | 192.8 | — | 0 | 4758 | 130673 | — |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | default | 17 | 24.0 | 20.7 | — | 0 | 8515 | 14062 | 419 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | 8tasks | 8 | 52.3 | 49.8 | — | 0 | 1103 | 13735 | 22 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | rep2 | 17 | 63.7 | 59.3 | 1550.9 | 1 | 4099 | 14062 | 67 s |
@@ -127,13 +134,13 @@ made before the fields were captured show —.
 | Qwen4-35B-A3B-UD-Q4_K_XL · chains zh · 32k | rerun | 17 | 127.3 | 102.4 | — | 0 | 627 | 38329 | 7 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · programs · 32k · v4_32k | default | 20 | 144.2 | 125.6 | 3185.4 | 18 | 4710 | 142528 | 37 s |
 | Qwen4-35B-A3B-UD-Q4_K_XL · programs · 32k · v4_32k_rerun | default | 20 | 163.9 | 138.8 | 3307.2 | 18 | 4957 | 142528 | 35 s |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | default | 17 | 277.9 | 245.7 | — | 0 | 512 | 28048 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | 8tasks | 8 | 282.9 | 249.5 | 1187.2 | 1 | 289 | 27366 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | default | 17 | 276.7 | 219.3 | — | 0 | 995 | 38446 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | 8tasks | 8 | 260.9 | 241.9 | 1204.1 | 2 | 382 | 36792 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | default | 17 | 267.3 | 215.1 | — | 0 | 514 | 76617 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | 8tasks | 8 | 273.9 | 252.1 | 1186.8 | 4 | 422 | 54496 | — |
-| Qwen4-35B-A3B-UD-Q8_K_XL · programs · 64k · v4_64k | default | 20 | 269.8 | 265.1 | 1159.1 | 2 | 3935 | 142693 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | default | 17 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains en · 64k | 8tasks | 8 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | default | 17 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains ru · 64k | 8tasks | 8 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | default | 17 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · chains zh · 64k | 8tasks | 8 | — | — | — | 0 | — | — | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL · programs · 64k · v4_64k | default | 20 | — | — | — | 0 | — | — | — |
 | Ripple-65B-Preview-Q6_K · chains en · 16k | default | 17 | 20.6 | 20.5 | 482.4 | 1 | 4684 | 12913 | 230 s |
 | Ripple-65B-Preview-Q6_K · programs · 16k · v4_16k | default | 7 | 13.7 | 13.7 | 371.9 | 3 | 12358 | 162746 | 902 s |
 | deepseek-v4.1-flash · chains en · 16k | default | 17 | — | — | — | 0 | — | — | — |
