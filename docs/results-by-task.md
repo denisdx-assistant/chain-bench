@@ -8,6 +8,8 @@ cap, R aborted by the loop guard, · task not in this set.
 
 | Run | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 | T11 | T12 | T13 | T14 | T15 | T16 | T17 | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Muse-1.5-NVFP4 · en · 64k · default | 19sw ✓ | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 1/1 (partial 1/17) |
+| Muse-1.5-NVFP4 · ru · 64k · default | 37sw ✓ | 141sw ✗ | 3sw ✓ | 24sw ✓ | 3sw ✓ | 3sw ✓ | 48sw ✗ | 33sw ✓ | 78sw ✗ | 15sw ✓ | 36sw ✓ | 124sw ✓ | 66sw ✗ | 80sw ✗ | 39sw ✓ | 191sw ✓ | 107sw ✗ | 11/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · default | 112s ✓ | 659s ✓ | 14s ✓ | 14s ✓ | 19s ✓ | 17s ✓ | 874s ✓ | 30s ✓ | 421s ✗ | 224s ✓ | 549s ✗ | 800s ✗ | 703s ✗ | 700s ✗ | 534s ✓ | 147s ✓ | 684s ✓ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2 | 34s ✓ | 69s ✓ | 6s ✓ | 5s ✓ | 9s ✓ | 6s ✓ | 71s ✓ | 12s ✓ | 57s ✗ | 30s ✓ | 77s ✗ | 72s ✗ | 68s ✗ | 304s ✓ | 72s ✓ | 77s ✓ | 71s ✗ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · default | 174sw ✓ | 617sw ✗ | 12sw ✓ | 21sw ✓ | 18sw ✓ | 11sw ✓ | 396sw ✗ | 62sw ✓ | 561sw ✗ | 106sw ✓ | 447sw ✓ | 673s ✓ | 724s ✗ | 714s ✗ | 163s ✓ | 173s ✓ | 724s ✗ | 11/17 |
