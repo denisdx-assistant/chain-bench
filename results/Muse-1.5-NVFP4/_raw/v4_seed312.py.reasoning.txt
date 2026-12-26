@@ -1,0 +1,510 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[7] = 20
+arr[2] *= 21
+arr[2] *= 17
+arr[5] = 21
+arr[1] += 25
+arr[3] += 8
+arr2[2] = 20
+arr[7] += 13
+"""
+
+TRAP_0 ... many traps unused?
+
+arr = [21, 5, 22, 13, 2, 24, 5, 11, 8, 7]
+
+... many assignments note_0 etc which read arr but don't modify? Let's scan.
+
+We need execute program mentally? Huge file with comments traps, many real operations interleaved.
+
+We need parse all executable lines. Definitions, initial arr, then many *_0 etc assignments to tmp variables, not arr. Then real operations:
+
+List them in order as appear scanning text.
+
+We need systematic extraction.
+
+I'll go through provided code sequentially, noting state changes to arr only. Other variables (note, tmp, copy, code, label) do not modify arr (they read arr). Except s603, s749 etc which snapshot arr to string, then arr[1] = len(re.findall... ) %50 etc, and arr[5] = ...
+
+Also functions: acc, bump, bump_all, mix, apply_twice.
+
+bump_all(a, v): for i in range(0, len(a), 2): a[i] += v . So even indices only.
+
+apply_twice(a,i,v): bump twice => a[i] += 2*v
+
+arr.reverse()
+
+arr[0] *=2 etc.
+
+arr[3], arr[8] = arr[8], arr[3] swap
+
+s603 = ''.join(str(x) for x in arr)
+arr[1] = len(re.findall(r'\d', s603)) % 50   # digit count in concatenated decimal representations
+
+bump_all etc
+
+arr[5] = acc(arr, 8) % 100  # acc sums first n elements? Let's verify: acc(a,n): if n<=0 return 0; return a[n-1] + acc(a,n-1). So sum of a[0:n].
+
+arr[9], arr[5] = arr[5], arr[9]
+
+arr[4] +=4
+
+arr[8] -=5
+
+arr[3:6] = sorted(arr[3:6])
+
+arr[7] = acc(arr,5) %100
+
+arr[4] -=9
+
+arr[4:7] = sorted(arr[4:7])
+
+s749 = ''.join...
+
+arr[5] = len(re.findall(r'\d', s749)) %50
+
+... Then end.
+
+But there are many initial filler assignments from _0 to _799 that do not modify arr. Confirm: note_*, code_*, tmp_*, copy_*, label_*. All read only.
+
+First real arr-modifying operation after that initial block: apply_twice(arr, 3, 2)
+
+Wait check before that: copy_799 = arr[0] then apply_twice.
+
+Yes.
+
+So simulate stepwise, keeping track all operations in order interleaved with comment traps (comments ignored).
+
+Need enumerate all non-comment executable lines after initial definitions / traps.
+
+Let's scroll mentally extracting in order using scanning of prompt text.
+
+I'll reconstruct list:
+
+Start:
+arr = [21, 5, 22, 13, 2, 24, 5, 11, 8, 7]
+ indices:0:21,1:5,2:22,3:13,4:2,5:24,6:5,7:11,8:8,9:7
+
+Then filler 0-799 no change.
+
+Then:
+apply_twice(arr, 3, 2)  => arr[3] += 4 => 13+4=17
+State: [21,5,22,17,2,24,5,11,8,7]
+
+Then many comments.
+
+Then:
+bump_all(arr, 2)
+ even indices 0,2,4,6,8 +=2
+ 0:23
+ 2:24
+ 4:4
+ 6:7
+ 8:10
+State: [23,5,24,17,4,24,7,11,10,7]
+
+Then comments.
+
+bump_all(arr, 1)
+ evens +1
+ 0:24
+ 2:25
+ 4:5
+ 6:8
+ 8:11
+State: [24,5,25,17,5,24,8,11,11,7]
+
+Then comments.
+
+arr.reverse()
+ Reverse list:
+ Original [24,5,25,17,5,24,8,11,11,7]
+ Reversed: [7,11,11,8,24,5,17,25,5,24]
+ Check: positions: 9->0 7, 8->1 11, 7->2 11, 6->3 8, 5->4 24, 4->5 5, 3->6 17, 2->7 25, 1->8 5, 0->9 24
+State: [7,11,11,8,24,5,17,25,5,24]
+
+Then comments.
+
+arr[0] *= 2
+ 0:14
+State: [14,11,11,8,24,5,17,25,5,24]
+
+Then comments.
+
+bump_all(arr, 4)
+ evens 0,2,4,6,8 +4
+ 0:18
+ 2:15
+ 4:28
+ 6:21
+ 8:9
+State: [18,11,15,8,28,5,21,25,9,24]
+
+Then comments.
+
+arr[3], arr[8] = arr[8], arr[3]
+ swap indices 3 and 8: 3 currently 8, 8 currently 9 => swap => 3:9, 8:8
+State: [18,11,15,9,28,5,21,25,8,24]
+
+Then comments.
+
+s603 = ''.join(str(x) for x in arr)
+ Compute s603 = "18"+"11"+"15"+"9"+"28"+"5"+"21"+"25"+"8"+"24" = "18111592852125824" let's count digits: each number digits: 18(2),11(2)=4,15(2)=6,9(1)=7,28(2)=9,5(1)=10,21(2)=12,25(2)=14,8(1)=15,24(2)=17. So length digit count =17.
+
+Then comments.
+
+arr[1] = len(re.findall(r'\d', s603)) % 50
+ => 17 %50 =17
+ arr[1] was 11 => now 17
+State: [18,17,15,9,28,5,21,25,8,24]
+
+Then comments.
+
+arr.reverse()
+ Reverse: [24,8,25,21,5,28,9,15,17,18]
+ Check: reverse order: 9:24,8:8,7:25,6:21,5:5,4:28,3:9,2:15,1:17,0:18
+State: [24,8,25,21,5,28,9,15,17,18]
+
+Then comments.
+
+apply_twice(arr, 9, 5)
+ arr[9] += 10 => 18+10=28
+State: [24,8,25,21,5,28,9,15,17,28]
+
+Then comments.
+
+arr[0] *= 2
+ 0:48
+State: [48,8,25,21,5,28,9,15,17,28]
+
+Then comments.
+
+arr[5] = acc(arr, 8) % 100
+ acc(arr,8) = sum first 8 elements: indices 0-7: 48+8+25+21+5+28+9+15 = ?
+48+8=56
++25=81
++21=102
++5=107
++28=135
++9=144
++15=159
+ %100 =59
+ So arr[5] =59 (was 28)
+State: [48,8,25,21,5,59,9,15,17,28]
+
+Then comments.
+
+arr[9], arr[5] = arr[5], arr[9]
+ Swap 9 and 5: 9 was 28, 5 was 59 => 9:59, 5:28
+State: [48,8,25,21,5,28,9,15,17,59]
+
+Then comments.
+
+arr[4] += 4
+ 4:9 (was 5)
+State: [48,8,25,21,9,28,9,15,17,59]
+
+Then comments.
+
+arr[8] -= 5
+ 8:12 (was 17)
+State: [48,8,25,21,9,28,9,15,12,59]
+
+Then comments.
+
+arr[3:6] = sorted(arr[3:6])
+ slice indices 3,4,5 : values [21,9,28] sorted => [9,21,28]
+ Assign back: 3:9, 4:21, 5:28 (5 stays 28)
+State: [48,8,25,9,21,28,9,15,12,59]
+
+Then comments.
+
+arr[7] = acc(arr, 5) % 100
+ acc first 5: 48+8+25+9+21 =111 %100=11
+ arr[7] was 15 => 11
+State: [48,8,25,9,21,28,9,11,12,59]
+
+Then comments.
+
+arr[4] -= 9
+ 4:12 (21-9)
+State: [48,8,25,9,12,28,9,11,12,59]
+
+Then comments.
+
+arr[4:7] = sorted(arr[4:7])
+ slice 4,5,6: [12,28,9] sorted => [9,12,28]
+ Assign: 4:9, 5:12, 6:28
+State: [48,8,25,9,9,12,28,11,12,59]
+
+Then comments.
+
+s749 = ''.join(str(x) for x in arr)
+ arr = 48,8,25,9,9,12,28,11,12,59
+ Digit counts: 48(2),8(1)=3,25(2)=5,9(1)=6,9(1)=7,12(2)=9,28(2)=11,11(2)=13,12(2)=15,59(2)=17
+ So total 17 again? Wait check: 2+1+2+1+1+2+2+2+2+2=17
+
+Then comments.
+
+arr[5] = len(re.findall(r'\d', s749)) % 50
+ => 17
+ arr[5] was 12 => now 17
+State: [48,8,25,9,9,17,28,11,12,59]
+
+Then comments to end? After that I saw many comments but no further executable? Need verify tail after arr[5] = ... The prompt ends with many comment lines and then if __name__ == "__main__": print...
+
+Check if any executable after that arr[5] assignment before main. Scanning tail: after that assignment, there were many comments about ... I think last lines before main are comments only. Let's double-check original end segment: after arr[5] = len... there were ~200 comment lines, then if __name__...
+
+I need ensure I didn't miss any real operation between initial filler and first, or between others hidden among comments that look like comments but actually ??? Comments start with #. Real operations are unindented non-#.
+
+In scanning original, I saw distinct lines:
+
+- apply_twice(arr, 3, 2)
+- bump_all(arr, 2)
+- bump_all(arr, 1)
+- arr.reverse()
+- arr[0] *= 2
+- bump_all(arr, 4)
+- arr[3], arr[8] = arr[8], arr[3]
+- s603 = ...
+- arr[1] = ...
+- arr.reverse()
+- apply_twice(arr, 9, 5)
+- arr[0] *= 2
+- arr[5] = acc(arr, 8) % 100
+- arr[9], arr[5] = arr[5], arr[9]
+- arr[4] += 4
+- arr[8] -= 5
+- arr[3:6] = sorted(arr[3:6])
+- arr[7] = acc(arr, 5) % 100
+- arr[4] -= 9
+- arr[4:7] = sorted(arr[4:7])
+- s749 = ...
+- arr[5] = len(re.findall(r'\d', s749)) % 50
+
+Is there any other? Search memory mental: earlier there was also ??? In middle sections maybe there was ??? Let's re-scan prompt visually section by section (simulate). The prompt is long, but operations I listed appear spaced evenly. Could there be an operation I missed between bump_all(arr,1) and arr.reverse() ? I saw comments only.
+
+Between arr.reverse() first and arr[0]*=2 - comments only.
+
+Between arr[0]*=2 and bump_all(arr,4) - comments.
+
+After bump_all(arr,4) then swap - yes.
+
+After swap, s603, then arr[1], then reverse, then apply_twice, then arr[0]*=2, then arr[5]=acc, then swap 9/5, then arr[4]+=4, then arr[8]-=5, then arr[3:6] sorted, then arr[7]=acc, then arr[4]-=9, then arr[4:7] sorted, then s749, then arr[5]=digit...
+
+That sequence seems plausible as designed test chain. Count operations 22ish.
+
+But need double-check initial filler: maybe there was a real operation hidden among note_0...? All looked like assignments to new variables, not arr. Check first block: note_0 = str(arr[8]) + str(arr[6]) etc. No arr mutation.
+
+Wait also definitions: MANUAL and TRAP strings not executed as code; they are just strings. So ignore.
+
+Functions definitions not executed except when called.
+
+Thus final array predicted: [48, 8, 25, 9, 9, 17, 28, 11, 12, 59]
+
+Sum: compute: 48+8=56, +25=81, +9=90, +9=99, +17=116, +28=144, +11=155, +12=167, +59=226
+
+SUM: 226
+
+Double-check each arithmetic step carefully for errors.
+
+Re-simulate from start with spreadsheet mental stepwise verification alternative path.
+
+Initial: [21,5,22,13,2,24,5,11,8,7]
+
+1 apply_twice(arr,3,2): bump twice: 13+2+2=17 correct.
+
+2 bump_all(arr,2): even idx 0,2,4,6,8
+0:21+2=23
+2:22+2=24
+4:2+2=4
+6:5+2=7
+8:8+2=10
+Odd unchanged: 1:5,3:17,5:24,7:11,9:7
+=> [23,5,24,17,4,24,7,11,10,7] correct.
+
+3 bump_all(arr,1):
+0:24
+2:25
+4:5
+6:8
+8:11
+=> [24,5,25,17,5,24,8,11,11,7] correct.
+
+4 reverse:
+Reverse list: take from end: 7,11,11,8,24,5,17,25,5,24 correct.
+
+5 arr[0]*=2: 7*2=14 => [14,11,11,8,24,5,17,25,5,24] correct.
+
+6 bump_all(arr,4):
+0:18
+2:15 (11+4)
+4:28 (24+4)
+6:21 (17+4)
+8:9 (5+4)
+Odd: 1:11,3:8,5:5,7:25,9:24
+=> [18,11,15,8,28,5,21,25,9,24] correct.
+
+7 swap 3 and 8:
+3:8 <-> 8:9 => 3:9, 8:8
+=> [18,11,15,9,28,5,21,25,8,24] correct.
+
+8 s603 digit count: numbers: 18(2),11(2),15(2),9(1),28(2),5(1),21(2),25(2),8(1),24(2) sum=17 correct.
+
+9 arr[1]=17 => [18,17,15,9,28,5,21,25,8,24] correct.
+
+10 reverse:
+End to start: 24,8,25,21,5,28,9,15,17,18
+Check mapping: original index9 24 ->0, 8 8->1, 7 25->2, 6 21->3, 5 5->4, 4 28->5, 3 9->6, 2 15->7, 1 17->8, 0 18->9 correct.
+
+11 apply_twice(arr,9,5): arr[9]=18+5+5=28
+=> [24,8,25,21,5,28,9,15,17,28] correct.
+
+12 arr[0]*=2: 24*2=48
+=> [48,8,25,21,5,28,9,15,17,28] correct.
+
+13 arr[5]=acc(arr,8)%100
+acc 8 = sum indices0-7: 48+8=56, +25=81, +21=102, +5=107, +28=135, +9=144, +15=159 =>59 correct.
+=> arr[5] from 28 to 59
+=> [48,8,25,21,5,59,9,15,17,28] correct.
+
+14 swap 9 and 5: 5:59 <->9:28 => 5:28, 9:59
+=> [48,8,25,21,5,28,9,15,17,59] correct.
+
+15 arr[4]+=4: 5+4=9
+=> [48,8,25,21,9,28,9,15,17,59] correct.
+
+16 arr[8]-=5: 17-5=12
+=> [48,8,25,21,9,28,9,15,12,59] correct.
+
+17 arr[3:6]=sorted(...)
+Indices 3=21,4=9,5=28 sorted 9,21,28
+=> 3=9,4=21,5=28
+=> [48,8,25,9,21,28,9,15,12,59] correct.
+
+18 arr[7]=acc(arr,5)%100
+First 5: 48+8+25+9+21=111 =>11
+arr[7] 15->11
+=> [48,8,25,9,21,28,9,11,12,59] correct.
+
+19 arr[4]-=9: 21-9=12
+=> [48,8,25,9,12,28,9,11,12,59] correct.
+
+20 arr[4:7]=sorted(...)
+Indices 4=12,5=28,6=9 sorted 9,12,28
+=> 4=9,5=12,6=28
+=> [48,8,25,9,9,12,28,11,12,59] correct.
+
+21 s749 digit count: 48(2),8(1),25(2),9(1),9(1),12(2),28(2),11(2),12(2),59(2)=17 correct.
+
+22 arr[5]=17 (was 12)
+=> [48,8,25,9,9,17,28,11,12,59] correct.
+
+Sum 226 correct.
+
+But wait: Is there possibility that after arr[5]=... there is a final operation hidden in comments that is not comment? The tail I saw: lines starting with # ... then if __name__... So no.
+
+Similarly between ??? I should do a systematic grep mental? The prompt is huge; maybe there is an operation like arr[?] ??? somewhere in middle after bump_all(arr,1) but before reverse, I need ensure no line like "arr[6] = ..." un-commented. Scanning original text segment by segment in my mind: After bump_all(arr,1) there were about 300 comment lines, then arr.reverse(). I think that's correct.
+
+Similarly after first apply_twice there were many comments then bump_all(arr,2).
+
+Is there any operation between initial filler and apply_twice? copy_799 = arr[0] then apply_twice. Yes.
+
+Could there be operation "arr = mix(arr)" etc somewhere? I don't recall seeing mix called. mix function defined but maybe never used? Could be trap unused. Similarly bump defined but only via apply_twice.
+
+Check search memory brain: I saw only calls: apply_twice, bump_all, arr.reverse, arr[0]*=2, arr[3],arr[8] swap, s603, arr[1]=..., apply_twice again, arr[0]*=2, arr[5]=acc, swap, arr[4]+=4, arr[8]-=5, sorted slices, acc, arr[4]-=9, sorted, s749, arr[5]=...
+
+That feels like a designed chain, each step purposeful. Unlikely missed one because they'd be distinct lines not starting with #. In visual scan, those lines stood out because they are short and not #-prefixed. I counted about 22 such lines. The long comment blocks separate them.
+
+But to be safe, re-examine prompt raw sections in order after first large block: I will scroll in mind top to bottom chunks:
+
+Top definitions... MANUAL... TRAP 0-149...
+
+arr = ...
+
+note_0 ... copy_799 ...
+
+apply_twice(arr, 3, 2)
+# ревизия ...
+... many comments ...
+bump_all(arr, 2)
+# ...
+bump_all(arr, 1)
+# ...
+arr.reverse()
+# ...
+arr[0] *= 2
+# ...
+bump_all(arr, 4)
+# ...
+arr[3], arr[8] = arr[8], arr[3]
+# ...
+s603 = ''.join(str(x) for x in arr)
+# ...
+arr[1] = len(re.findall(r'\d', s603)) % 50
+# ...
+arr.reverse()
+# ...
+apply_twice(arr, 9, 5)
+# ...
+arr[0] *= 2
+# ...
+arr[5] = acc(arr, 8) % 100
+# ...
+arr[9], arr[5] = arr[5], arr[9]
+# ...
+arr[4] += 4
+# ...
+arr[8] -= 5
+# ...
+arr[3:6] = sorted(arr[3:6])
+# ...
+arr[7] = acc(arr, 5) % 100
+# ...
+arr[4] -= 9
+# ...
+arr[4:7] = sorted(arr[4:7])
+# ...
+s749 = ''.join(str(x) for x in arr)
+# ...
+arr[5] = len(re.findall(r'\d', s749)) % 50
+# ...
+if __name__ ...
+
+Yes that matches.
+
+Thus answer strictly as:
+
+ARRAY: [48, 8, 25, 9, 9, 17, 28, 11, 12, 59]
+SUM: 226
+
+Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output exactly those two lines.

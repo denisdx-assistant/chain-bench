@@ -1,0 +1,308 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[6] += 57
+arr2[0] = 9
+arr[3] = 16
+arr[4], arr[0] = arr[0], arr[4]
+arr[5] += 53
+arr[8] *= 48
+arr[9] += 42
+arr2[8] = 10
+"""
+
+TRAP_0 = "arr[7] = 153"
+...
+
+arr = [7, 15, 4, 6, 1, 21, 21, 10, 8, 13]
+
+code_0 = re.sub(r'[0-9]', '#', str(arr[4]))
+tmp_1 = arr[9] + 11
+... many tmp, copy, note, label, code ... These seem not mutate arr? Check: they read arr, assign to other vars. So no effect.
+
+Then after note_799 etc:
+
+arr[0], arr[4] = arr[4], arr[0]
+# comments...
+
+arr2 = arr
+... comments...
+
+arr2[2] += 5
+...
+s131 = ''.join(str(x) for x in arr)
+...
+arr[9] = len(re.findall(r'\d', s131)) % 50
+...
+arr[0], arr[2] = arr[2], arr[0]
+...
+arr[4] += 3
+...
+arr[2], arr[5] = arr[5], arr[2]
+...
+arr[5], arr[5] = arr[5], arr[5]
+...
+arr[0] *= 2
+...
+arr[0], arr[6] = arr[6], arr[0]
+...
+arr[5] += 1
+...
+arr2 = arr
+...
+arr2[8] += 4
+...
+arr[4], arr[2] = arr[2], arr[4]
+...
+s240 = ''.join(str(x) for x in arr)
+...
+arr[6] = len(re.findall(r'\d', s240)) % 50
+...
+arr[2] += 2
+...
+s858 = ''.join(str(x) for x in arr)
+...
+arr[9] = len(re.findall(r'\d', s858)) % 50
+...
+s44 = ''.join(str(x) for x in arr)
+...
+arr[5] = len(re.findall(r'\d', s44)) % 50
+...
+arr[2], arr[3] = arr[3], arr[2]
+...
+s13 = ''.join(str(x) for x in arr)
+...
+arr[7] = len(re.findall(r'\d', s13)) % 50
+...
+arr[3] = acc(arr, 7) % 100
+...
+apply_twice(arr, 4, 5)
+...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need simulate carefully, distinguishing real code vs comments and strings.
+
+Top definitions: functions unused except acc and apply_twice later. MANUAL, TRAP_* are strings, not executed.
+
+Initial arr = [7, 15, 4, 6, 1, 21, 21, 10, 8, 13]
+Indices 0..9
+
+Then code_0 through note_799: need verify none mutate arr. Scan list: code_X = re.sub... str(arr[...]) - read only.
+tmp_X = arr[...] + const
+copy_X = arr[...]
+note_X = str(arr[...]) + str(arr[...])
+label_X = "запись ... не применялась" string.
+
+All safe. So arr unchanged at that point.
+
+Next real: arr[0], arr[4] = arr[4], arr[0]
+So swap 0 and 4: arr0 originally 7, arr4 originally 1. Swap => arr0=1, arr4=7
+arr = [1, 15, 4, 6, 7, 21, 21, 10, 8, 13]
+
+Then comments many. arr2 = arr  -> alias same object.
+
+Then arr2[2] += 5 : arr2[2] is arr[2] = 4 +5 =9
+arr = [1, 15, 9, 6, 7, 21, 21, 10, 8, 13]
+
+Then s131 = ''.join(str(x) for x in arr)
+Compute: "1"+"15"+"9"+"6"+"7"+"21"+"21"+"10"+"8"+"13" = "115967212110813" ? Let's concatenate carefully:
+1 -> "1"
+15 -> "115"
+9 -> "1159"
+6 -> "11596"
+7 -> "115967"
+21 -> "11596721"
+21 -> "1159672121"
+10 -> "115967212110"
+8 -> "1159672121108"
+13 -> "115967212110813"
+
+Length in digits: len(re.findall(r'\d', s131)) = number characters = ? Count digits per element: 1:1, 15:2 total3, 9:1 total4, 6:1 total5, 7:1 total6, 21:2 total8, 21:2 total10, 10:2 total12, 8:1 total13, 13:2 total15. So %50 =15.
+arr[9] = 15
+Previously arr9=13, now 15.
+arr = [1, 15, 9, 6, 7, 21, 21, 10, 8, 15]
+
+Next: arr[0], arr[2] = arr[2], arr[0]
+Swap 1 and 9: arr0=9, arr2=1
+arr = [9, 15, 1, 6, 7, 21, 21, 10, 8, 15]
+
+Next real: arr[4] += 3
+arr4 = 7+3=10
+arr = [9, 15, 1, 6, 10, 21, 21, 10, 8, 15]
+
+Next: arr[2], arr[5] = arr[5], arr[2]
+Swap arr2=1 with arr5=21 => arr2=21, arr5=1
+arr = [9, 15, 21, 6, 10, 1, 21, 10, 8, 15]
+
+Next: arr[5], arr[5] = arr[5], arr[5] no op.
+arr unchanged.
+
+Next: arr[0] *= 2
+arr0=9*2=18
+arr = [18, 15, 21, 6, 10, 1, 21, 10, 8, 15]
+
+Next: arr[0], arr[6] = arr[6], arr[0]
+Swap 18 and 21 => arr0=21, arr6=18
+arr = [21, 15, 21, 6, 10, 1, 18, 10, 8, 15]
+
+Next: arr[5] += 1
+arr5=1+1=2
+arr = [21, 15, 21, 6, 10, 2, 18, 10, 8, 15]
+
+Next: arr2 = arr (again alias, already same)
+
+Next: arr2[8] += 4
+arr8=8+4=12
+arr = [21, 15, 21, 6, 10, 2, 18, 10, 12, 15]
+
+Next: arr[4], arr[2] = arr[2], arr[4]
+Swap arr4=10 with arr2=21 => arr4=21, arr2=10
+arr = [21, 15, 10, 6, 21, 2, 18, 10, 12, 15]
+
+Next: s240 = ''.join(str(x) for x in arr)
+Digits count: 21:2, 15:2 total4, 10:2 total6, 6:1 total7, 21:2 total9, 2:1 total10, 18:2 total12, 10:2 total14, 12:2 total16, 15:2 total18. So len=18.
+arr[6] = 18 %50 =18
+arr6 currently 18, so unchanged! Good.
+arr = [21, 15, 10, 6, 21, 2, 18, 10, 12, 15]
+
+Next: arr[2] += 2
+arr2=10+2=12
+arr = [21, 15, 12, 6, 21, 2, 18, 10, 12, 15]
+
+Next: s858 = ''.join(...)
+Digits: 21:2,15:2=4,12:2=6,6:1=7,21:2=9,2:1=10,18:2=12,10:2=14,12:2=16,15:2=18. len=18
+arr[9] = 18 %50 =18
+arr9 was 15 -> now 18
+arr = [21, 15, 12, 6, 21, 2, 18, 10, 12, 18]
+
+Next: s44 = ''.join(...)
+Digits: same except arr9 now 18 still 2 digits, so total still 18.
+Check: 21(2)=2,15(2)=4,12(2)=6,6(1)=7,21(2)=9,2(1)=10,18(2)=12,10(2)=14,12(2)=16,18(2)=18.
+arr[5] = 18 %50 =18
+arr5 was 2 -> now 18
+arr = [21, 15, 12, 6, 21, 18, 18, 10, 12, 18]
+
+Next: arr[2], arr[3] = arr[3], arr[2]
+Swap arr2=12 with arr3=6 => arr2=6, arr3=12
+arr = [21, 15, 6, 12, 21, 18, 18, 10, 12, 18]
+
+Next: s13 = ''.join(...)
+Digits: 21:2,15:2=4,6:1=5,12:2=7,21:2=9,18:2=11,18:2=13,10:2=15,12:2=17,18:2=19. len=19
+arr[7] = 19 %50 =19
+arr7 was 10 -> now 19
+arr = [21, 15, 6, 12, 21, 18, 18, 19, 12, 18]
+
+Next: arr[3] = acc(arr, 7) % 100
+acc(a,n): sum of first n elements? definition: if n<=0 return 0; return a[n-1] + acc(a, n-1)
+So acc(arr,7) = sum arr[0..6] (7 elements)
+Compute: 21+15=36, +6=42, +12=54, +21=75, +18=93, +18=111. %100 =11
+So arr[3] =11 (was 12)
+arr = [21, 15, 6, 11, 21, 18, 18, 19, 12, 18]
+
+Next: apply_twice(arr, 4, 5)
+Definition: bump(a,i,v) twice. bump adds v.
+So arr[4] +=5 twice => +10. arr4 was 21 => 31
+arr = [21, 15, 6, 11, 31, 18, 18, 19, 12, 18]
+
+End program.
+
+Sum: compute: 21+15=36, +6=42, +11=53, +31=84, +18=102, +18=120, +19=139, +12=151, +18=169
+
+Sum =169
+
+Check if missed any real statements between sections. Need systematically scan prompt text for non-comment lines. I traced many segments based on markers. Need ensure no hidden operations in comments are actually code? Comments start with #. Python ignores.
+
+But there were also definitions at top: MANUAL string, TRAP strings - no execution.
+
+Between initial long assignments, there may have been real mutations hidden? Look through initial block code_0 to note_799: I saw only those types. Need double-check scanning mental: all lines prefix with code_, tmp_, copy_, note_, label_. Yes pattern numbered 0-799 sequential. Probably all safe.
+
+After note_799, first real arr[0],arr[4]...
+
+Then long comment block, then arr2=arr, comments, arr2[2]+=5, comments, s131..., comments, arr[9]=..., comments, arr[0],arr[2]..., comments, arr[4]+=3, comments, arr[2],arr[5]..., comments, arr[5],arr[5]..., comments, arr[0]*=2, comments, arr[0],arr[6]..., comments, arr[5]+=1, comments, arr2=arr, comments, arr2[8]+=4, comments, arr[4],arr[2]..., comments, s240..., comments, arr[6]=..., comments, arr[2]+=2, comments, s858..., comments, arr[9]=..., comments, s44..., comments, arr[5]=..., comments, arr[2],arr[3]..., comments, s13..., comments, arr[7]=..., comments, arr[3]=acc..., comments, apply_twice...
+
+Is there any other non-comment line hidden in middle? The prompt is huge; I visually scanned sections following each real operation there were only # lines. Probably generator inserted exactly those ops.
+
+Double-check order around arr2[8] +=4 : before that arr2 = arr second time, yes alias.
+
+Potential trap: arr2 = arr means arr2[2] +=5 also affects arr, we accounted. Similarly arr2[8].
+
+Potential trap: s131 computed after arr2[2] +=5, we accounted.
+
+Check arr[0], arr[4] swap initially: arr initial [7,15,4,6,1,21,21,10,8,13] swap 0 and 4: 1 and 7 correct.
+
+Check subsequent swaps carefully using stepwise list perhaps re-simulate in table:
+
+Step0: [7,15,4,6,1,21,21,10,8,13]
+1 swap0-4: [1,15,4,6,7,21,21,10,8,13]
+2 arr2[2]+=5: index2 4->9 : [1,15,9,6,7,21,21,10,8,13]
+3 arr9 = digitcount %50. Digitcount: 1(1)+15(2)+9(1)+6(1)+7(1)+21(2)+21(2)+10(2)+8(1)+13(2)=15 correct. -> [1,15,9,6,7,21,21,10,8,15]
+4 swap0-2: [9,15,1,6,7,21,21,10,8,15]
+5 arr4+=3: 7->10 : [9,15,1,6,10,21,21,10,8,15]
+6 swap2-5: index2 1 <-> index5 21 => [9,15,21,6,10,1,21,10,8,15]
+7 swap5-5 no
+8 arr0*=2: 9->18 : [18,15,21,6,10,1,21,10,8,15]
+9 swap0-6: 18 <->21 => [21,15,21,6,10,1,18,10,8,15]
+10 arr5+=1:1->2 : [21,15,21,6,10,2,18,10,8,15]
+11 arr2[8]+=4:8->12 : [21,15,21,6,10,2,18,10,12,15]
+12 swap4-2: index4 10 <-> index2 21 => [21,15,10,6,21,2,18,10,12,15]
+13 s240 digitcount: 21 2,15 2,10 2,6 1,21 2,2 1,18 2,10 2,12 2,15 2 =18. arr6=18 unchanged (already 18)
+14 arr2+=2:10->12 : [21,15,12,6,21,2,18,10,12,15]
+15 s858 digitcount: 21 2,15 2,12 2,6 1,21 2,2 1,18 2,10 2,12 2,15 2 =18. arr9=18 (was15)
+=> [21,15,12,6,21,2,18,10,12,18]
+16 s44 digitcount: same counts: 21 2,15 2,12 2,6 1,21 2,2 1,18 2,10 2,12 2,18 2 =18. arr5=18 (was2)
+=> [21,15,12,6,21,18,18,10,12,18]
+17 swap2-3: 12 <->6 => [21,15,6,12,21,18,18,10,12,18]
+18 s13 digitcount: 21 2,15 2,6 1,12 2,21 2,18 2,18 2,10 2,12 2,18 2 =19. arr7=19 (was10)
+=> [21,15,6,12,21,18,18,19,12,18]
+19 arr3 = acc(arr,7)%100 = sum first7: 21+15+6+12+21+18+18=111 ->11
+=> [21,15,6,11,21,18,18,19,12,18]
+20 apply_twice(arr,4,5): arr4 21+10=31
+=> [21,15,6,11,31,18,18,19,12,18]
+
+Sum 169.
+
+Check acc definition: acc(a,n) return a[n-1]+acc(a,n-1). So n=7 sums indices 6 down to 0 correct.
+
+Potential nuance: apply_twice defined with bump twice, yes.
+
+Everything consistent.
+
+Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably format: ARRAY: [21, 15, 6, 11, 31, 18, 18, 19, 12, 18]
+SUM: 169
+
+Ensure no extra explanation.

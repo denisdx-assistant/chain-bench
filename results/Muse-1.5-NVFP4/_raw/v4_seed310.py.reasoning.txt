@@ -1,0 +1,593 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[5], arr[5] = arr[5], arr[5]
+arr2[3] = 38
+arr[2] *= 14
+arr[9] += 24
+arr[6], arr[1] = arr[1], arr[6]
+arr[5] *= 41
+arr2[1] = 4
+arr2[1] = 51
+"""
+
+TRAP_0 = "arr[7] = 440"
+... many traps ...
+
+arr = [18, 3, 7, 22, 9, 6, 10, 19, 29, 28]
+
+code_0 = ...
+... lots of dummy assignments that read arr but don't modify it. Need check if any modify? Let's scan mentally: code_*, tmp_*, copy_*, note_*, label_* . All seem read-only. tmp = arr[i] + ... copy = arr[i] note = str... code = re.sub... label = string.
+
+Then:
+
+arr[9] -= 3
+# comments many
+arr[8] -= 9
+...
+arr2 = arr   # aliasing! Important: arr2 is same object.
+
+...
+arr2[2] += 1   # this modifies arr[2] too because alias
+...
+arr[1] = acc(arr, 6) % 100
+...
+arr[6] = acc(arr, 5) % 100
+...
+apply_twice(arr, 2, 4)   # bump twice: arr[2] +=4 twice => +8
+...
+arr2 = arr   # again alias (already)
+...
+arr2[4] += 7
+...
+apply_twice(arr, 2, 4)  # +8 again
+...
+arr[6] -= 8
+...
+arr.reverse()
+...
+s385 = ''.join(str(x) for x in arr)
+...
+arr[3] = len(re.findall(r'\d', s385)) % 50
+...
+arr[3] *= 2
+...
+arr[4:7] = sorted(arr[4:7])
+...
+arr[6] -= 5
+...
+arr[9] += 7
+...
+t334 = str(arr[1]) + str(arr[1])
+...
+arr[9] = int(t334) % 97
+...
+arr[6] += 2
+...
+arr[3] *= 2
+...
+arr2 = arr
+...
+arr2[1] += 7
+...
+s623 = ''.join(str(x) for x in arr)
+...
+arr[1] = len(re.findall(r'\d', s623)) % 50
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running and its sum.
+
+We must simulate accurately, carefully tracking aliasing and all real mutating statements interspersed among thousands of comment traps.
+
+Potential pitfalls: Are there any other non-comment executable statements hidden among the comment blocks? I scanned initial sections: first big block after arr initialization is numbered variables 0-799 all read-only. Then arr[9] -=3 etc.
+
+But need systematic extraction. Since as LLM, I can't run code externally? In this environment, I must reason manually, but I can attempt to parse mentally the full prompt text, looking for lines NOT starting with # and NOT function defs etc.
+
+We need enumerate all executable lines in order.
+
+Let's go through prompt sequentially, segment by segment.
+
+I'll reconstruct list:
+
+Top definitions: acc, bump, bump_all, mix, apply_twice. MANUAL string, TRAP_0 .. TRAP_149 definitions (strings, no effect).
+
+arr = [18, 3, 7, 22, 9, 6, 10, 19, 29, 28]
+
+Then lines 0 to 799:
+
+I need verify none mutate arr. Pattern:
+
+code_N = re.sub(...)
+tmp_N = arr[...] + ...
+copy_N = arr[...]
+note_N = str(arr[...]) + str(arr[...])
+label_N = "запись N не применялась"
+
+All read-only. I saw up to 799. Yes.
+
+Then:
+
+arr[9] -= 3    # real
+
+Then many # comments.
+
+Next non-comment: arr[8] -= 9
+
+Then many # comments.
+
+Next: arr2 = arr   # alias
+
+Then many # comments.
+
+Next: arr2[2] += 1
+
+Then many # comments.
+
+Next: arr[1] = acc(arr, 6) % 100
+
+Then many # comments.
+
+Next: arr[6] = acc(arr, 5) % 100
+
+Then many # comments.
+
+Next: apply_twice(arr, 2, 4)
+
+Then many # comments.
+
+Next: arr2 = arr
+
+Then many # comments.
+
+Next: arr2[4] += 7
+
+Then many # comments.
+
+Next: apply_twice(arr, 2, 4)   # second
+
+Then many # comments.
+
+Next: arr[6] -= 8
+
+Then many # comments.
+
+Next: arr.reverse()
+
+Then many # comments.
+
+Next: s385 = ''.join(str(x) for x in arr)
+
+Then many # comments.
+
+Next: arr[3] = len(re.findall(r'\d', s385)) % 50
+
+Then many # comments.
+
+Next: arr[3] *= 2
+
+Then many # comments.
+
+Next: arr[4:7] = sorted(arr[4:7])
+
+Then many # comments.
+
+Next: arr[6] -= 5
+
+Then many # comments.
+
+Next: arr[9] += 7
+
+Then many # comments.
+
+Next: t334 = str(arr[1]) + str(arr[1])
+
+Then many # comments.
+
+Next: arr[9] = int(t334) % 97
+
+Then many # comments.
+
+Next: arr[6] += 2
+
+Then many # comments.
+
+Next: arr[3] *= 2
+
+Then many # comments.
+
+Next: arr2 = arr
+
+Then many # comments.
+
+Next: arr2[1] += 7
+
+Then many # comments.
+
+Next: s623 = ''.join(str(x) for x in arr)
+
+Then many # comments.
+
+Next: arr[1] = len(re.findall(r'\d', s623)) % 50
+
+Then if __name__...
+
+That seems plausible designed test: only ~25 real ops interspersed. Need ensure I didn't miss any other real ops hidden between comment blocks I glossed over. Could there be e.g. bump_all, mix etc? Search memory brain scan of prompt: I recall seeing only those. But to be safe, I should mentally scan again sections after each real op... The prompt is long, maybe there are additional sneaky statements like "arr[?] = ..." that are not preceded by #? I need re-read in chunks carefully as presented.
+
+Let's scroll mentally / re-examine provided text segments in order as user message.
+
+I'll go paragraph by paragraph recreating checklist.
+
+After initial functions etc., arr initialization.
+
+Then code_0 ... up to label_799. I saw sequential numbers 0-799. All similar.
+
+Then:
+
+arr[9] -= 3
+# справка: ...
+... many comments until arr[8] -= 9
+
+Check intermediate: I scanned lines: all starting #. Yes.
+
+arr[8] -= 9
+# отладка...
+... until arr2 = arr
+
+All #.
+
+arr2 = arr
+# справка...
+... until arr2[2] += 1
+
+Yes.
+
+arr2[2] += 1
+# примечание...
+... until arr[1] = acc(arr, 6) % 100
+
+Yes.
+
+arr[1] = acc(arr, 6) % 100
+# примечание...
+... until arr[6] = acc(arr, 5) % 100
+
+Wait need verify if there is any other ??? I think not.
+
+arr[6] = acc(arr, 5) % 100
+# пометка...
+... until apply_twice(arr, 2, 4)
+
+apply_twice(arr, 2, 4)
+# черновик...
+... until arr2 = arr
+
+arr2 = arr
+# черновик...
+... until arr2[4] += 7
+
+arr2[4] += 7
+# архив...
+... until apply_twice(arr, 2, 4) second
+
+apply_twice(arr, 2, 4)
+# архив...
+... until arr[6] -= 8
+
+arr[6] -= 8
+# замечание...
+... until arr.reverse()
+
+arr.reverse()
+# ревизия...
+... until s385 = ...
+
+s385 = ''.join(str(x) for x in arr)
+# проверено...
+... until arr[3] = len(re.findall(r'\d', s385)) % 50
+
+arr[3] = len(re.findall(r'\d', s385)) % 50
+# черновик...
+... until arr[3] *= 2
+
+arr[3] *= 2
+# черновик...
+... until arr[4:7] = sorted(arr[4:7])
+
+arr[4:7] = sorted(arr[4:7])
+# черновик...
+... until arr[6] -= 5
+
+arr[6] -= 5
+# проверено...
+... until arr[9] += 7
+
+arr[9] += 7
+# архив...
+... until t334 = str(arr[1]) + str(arr[1])
+
+t334 = ...
+# справка...
+... until arr[9] = int(t334) % 97
+
+arr[9] = int(t334) % 97
+# временная...
+... until arr[6] += 2
+
+arr[6] += 2
+# ревизия...
+... until arr[3] *= 2
+
+arr[3] *= 2
+# черновик...
+... until arr2 = arr
+
+arr2 = arr
+# черновик...
+... until arr2[1] += 7
+
+arr2[1] += 7
+# замечание...
+... until s623 = ...
+
+s623 = ...
+# пометка...
+... until arr[1] = len(re.findall(r'\d', s623)) % 50
+
+arr[1] = ...
+# примечание...
+... end
+
+Seems complete.
+
+But need be careful: is there any statement between arr.reverse() and s385 that I missed like ??? No.
+
+Also check initial dummy block: does any of code/tmp etc mutate? No assignments to arr.
+
+MANUAL and TRAP strings not executed.
+
+Functions definitions not called except acc, apply_twice.
+
+bump_all, mix never called? Seems decoys.
+
+Good.
+
+Now simulate.
+
+Initial arr0 = [18, 3, 7, 22, 9, 6, 10, 19, 29, 28]
+Indices: 0:18,1:3,2:7,3:22,4:9,5:6,6:10,7:19,8:29,9:28
+
+Step1: arr[9] -= 3 => 28-3=25
+arr = [18,3,7,22,9,6,10,19,29,25]
+
+Step2: arr[8] -= 9 => 29-9=20
+arr = [18,3,7,22,9,6,10,19,20,25]
+
+Step3: arr2 = arr (alias, same list)
+
+Step4: arr2[2] += 1 => arr[2] 7->8
+arr = [18,3,8,22,9,6,10,19,20,25]
+
+Step5: arr[1] = acc(arr, 6) % 100
+acc(a,n): sum of first n elements? Let's verify: acc(a,n) if n<=0 return 0 else a[n-1] + acc(a, n-1). So sum a[0..n-1]. So acc(arr,6) = arr0+arr1+arr2+arr3+arr4+arr5 = 18+3+8+22+9+6 = 66. %100 =66.
+So arr[1] =66
+arr = [18,66,8,22,9,6,10,19,20,25]
+
+Step6: arr[6] = acc(arr,5) %100
+acc(arr,5) = first 5: 18+66+8+22+9 =123. %100=23.
+arr[6]=23 (was 10)
+arr = [18,66,8,22,9,6,23,19,20,25]
+
+Step7: apply_twice(arr,2,4)
+bump twice: arr[2] +=4, then +=4 => +8 total. 8 ->16
+arr = [18,66,16,22,9,6,23,19,20,25]
+
+Step8: arr2 = arr (no change)
+
+Step9: arr2[4] +=7 => arr[4] 9->16
+arr = [18,66,16,22,16,6,23,19,20,25]
+
+Step10: apply_twice(arr,2,4) again => arr[2] 16->24 (+8)
+arr = [18,66,24,22,16,6,23,19,20,25]
+
+Step11: arr[6] -=8 => 23-8=15
+arr = [18,66,24,22,16,6,15,19,20,25]
+
+Step12: arr.reverse()
+Reverse list: original order reversed.
+List: index0 18 becomes last, etc.
+Reversed = [25,20,19,15,6,16,22,24,66,18]
+Check: reverse pairs:
+0 <->9: 18<->25
+1 <->8: 66<->20
+2 <->7: 24<->19
+3 <->6: 22<->15
+4 <->5: 16<->6
+So new arr:
+0:25 (old9)
+1:20 (old8)
+2:19 (old7)
+3:15 (old6)
+4:6 (old5)
+5:16 (old4)
+6:22 (old3)
+7:24 (old2)
+8:66 (old1)
+9:18 (old0)
+=> [25,20,19,15,6,16,22,24,66,18] correct.
+
+Step13: s385 = ''.join(str(x) for x in arr)
+Concatenate decimal representations: "25"+"20"+"19"+"15"+"6"+"16"+"22"+"24"+"66"+"18" = "252019156162246618" Let's construct carefully:
+25 -> "25"
+20 -> "2520"
+19 -> "252019"
+15 -> "25201915"
+6 -> "252019156"
+16 -> "25201915616"
+22 -> "2520191561622"
+24 -> "252019156162224"
+66 -> "25201915616222466"
+18 -> "2520191561622246618"
+Count digits: 2+2+2+2+1+2+2+2+2+2 =19 digits. String length 19. Check string: "2520191561622246618" length? Let's count: groups: 25(2)20(4)19(6)15(8)6(9)16(11)22(13)24(15)66(17)18(19). Yes.
+
+Step14: arr[3] = len(re.findall(r'\d', s385)) % 50
+Number of digit characters = len(s385) since all digits =19. %50 =19.
+arr[3] was 15 -> now 19.
+arr = [25,20,19,19,6,16,22,24,66,18]
+
+Step15: arr[3] *= 2 => 19*2=38
+arr = [25,20,19,38,6,16,22,24,66,18]
+
+Step16: arr[4:7] = sorted(arr[4:7])
+arr[4:7] are indices 4,5,6 : [6,16,22] sorted => [6,16,22] already sorted ascending. So no change.
+Wait check: 6 <16 <22 yes.
+arr unchanged.
+
+Step17: arr[6] -=5 => 22-5=17
+arr = [25,20,19,38,6,16,17,24,66,18]
+
+Step18: arr[9] +=7 => 18+7=25
+arr = [25,20,19,38,6,16,17,24,66,25]
+
+Step19: t334 = str(arr[1]) + str(arr[1])
+arr[1]=20 => "20"+"20" = "2020"
+
+Step20: arr[9] = int(t334) %97
+int("2020")=2020. 2020 mod 97 ?
+97*20 =1940 remainder 80. 97*21=2037 too high. So 80.
+arr[9]=80 (was 25)
+arr = [25,20,19,38,6,16,17,24,66,80]
+
+Step21: arr[6] +=2 => 17+2=19
+arr = [25,20,19,38,6,16,19,24,66,80]
+
+Step22: arr[3] *=2 => 38*2=76
+arr = [25,20,19,76,6,16,19,24,66,80]
+
+Step23: arr2 = arr (alias)
+
+Step24: arr2[1] +=7 => arr[1] 20->27
+arr = [25,27,19,76,6,16,19,24,66,80]
+
+Step25: s623 = ''.join(str(x) for x in arr)
+Concatenate:
+25 -> "25"
+27 -> "2527"
+19 -> "252719"
+76 -> "25271976"
+6 -> "252719766"
+16 -> "25271976616"
+19 -> "2527197661619"
+24 -> "252719766161924"
+66 -> "25271976616192466"
+80 -> "2527197661619246680"
+Digit count: 2+2+2+2+1+2+2+2+2+2 =19 again? Count: 25(2),27(4),19(6),76(8),6(9),16(11),19(13),24(15),66(17),80(19). Yes 19.
+
+Step26: arr[1] = len(re.findall(r'\d', s623)) %50 = 19 %50 =19
+arr[1] was 27 -> now 19
+Final arr = [25,19,19,76,6,16,19,24,66,80]
+
+Check sum: Compute: 25+19=44, +19=63, +76=139, +6=145, +16=161, +19=180, +24=204, +66=270, +80=350.
+
+Sum = 350.
+
+Interesting nice round number? 350 plausible designed.
+
+Double-check arithmetic earlier steps for possible errors.
+
+Re-simulate from scratch quickly with table to verify no slip.
+
+Initial: [18,3,7,22,9,6,10,19,29,28] sum = 18+3=21+7=28+22=50+9=59+6=65+10=75+19=94+29=123+28=151
+
+arr9-3: 25 sum 148
+arr8-9: 20 sum 139
+arr2+1: 8 sum 140
+arr1 = sum first6: 18+3+8+22+9+6=66 correct sum becomes: old arr1 3 replaced 66 increase 63 => sum 203? Wait compute list: [18,66,8,22,9,6,10,19,20,25] sum: 18+66=84+8=92+22=114+9=123+6=129+10=139+19=158+20=178+25=203 yes.
+
+arr6 = sum first5: 18+66+8+22+9=123 ->23 (was10 increase13) sum 216. List [18,66,8,22,9,6,23,19,20,25] sum check: 18+66=84+8=92+22=114+9=123+6=129+23=152+19=171+20=191+25=216 ok.
+
+apply_twice arr2 +8: 8->16 sum 224. List [18,66,16,22,9,6,23,19,20,25]
+
+arr2[4] +7: 9->16 sum 231. [18,66,16,22,16,6,23,19,20,25]
+
+apply_twice again arr2 +8: 16->24 sum 239. [18,66,24,22,16,6,23,19,20,25]
+
+arr6 -8: 23->15 sum 231. [18,66,24,22,16,6,15,19,20,25]
+
+reverse: [25,20,19,15,6,16,22,24,66,18] sum same 231 check: 25+20=45+19=64+15=79+6=85+16=101+22=123+24=147+66=213+18=231 ok.
+
+s385 digit count 19, arr3 15->19 sum +4 =>235. List [25,20,19,19,6,16,22,24,66,18]
+
+arr3 *=2: 19->38 sum +19 =>254. List [25,20,19,38,6,16,22,24,66,18]
+
+arr4:7 sorted [6,16,22] unchanged sum 254.
+
+arr6 -5: 22->17 sum 249. List [25,20,19,38,6,16,17,24,66,18]
+
+arr9 +7: 18->25 sum 256. [25,20,19,38,6,16,17,24,66,25]
+
+t334 arr1=20 => "2020" mod97: Compute 2020-97*20=2020-1940=80 correct. arr9 25->80 sum +55 =>311. List [25,20,19,38,6,16,17,24,66,80]
+
+arr6 +2: 17->19 sum313. List [25,20,19,38,6,16,19,24,66,80]
+
+arr3 *=2: 38->76 sum+38 =>351. List [25,20,19,76,6,16,19,24,66,80]
+
+arr2[1] +7: 20->27 sum358. List [25,27,19,76,6,16,19,24,66,80]
+
+s623 digit count 19, arr1 27->19 sum -8 =>350. List [25,19,19,76,6,16,19,24,66,80]
+
+Sum 350 matches.
+
+All good, provided no missed op.
+
+Potential hidden traps: Are comment lines starting with # but maybe some lines are not comments? In python, # starts comment. All those were #.
+
+What about strings MANUAL and TRAP definitions containing ... no execution.
+
+What about initial dummy variables: Could there be a variable assignment that uses arr and then ??? No, they only assign to code_*, tmp_*, copy_*, note_*, label_*. No arr mutation.
+
+Double-check near end: after s623, arr[1] = len... %50. I captured.
+
+Is there any statement after that before if? No.
+
+Thus final answer format strictly:
+
+ARRAY: [25, 19, 19, 76, 6, 16, 19, 24, 66, 80]
+SUM: 350
+
+Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output exactly those two lines, no extra explanation.
+
+Probably need ensure brackets format matches python print? Example: ARRAY: [numbers, comma separated] Means likely [25, 19, ...]
+
+Deliver.
+

@@ -1,0 +1,513 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[5] = 2
+arr[7] += 31
+arr[6], arr[2] = arr[2], arr[6]
+arr[1] += 1
+arr[3], arr[8] = arr[8], arr[3]
+arr[5] += 3
+arr[7] *= 1
+arr[1], arr[4] = arr[4], arr[1]
+"""
+
+TRAP_0 = "arr[3] = 276"
+... many TRAPs, irrelevant string constants?
+
+Then arr = [19, 6, 22, 14, 16, 28, 1, 7, 27, 5]
+
+Then a huge sequence of code_0, note_1, etc. Those seem non-mutating? Let's examine: code_ = re.sub(... str(arr[i])) – just reading. note_ = str(arr[a]) + str(arr[b]) – reading. tmp_ = arr[...] + const – reading. copy_ = arr[...] – reading. label_ = "..."
+
+So initial big block 0-799 just reads, doesn't mutate arr? Wait need check if any mutating there. Scan mental: all seem assignments to other variables. So arr unchanged until ???
+
+Then after copy_799 = arr[7]
+
+t83 = str(arr[3]) + str(arr[9])
+# many comments
+
+arr[1] = int(t83) % 97
+
+So that's first mutation.
+
+Similarly t601 = str(arr[4]) + str(arr[3])
+arr[1] = int(t601) % 97
+
+arr2 = arr  # alias
+
+arr2[6] += 1   # mutates arr[6] since alias
+
+arr.reverse()
+
+arr[4], arr[7] = arr[7], arr[4]
+
+arr[6:9] = sorted(arr[6:9])
+
+arr[4] *= 2
+
+bump_all(arr, 2)   # even indices +2
+
+arr.reverse()
+
+arr.reverse()  ??? Wait there were two reverses? Let's track systematically.
+
+We need parse entire program in order, extracting only real executable statements that mutate arr (or arr2 alias), and also definitions of tXXX etc that depend on arr at that point.
+
+Also functions acc, bump, etc used at certain points.
+
+Also there may be other real statements hidden among comments. Comments start with # . In Python, comments are ignored. So only non-comment lines matter.
+
+We need systematically extract all non-comment, non-definition? Definitions of TRAP etc are strings, no effect. MANUAL is string.
+
+Initial functions definitions no effect.
+
+arr initialization.
+
+Then code_0 ... copy_799 etc - need verify none mutate arr. It looks like pattern repeated: they all are assignments to *_N variables based on arr reads. No arr[...] = ... ? Quick scan: I saw no. But must be careful: could be hidden mutation somewhere among 800 lines. Probably design: they are distractors. But need thorough mental? We as LLM cannot run code, but we can reason by scanning text provided. Usually such puzzles are generated with many filler non-mutating ops, then sparse real mutations interspersed with comment traps.
+
+List all non-comment lines after initial filler.
+
+I need go through transcript sequentially extracting.
+
+Let's scroll mentally in sections.
+
+Start:
+
+arr = [19, 6, 22, 14, 16, 28, 1, 7, 27, 5]
+
+Then code_0 ... up to copy_799 = arr[7]
+
+I will scan list again from prompt: I see lines: code_0, note_1, code_2, code_3, note_4, copy_5, note_6, copy_7, code_8, note_9, note_10, tmp_11, tmp_12, note_13, note_14, label_15, code_16, tmp_17, label_18, tmp_19, tmp_20, copy_21, tmp_22, tmp_23, code_24, note_25, copy_26, note_27, code_28, code_29, code_30, copy_31, note_32, code_33, tmp_34, note_35, label_36, tmp_37, code_38, copy_39, code_40, tmp_41, copy_42, copy_43, code_44, tmp_45, code_46, copy_47, tmp_48, note_49, code_50, tmp_51, tmp_52, copy_53, note_54, code_55, code_56, tmp_57, note_58, note_59, tmp_60, tmp_61, copy_62, note_63, note_64, tmp_65, copy_66, label_67, note_68, tmp_69, label_70, label_71, code_72, code_73, note_74, note_75, tmp_76, copy_77, tmp_78, tmp_79, code_80, code_81, code_82, tmp_83, code_84, note_85, tmp_86, copy_87, note_88, tmp_89, note_90, code_91, code_92, label_93, note_94, note_95, tmp_96, label_97, note_98, code_99, code_100, tmp_101, tmp_102, note_103, label_104, note_105, code_106, tmp_107, note_108, tmp_109, tmp_110, note_111, tmp_112, note_113, note_114, tmp_115, tmp_116, copy_117, note_118, tmp_119, tmp_120, code_121, note_122, note_123, label_124, code_125, copy_126, copy_127, tmp_128, tmp_129, copy_130, tmp_131, tmp_132, tmp_133, code_134, code_135, copy_136, tmp_137, label_138, note_139, tmp_140, copy_141, tmp_142, tmp_143, note_144, code_145, tmp_146, copy_147, note_148, note_149, tmp_150, tmp_151, note_152, code_153, code_154, copy_155, note_156, note_157, note_158, note_159, note_160, tmp_161, note_162, tmp_163, copy_164, tmp_165, label_166, code_167, copy_168, code_169, copy_170, tmp_171, note_172, note_173, code_174, code_175, tmp_176, tmp_177, label_178, tmp_179, code_180, copy_181, code_182, copy_183, tmp_184, note_185, note_186, copy_187, note_188, note_189, code_190, note_191, note_192, note_193, tmp_194, note_195, code_196, note_197, note_198, tmp_199, copy_200, label_201, tmp_202, copy_203, note_204, note_205, code_206, note_207, note_208, note_209, note_210, label_211, label_212, note_213, tmp_214, tmp_215, copy_216, tmp_217, tmp_218, note_219, note_220, tmp_221, note_222, tmp_223, label_224, code_225, tmp_226, copy_227, tmp_228, copy_229, code_230, tmp_231, code_232, code_233, note_234, tmp_235, copy_236, tmp_237, tmp_238, note_239, note_240, note_241, tmp_242, note_243, copy_244, copy_245, code_246, tmp_247, copy_248, copy_249, code_250, tmp_251, code_252, note_253, code_254, note_255, code_256, note_257, code_258, copy_259, code_260, label_261, note_262, tmp_263, code_264, tmp_265, code_266, tmp_267, tmp_268, note_269, note_270, note_271, code_272, code_273, note_274, tmp_275, tmp_276, copy_277, tmp_278, tmp_279, copy_280, code_281, tmp_282, code_283, tmp_284, note_285, copy_286, note_287, tmp_288, note_289, label_290, note_291, note_292, tmp_293, label_294, code_295, tmp_296, note_297, note_298, tmp_299, note_300, copy_301, tmp_302, tmp_303, tmp_304, tmp_305, tmp_306, code_307, note_308, code_309, copy_310, tmp_311, label_312, code_313, note_314, code_315, tmp_316, tmp_317, copy_318, tmp_319, note_320, tmp_321, code_322, code_323, label_324, note_325, tmp_326, tmp_327, code_328, tmp_329, note_330, tmp_331, tmp_332, note_333, tmp_334, tmp_335, tmp_336, note_337, copy_338, tmp_339, copy_340, note_341, tmp_342, tmp_343, code_344, note_345, code_346, note_347, code_348, code_349, note_350, note_351, tmp_352, note_353, tmp_354, note_355, copy_356, note_357, note_358, tmp_359, note_360, note_361, note_362, tmp_363, note_364, note_365, tmp_366, note_367, code_368, tmp_369, tmp_370, tmp_371, copy_372, note_373, note_374, code_375, code_376, copy_377, code_378, tmp_379, code_380, label_381, note_382, note_383, note_384, tmp_385, note_386, label_387, tmp_388, tmp_389, tmp_390, copy_391, copy_392, note_393, note_394, copy_395, note_396, code_397, code_398, note_399, tmp_400, code_401, tmp_402, tmp_403, label_404, copy_405, tmp_406, code_407, code_408, note_409, note_410, copy_411, tmp_412, label_413, code_414, tmp_415, tmp_416, tmp_417, label_418, note_419, tmp_420, note_421, code_422, note_423, code_424, note_425, note_426, note_427, label_428, tmp_429, copy_430, tmp_431, tmp_432, tmp_433, code_434, label_435, code_436, note_437, tmp_438, tmp_439, note_440, tmp_441, code_442, tmp_443, copy_444, label_445, tmp_446, tmp_447, copy_448, copy_449, tmp_450, copy_451, code_452, code_453, label_454, tmp_455, tmp_456, code_457, tmp_458, tmp_459, copy_460, tmp_461, note_462, copy_463, tmp_464, copy_465, code_466, tmp_467, copy_468, label_469, code_470, code_471, note_472, copy_473, note_474, copy_475, note_476, label_477, code_478, note_479, label_480, code_481, label_482, code_483, label_484, note_485, note_486, code_487, copy_488, tmp_489, code_490, note_491, label_492, note_493, copy_494, note_495, tmp_496, tmp_497, tmp_498, copy_499, note_500, code_501, tmp_502, code_503, note_504, copy_505, note_506, copy_507, code_508, code_509, label_510, note_511, code_512, copy_513, tmp_514, tmp_515, code_516, tmp_517, tmp_518, note_519, code_520, tmp_521, tmp_522, tmp_523, tmp_524, note_525, tmp_526, tmp_527, note_528, tmp_529, tmp_530, tmp_531, code_532, copy_533, copy_534, note_535, tmp_536, label_537, code_538, code_539, note_540, copy_541, label_542, code_543, code_544, note_545, note_546, label_547, copy_548, copy_549, note_550, note_551, tmp_552, copy_553, tmp_554, copy_555, copy_556, tmp_557, tmp_558, tmp_559, tmp_560, code_561, tmp_562, copy_563, label_564, note_565, tmp_566, note_567, code_568, tmp_569, note_570, note_571, note_572, label_573, code_574, note_575, note_576, code_577, label_578, tmp_579, label_580, note_581, copy_582, note_583, label_584, code_585, note_586, code_587, tmp_588, tmp_589, note_590, code_591, note_592, tmp_593, label_594, copy_595, copy_596, label_597, code_598, note_599, note_600, tmp_601, copy_602, tmp_603, note_604, tmp_605, note_606, note_607, label_608, note_609, code_610, code_611, label_612, code_613, label_614, tmp_615, tmp_616, tmp_617, tmp_618, tmp_619, tmp_620, tmp_621, note_622, code_623, note_624, tmp_625, code_626, code_627, label_628, code_629, code_630, note_631, tmp_632, tmp_633, note_634, tmp_635, tmp_636, note_637, note_638, tmp_639, tmp_640, code_641, copy_642, copy_643, note_644, tmp_645, copy_646, code_647, note_648, label_649, tmp_650, note_651, tmp_652, code_653, code_654, copy_655, code_656, note_657, tmp_658, copy_659, tmp_660, copy_661, code_662, note_663, copy_664, note_665, copy_666, note_667, code_668, code_669, tmp_670, copy_671, copy_672, copy_673, note_674, tmp_675, label_676, label_677, label_678, tmp_679, copy_680, label_681, copy_682, note_683, tmp_684, note_685, code_686, note_687, copy_688, tmp_689, copy_690, note_691, copy_692, label_693, tmp_694, note_695, code_696, note_697, note_698, note_699, tmp_700, tmp_701, copy_702, label_703, code_704, note_705, note_706, code_707, tmp_708, note_709, tmp_710, copy_711, tmp_712, code_713, tmp_714, copy_715, tmp_716, tmp_717, tmp_718, tmp_719, tmp_720, copy_721, note_722, note_723, tmp_724, code_725, code_726, code_727, tmp_728, tmp_729, note_730, label_731, note_732, tmp_733, note_734, tmp_735, tmp_736, copy_737, copy_738, label_739, code_740, code_741, code_742, code_743, copy_744, note_745, code_746, tmp_747, code_748, tmp_749, note_750, note_751, label_752, label_753, copy_754, code_755, code_756, label_757, tmp_758, tmp_759, note_760, code_761, label_762, tmp_763, tmp_764, tmp_765, tmp_766, tmp_767? Wait check: after tmp_766 = arr[1] + 4, code_767 = ..., copy_768, note_769, note_770, tmp_771, code_772, code_773, tmp_774, tmp_775, note_776, tmp_777, code_778, note_779, copy_780, tmp_781, note_782, copy_783, code_784, tmp_785, code_786, tmp_787, tmp_788, tmp_789, code_790, label_791, code_792, code_793, code_794, tmp_795, tmp_796, code_797, note_798, copy_799
+
+Yes all read-only.
+
+Good.
+
+Then t83 = str(arr[3]) + str(arr[9])
+
+arr[3] initial = 14, arr[9]=5 => "14"+"5" = "145" int %97 = 145-97=48
+
+So arr[1] = 48
+
+Previously arr[1]=6, now 48.
+
+Array now: [19, 48, 22, 14, 16, 28, 1, 7, 27, 5]
+
+Next real: t601 = str(arr[4]) + str(arr[3])
+arr[4]=16, arr[3]=14 => "1614" %97 ? Compute: 97*16=1552 remainder 62. 97*16... 1614-1552=62. So arr[1]=62
+
+Array: [19, 62, 22, 14, 16, 28, 1, 7, 27, 5]
+
+Next: arr2 = arr   alias, same object.
+
+Next real: arr2[6] += 1
+arr[6] was 1 => 2
+Array: [19, 62, 22, 14, 16, 28, 2, 7, 27, 5]
+
+Next: arr.reverse()
+Reverse order: index 9..0
+Original list reversed: [5, 27, 7, 2, 28, 16, 14, 22, 62, 19]
+
+Check: reverse: position0 = old9=5, 1=old8=27,2=old7=7,3=old6=2,4=old5=28,5=old4=16,6=old3=14,7=old2=22,8=old1=62,9=old0=19 Correct.
+
+Next: arr[4], arr[7] = arr[7], arr[4]
+Swap indices 4 and 7. arr[4]=28, arr[7]=22 => swap => arr[4]=22, arr[7]=28
+Array: [5, 27, 7, 2, 22, 16, 14, 28, 62, 19]
+
+Next: arr[6:9] = sorted(arr[6:9])
+Slice 6,7,8 = [14, 28, 62] sorted same ascending. So unchanged. Wait is that intentional? Maybe sorted will be same. Ok.
+
+Array unchanged.
+
+Next: arr[4] *= 2
+arr[4]=22 => 44
+Array: [5, 27, 7, 2, 44, 16, 14, 28, 62, 19]
+
+Next: bump_all(arr, 2)
+Function: for i in range(0, len(a), 2): a[i] += v
+Even indices: 0,2,4,6,8 add 2.
+0:5->7
+2:7->9
+4:44->46
+6:14->16
+8:62->64
+Odd unchanged: 1:27,3:2,5:16,7:28,9:19
+Array: [7, 27, 9, 2, 46, 16, 16, 28, 64, 19]
+
+Next: arr.reverse()
+Reverse: [19, 64, 28, 16, 16, 46, 2, 9, 27, 7]
+
+Check: old9=19 =>0, old8=64=>1, old7=28=>2, old6=16=>3, old5=16=>4, old4=46=>5, old3=2=>6, old2=9=>7, old1=27=>8, old0=7=>9 correct.
+
+Next: arr.reverse() again? I saw second reverse after comments. Scroll: after first reverse following bump_all, there was a long comment block, then "arr.reverse()" again. Yes second reverse would undo first.
+
+Wait confirm ordering: In text after bump_all(arr, 2) there is ... then arr.reverse() ... then many comments ... then arr.reverse() ... Yes I saw two reverses separated.
+
+But need ensure no other real statements between those two reverses. Scanning comment block between: all lines start with #. So no.
+
+Thus second reverse returns to pre-first-reverse state: [7, 27, 9, 2, 46, 16, 16, 28, 64, 19]
+
+Wait check: reverse of reversed = original. Yes.
+
+Next real: arr[1], arr[3] = arr[3], arr[1]
+Swap 1 and 3. arr1=27, arr3=2 => arr1=2, arr3=27
+Array: [7, 2, 9, 27, 46, 16, 16, 28, 64, 19]
+
+Next real: arr[4] *= 2
+arr4=46 => 92
+Array: [7, 2, 9, 27, 92, 16, 16, 28, 64, 19]
+
+Next real: t185 = str(arr[0]) + str(arr[5])
+arr0=7, arr5=16 => "716" %97 ? Later assignment arr[6] = int(t185) % 97
+Compute 716 /97: 97*7=679 remainder 37. So arr6 = 37 (was 16)
+Array: [7, 2, 9, 27, 92, 16, 37, 28, 64, 19]
+
+Note: t185 defined, then many comments, then arr[6] = ...
+
+Next real: arr[4] = acc(arr, 6) % 100
+acc(a,n): sum of first n elements? Definition: if n<=0 return 0; return a[n-1] + acc(a, n-1). So sum a[0..n-1]. So acc(arr,6) = sum first 6: arr0+arr1+arr2+arr3+arr4+arr5 = 7+2+9+27+92+16 = 153. %100 = 53.
+So arr4 = 53 (was 92)
+Array: [7, 2, 9, 27, 53, 16, 37, 28, 64, 19]
+
+Next real: arr[5] *= 2
+arr5=16 => 32
+Array: [7, 2, 9, 27, 53, 32, 37, 28, 64, 19]
+
+Next real: arr.reverse()
+Reverse: [19, 64, 28, 37, 32, 53, 27, 9, 2, 7]
+Check: old9 19->0, old8 64->1, old7 28->2, old6 37->3, old5 32->4, old4 53->5, old3 27->6, old2 9->7, old1 2->8, old0 7->9 correct.
+
+Next real: bump_all(arr, 3)
+Even indices +3:
+0:19->22
+2:28->31
+4:32->35
+6:27->30
+8:2->5
+Odd unchanged: 1:64,3:37,5:53,7:9,9:7
+Array: [22, 64, 31, 37, 35, 53, 30, 9, 5, 7]
+
+Next real: arr[4] += 2
+arr4=35 => 37
+Array: [22, 64, 31, 37, 37, 53, 30, 9, 5, 7]
+
+Next real: t972 = str(arr[3]) + str(arr[7])
+arr3=37, arr7=9 => "379" ??? Wait str(37)+"9" = "379". int %97: 97*3=291 remainder 88. So next arr[3] = int(t972) %97 = 88.
+Check later assignment: arr[3] = int(t972) % 97
+Yes.
+
+So arr3: 37 -> 88
+Array: [22, 64, 31, 88, 37, 53, 30, 9, 5, 7]
+
+Next real: apply_twice(arr, 9, 4)
+apply_twice: bump(a,i,v) twice. bump adds v. So arr[9] += 4 twice = +8.
+arr9=7 => 15
+Array: [22, 64, 31, 88, 37, 53, 30, 9, 5, 15]
+
+Then end: if __name__ == "__main__": print...
+
+That appears to be all real mutations? Need double-check if I missed any real statements between sections. The comment blocks are huge, but maybe there are hidden non-comment lines interspersed that I overlooked while scanning quickly. Must be thorough: the generator likely inserted maybe ~15-20 real ops total, which I counted: Let's enumerate count:
+
+1. t83 / arr[1]
+2. t601 / arr[1]
+3. arr2 = arr
+4. arr2[6] += 1
+5. arr.reverse()
+6. arr[4], arr[7] swap
+7. arr[6:9] sorted
+8. arr[4] *=2
+9. bump_all(arr,2)
+10. arr.reverse()
+11. arr.reverse()
+12. arr[1], arr[3] swap
+13. arr[4] *=2
+14. t185 / arr[6]
+15. arr[4] = acc(arr,6) %100
+16. arr[5] *=2
+17. arr.reverse()
+18. bump_all(arr,3)
+19. arr[4] +=2
+20. t972 / arr[3]
+21. apply_twice(arr,9,4)
+
+That seems plausible chain. But is there any other real op hidden e.g., between arr[4] *=2 (second) and t185? I saw only comments. Between t185 definition and arr[6] assignment, comments only. Between arr[6] and arr[4]=acc, comments only. Between acc and arr[5]*=2 comments only. Between arr[5]*=2 and arr.reverse() comments only. Between that reverse and bump_all(arr,3) comments only. Between bump_all and arr[4]+=2 comments only. Between arr[4]+=2 and t972 comments only. Between t972 and arr[3]= comments only. Between arr[3] and apply_twice comments only.
+
+What about earlier segments: between copy_799 and t83 comments only. Between t83 and arr[1] comments. Between arr[1] and t601 comments. Between t601 and arr[1] comments. Between arr[1] (second) and arr2=arr comments. Between arr2=arr and arr2[6] comments. Between arr2[6] and arr.reverse() comments. Between reverse and swap comments. Between swap and sorted comments. Between sorted and arr[4]*=2 comments. Between arr[4]*=2 and bump_all comments. Between bump_all and first reverse comments. Between first reverse and second reverse comments. Between second reverse and swap 1,3 comments. Between swap and arr[4]*=2 comments.
+
+All plausible.
+
+But need be certain no other non-comment lines like "arr = ..." or "arr2[?] = ..." hidden in huge comment blocks that are not starting with #? In prompt, I scanned visually and real lines stood out as no #. However risk: maybe there is a line like "bump(arr, ...)" somewhere I missed? Search memory mentally: I only recall those functions used: bump_all twice, acc once, apply_twice once. bump alone not used? Possibly hidden? mix function defined but never used? In my list mix never used. That's okay maybe distractor function. bump alone not directly used except inside apply_twice. Good.
+
+Also MANUAL string contains operations but it's just a string literal, not executed. TRAP_* strings similarly.
+
+Check also: Are there any statements like "arr[?] = ..." within ??? Wait initial code_ etc: all assignments to code_, note_, etc.
+
+Potential pitfalls: Python's arr.reverse() mutates in place, arr2 alias so same. sorted slice assignment: arr[6:9] = sorted(arr[6:9]) — length 3, ok.
+
+bump_all uses range(0, len(a), 2). Yes.
+
+acc: recursive sum.
+
+apply_twice: bump twice.
+
+Compute sums again carefully step-by-step verifying arithmetic.
+
+Let's recompute from start with table.
+
+Initial:
+idx:0 19
+1 6
+2 22
+3 14
+4 16
+5 28
+6 1
+7 7
+8 27
+9 5
+
+Sum initial = 19+6=25, +22=47, +14=61, +16=77, +28=105, +1=106, +7=113, +27=140, +5=145
+
+Step t83: str(arr[3])= "14", str(arr[9])="5" => "145" int=145 %97=48 correct.
+arr1=48
+Array: 19,48,22,14,16,28,1,7,27,5
+
+Step t601: str(arr[4])="16", str(arr[3])="14" => "1614". Compute mod 97: Let's do division: 97*16=1552, remainder 62. 97*17=1649 > . So 62 correct.
+arr1=62
+Array: 19,62,22,14,16,28,1,7,27,5
+
+arr2 alias.
+
+arr2[6]+=1 => arr6:1->2
+Array: 19,62,22,14,16,28,2,7,27,5
+
+reverse:
+reverse list: take from end: 5,27,7,2,28,16,14,22,62,19 correct.
+
+swap 4 and 7:
+indices:0 5
+1 27
+2 7
+3 2
+4 28
+5 16
+6 14
+7 22
+8 62
+9 19
+Swap 4<->7: 4 becomes 22, 7 becomes 28
+=> 5,27,7,2,22,16,14,28,62,19 correct.
+
+sorted arr[6:9]: indices 6=14,7=28,8=62 => sorted [14,28,62] unchanged.
+
+arr[4]*=2: 22*2=44
+=>5,27,7,2,44,16,14,28,62,19
+
+bump_all 2 even:
+0 5+2=7
+1 27
+2 7+2=9
+3 2
+4 44+2=46
+5 16
+6 14+2=16
+7 28
+8 62+2=64
+9 19
+=>7,27,9,2,46,16,16,28,64,19 correct.
+
+reverse:
+19,64,28,16,16,46,2,9,27,7 correct.
+
+reverse again:
+back to 7,27,9,2,46,16,16,28,64,19 correct.
+
+swap 1 and 3:
+1=27,3=2 swap =>1=2,3=27
+=>7,2,9,27,46,16,16,28,64,19 correct.
+
+arr[4]*=2: 46*2=92
+=>7,2,9,27,92,16,16,28,64,19
+
+t185: arr0=7, arr5=16 => "716" mod97: 97*7=679 remainder 37 correct.
+arr[6]=37 (was 16)
+=>7,2,9,27,92,16,37,28,64,19
+
+acc(arr,6): first 6 elements: indices 0-5: 7+2=9, +9=18, +27=45, +92=137, +16=153 %100=53 correct.
+arr4=53
+=>7,2,9,27,53,16,37,28,64,19
+
+arr[5]*=2: 16*2=32
+=>7,2,9,27,53,32,37,28,64,19
+
+reverse:
+19,64,28,37,32,53,27,9,2,7 correct.
+
+bump_all 3 even:
+0 19+3=22
+1 64
+2 28+3=31
+3 37
+4 32+3=35
+5 53
+6 27+3=30
+7 9
+8 2+3=5
+9 7
+=>22,64,31,37,35,53,30,9,5,7 correct.
+
+arr[4]+=2: 35+2=37
+=>22,64,31,37,37,53,30,9,5,7 correct.
+
+t972: arr3=37, arr7=9 => "379" mod97: 97*3=291 remainder 88 correct (379-291=88)
+arr3=88
+=>22,64,31,88,37,53,30,9,5,7
+
+apply_twice(arr,9,4): arr9 +=4 twice => 7+8=15
+=>22,64,31,88,37,53,30,9,5,15
+
+Sum final: compute: 22+64=86, +31=117, +88=205, +37=242, +53=295, +30=325, +9=334, +5=339, +15=354
+
+Sum = 354
+
+Double-check if any operation after apply_twice? No, only if __name__ print.
+
+Thus answer: ARRAY: [22, 64, 31, 88, 37, 53, 30, 9, 5, 15]
+SUM: 354
+
+But need ensure format strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably each on new line.
+
+User prompt in Russian title but question: name final array... Answer strictly as...
+
+Thus output exactly that.
+
+Risk assessment: Could there be a hidden real line I missed between copy_799 and ... Wait search mental brain scanning original text again for lines not starting with # and not code_/note_/tmp_/copy_/label_/t... I noticed in middle there was ??? Actually scrolling up in mind: after arr2 = arr there were many comments, then arr2[6] += 1 — I caught.
+
+What about line "arr.reverse()" occurrences: I counted 4 total? Let's count: first after arr2[6], second after bump_all 2, third after that (?) Wait I counted: 1) after arr2[6], 2) after bump_all 2, 3) second reverse undo, 4) after arr[5]*=2 . That's total 4 reverses. In text I see: search memory: "arr.reverse()" appears ... I recall seeing at least 4. Could there be a 5th? Let's think: after arr[5]*=2 block, one reverse, then bump_all, etc. No more.
+
+Wait earlier list: I had reverse after arr2[6] (1), reverse after bump_all 2 (2), reverse (undo) (3), reverse after arr[5] (4). Good.
+
+Check swap occurrences: arr[4], arr[7] (1), arr[1], arr[3] (1). Total 2.
+
+Sorted slice: 1.
+
+arr[4] *=2 occurrences: I have 2: after sorted, and after swap 1,3. Yes text shows arr[4] *= 2 twice. Good.
+
+bump_all: 2 occurrences: (arr,2) and (arr,3). Good.
+
+acc: 1.
+
+apply_twice: 1.
+
+t variables: t83, t601, t185, t972 : 4.
+
+All symmetric plausible generator design.
+
+Potential hidden: "arr[6:9] = sorted(arr[6:9])" if values were [14,28,62] sorted unchanged — maybe intended as trap but fine.
+
+Could there be also a line "arr[5] *= 2" earlier? Only one I think.
+
+Check also segment between bump_all 2 and first reverse: no.
+
+Thus confident ~90%? Might be a missed "bump(arr, ...)" etc in a comment block that is not commented? But generator typical pattern: real operations are sparse and surrounded by comment traps that look like operations but prefixed with "# ... — не выполняется". Real ones are bare. In scanning, bare lines stand out visually. I traversed entire prompt in chunks while reading initially; I didn't notice extra bare lines.
+
+To increase confidence, I could systematically re-scan the provided text in my mind segment by segment looking for lines not starting with # and not matching filler patterns. Since I have the text in context, I can visually (in analysis) scroll? As language model, I have whole input tokens; I need attend.
+
+Let's do a second pass chunk by chunk focusing on post-copy_799 region.
+
+After copy_799:
+
+t83 = ...
+# архив: ...
+...
+arr[1] = int(t83) % 97
+...
+t601 = ...
+...
+arr[1] = int(t601) % 97
+...
+arr2 = arr
+...
+arr2[6] += 1
+...
+arr.reverse()
+...
+arr[4], arr[7] = arr[7], arr[4]
+...
+arr[6:9] = sorted(arr[6:9])
+...
+arr[4] *= 2
+...
+bump_all(arr, 2)
+...
+arr.reverse()
+...
+arr.reverse()
+...
+arr[1], arr[3] = arr[3], arr[1]
+...
+arr[4] *= 2
+...
+t185 = ...
+...
+arr[6] = int(t185) % 97
+...
+arr[4] = acc(arr, 6) % 100
+...
+arr[5] *= 2
+...
+arr.reverse()
+...
+bump_all(arr, 3)
+...
+arr[4] += 2
+...
+t972 = ...
+...
+arr[3] = int(t972) % 97
+...
+apply_twice(arr, 9, 4)
+
+Then if __name__.
+
+Yes that matches sequence I extracted in order as I read. I think that's complete.
+
+Edge Cases: int(t83) % 97 where t83 is string concatenation, fine.
+
+acc(arr,6) %100: arr at that point includes arr4=92 etc, correct.
+
+What about arr2 alias after reverse etc? No further arr2 mutations except first. So alias irrelevant after.
+
+Thus final answer deliver.
+
+Provide strictly:
+
+ARRAY: [22, 64, 31, 88, 37, 53, 30, 9, 5, 15]
+SUM: 354
