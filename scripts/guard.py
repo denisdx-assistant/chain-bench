@@ -126,7 +126,9 @@ def ask_guarded(prompt, model, max_tokens=65535, timeout=900, temperature=0.3,
         # so by default only the local endpoints abort on repetition
         hosted = "127.0.0.1" not in BASE and "192.168." not in BASE
         max_repeat = 10 ** 9 if (hosted or os.environ.get("CHAIN_BENCH_NO_LOOP_ABORT") == "1") else 12
-    payload = {"model": model, "max_tokens": max_tokens, "stream": True}
+    payload = {"model": model, "max_tokens": max_tokens, "stream": True,
+               # the newer backend reports timings/usage only when asked in streaming
+               "stream_options": {"include_usage": True}}
     if temperature is not None:
         payload["temperature"] = temperature
     if frequency_penalty:
@@ -241,6 +243,24 @@ def ask_guarded(prompt, model, max_tokens=65535, timeout=900, temperature=0.3,
                 timings = obj['timings']
             if obj.get('usage'):
                 usage = obj['usage']
+                # ai111's newer backend reports seconds in usage.timings instead of the
+                # llama.cpp "timings" block; normalise so speed tables keep working.
+                if not timings and isinstance(usage.get('timings'), dict):
+                    ut = usage['timings']
+                    pt = usage.get('prompt_tokens') or 0
+                    ct = usage.get('completion_tokens') or 0
+                    cached = ((usage.get('prompt_tokens_details') or {}).get('cached_tokens')
+                              or usage.get('prompt_cache_hit_tokens') or 0)
+                    pre = ut.get('prefill_s') or 0
+                    dec = ut.get('decode_s') or 0
+                    timings = {
+                        'prompt_n': pt,
+                        'predicted_n': ct,
+                        'cache_n': cached,
+                        'prompt_per_second': (pt / pre) if pre > 0 else None,
+                        'predicted_per_second': (ct / dec) if dec > 0 else None,
+                        '_source': 'usage.timings',
+                    }
             ch = (obj.get('choices') or [{}])[0]
             delta = ch.get('delta') or {}
             if delta.get('content'):

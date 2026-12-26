@@ -15,7 +15,7 @@ LOCK="results/.qwen4_q8_finish.lock"
 if ! mkdir "$LOCK" 2>/dev/null; then exit 0; fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT INT TERM
 if pgrep -f "run_series_qwen4_q8.sh" >/dev/null 2>&1; then exit 0; fi
-[ -f "$OUT/programs_v4_32k.json" ] || exit 0
+[ -f "$OUT/programs_v4_64k.json" ] || exit 0
 
 stage=$(cat "$STAGE" 2>/dev/null || echo 0)
 
