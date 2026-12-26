@@ -23,15 +23,18 @@ depend on the cache, so every run of the right size counts there.
 
 | Model | Prefill 5k | Prefill 20k | Prefill 60k | Prefill 150k | Prefill 250k | Prefill 500k | Prefill 1M | Gen 5k | Gen 20k | Gen 60k | Gen 150k | Gen 250k | Gen 500k | Gen 1M | Tokens/task | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Qwen3.8-27B-UD-Q4_K_M | — | 922 t/s | 862 t/s | 433 t/s | — | — | — | — | 23 t/s | 23 t/s | 26 t/s | — | — | — | 4144 | host A, single GPU |
-| Qwen3.8-27B-UD-Q6_K_XL | — | 1562 t/s | 1336 t/s | 776 t/s | — | — | — | — | 57 t/s | 50 t/s | 36 t/s | — | — | — | 4099 | host A |
-| Qwen3.8-27B-UD-Q8_K_XL | — | 1327 t/s | — | 721 t/s | — | — | — | — | 58 t/s | 53 t/s | 40 t/s | — | — | — | 4100 | host A |
+| Qwen3.8-27B-UD-Q4_K_M | — | 1516 t/s | 1094 t/s | 434 t/s | — | — | — | — | 55 t/s | 44 t/s | 26 t/s | — | — | — | 4099 | host A, single GPU |
+| Qwen3.8-27B-UD-Q6_K_XL | — | 1557 t/s | 1345 t/s | 777 t/s | — | — | — | — | 57 t/s | 50 t/s | 36 t/s | — | — | — | 4099 | host A |
+| Qwen3.8-27B-UD-Q8_K_XL | — | 1358 t/s | 1193 t/s | 721 t/s | — | — | — | — | 58 t/s | 53 t/s | 40 t/s | — | — | — | 4100 | host A |
 | Qwen3.8-Flash-Next-Abiray-Coder-IQ1_M | — | 1899 t/s | 2412 t/s | 2723 t/s | — | — | — | — | 85 t/s | 81 t/s | 86 t/s | — | — | — | 8743 | — |
 | Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S | — | 1500 t/s | 2078 t/s | 2443 t/s | 2538 t/s | 2367 t/s | 2101 t/s | — | 89 t/s | 89 t/s | 97 t/s | 87 t/s | — | 53 t/s | 5448 | host A |
 | Qwen3.8-Flash-Next-UD-IQ4_XS | — | 1480 t/s | 2029 t/s | 2389 t/s | 2427 t/s | 2278 t/s | 2058 t/s | — | 86 t/s | 88 t/s | 96 t/s | 84 t/s | 111 t/s | 50 t/s | 5511 | host A (2xV100) |
 | Qwen3.8-Flash-Next-UD-Q4_K_XL | — | 1132 t/s | 1530 t/s | 1793 t/s | 1836 t/s | 1748 t/s | 1615 t/s | — | 78 t/s | 79 t/s | 84 t/s | 72 t/s | — | 80 t/s | 5616 | host A (2xV100) |
+| Qwen4-35B-A3B-UD-Q4_K_XL | — | 3144 t/s | 2797 t/s | 2932 t/s | — | — | — | — | 114 t/s | 116 t/s | 129 t/s | — | — | — | 890 | — |
+| Qwen4-35B-A3B-UD-Q4_K_XL-xhigh | — | — | — | 2931 t/s | — | — | — | — | — | — | 139 t/s | — | — | — | 6760 | — |
+| Qwen4-35B-A3B-UD-Q8_K_XL | — | 1202 t/s | 1186 t/s | 1159 t/s | 4772 t/s | 4486 t/s | 3910 t/s | — | 242 t/s | 243 t/s | 265 t/s | 139 t/s | 127 t/s | 104 t/s | 618 | — |
 | Ripple-65B-Preview-Q6_K | — | 482 t/s | — | 372 t/s | — | — | — | — | 20 t/s | — | 14 t/s | — | — | — | 10428 | host A (2xV100) |
-| gemma-4-31B-it-UD-Q8_K_XL | — | 1041 t/s | — | 494 t/s | — | — | — | — | 71 t/s | 60 t/s | 43 t/s | — | — | — | 1601 | host A (2xV100) |
+| gemma-4-31B-it-UD-Q8_K_XL | — | 1062 t/s | 878 t/s | 493 t/s | — | — | — | — | 71 t/s | 60 t/s | 43 t/s | — | — | — | 1601 | host A (2xV100) |
 
 ## What the 250k/500k/1M columns measure
 

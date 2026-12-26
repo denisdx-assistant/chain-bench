@@ -253,11 +253,12 @@ def ask_guarded(prompt, model, max_tokens=65535, timeout=900, temperature=0.3,
                               or usage.get('prompt_cache_hit_tokens') or 0)
                     pre = ut.get('prefill_s') or 0
                     dec = ut.get('decode_s') or 0
+                    uncached = max(pt - cached, 0)
                     timings = {
-                        'prompt_n': pt,
+                        'prompt_n': uncached,
                         'predicted_n': ct,
                         'cache_n': cached,
-                        'prompt_per_second': (pt / pre) if pre > 0 else None,
+                        'prompt_per_second': (uncached / pre) if pre > 0 and uncached else None,
                         'predicted_per_second': (ct / dec) if dec > 0 else None,
                         '_source': 'usage.timings',
                     }

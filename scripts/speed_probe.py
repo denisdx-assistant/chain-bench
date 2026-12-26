@@ -139,8 +139,9 @@ def norm_timings(d):
                   or u.get("prompt_cache_hit_tokens") or 0)
         pre = ut.get("prefill_s") or 0
         dec = ut.get("decode_s") or 0
-        return {"prompt_n": pt, "predicted_n": ct, "cache_n": cached,
-                "prompt_per_second": (pt / pre) if pre else None,
+        uncached = max(pt - cached, 0)
+        return {"prompt_n": uncached, "predicted_n": ct, "cache_n": cached,
+                "prompt_per_second": (uncached / pre) if pre and uncached else None,
                 "predicted_per_second": (ct / dec) if dec else None}
     return {}
 

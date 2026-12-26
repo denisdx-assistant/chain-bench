@@ -54,7 +54,9 @@ def main():
             total = pn + (st.get("cache_n") or 0)
             for name, lo, hi in BUCKETS:
                 if lo <= total < hi:
-                    if st.get("prompt_per_second") and (st.get("cache_n") or 0) == 0:
+                    # a tiny cached prefix (a few dozen tokens of prompt header) does not
+                    # inflate the prefill speed; only a substantial cache hit does
+                    if st.get("prompt_per_second") and (st.get("cache_n") or 0) <= max(64, 0.01 * pn):
                         acc[folder][name]["pre"].append(st["prompt_per_second"])
                     if st.get("predicted_per_second"):
                         acc[folder][name]["gen"].append(st["predicted_per_second"])
@@ -92,7 +94,7 @@ def main():
             if pn + cache < min(want, 900000) * 0.95:
                 continue
             if want_kind == "pre":
-                if cache == 0 and rec.get("prompt_tps"):
+                if cache <= max(64, 0.01 * pn) and rec.get("prompt_tps"):
                     vals.append(rec["prompt_tps"])
             elif rec.get("gen_tps"):
                 vals.append(rec["gen_tps"])
