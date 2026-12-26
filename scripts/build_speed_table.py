@@ -74,6 +74,11 @@ def main():
         # the same model can appear in both probe folders; merging beats last-file-wins
         probes.setdefault(name, []).extend(data if isinstance(data, list) else [])
 
+    # a model measured only by the speed probe (task speed numbers removed as invalid) still
+    # gets a row of its own
+    for _folder in probes:
+        acc[_folder]
+
     def probe_vals(folder, want_kind, want):
         """Every comparable run at this size, so repeated passes are averaged, not dropped.
 
