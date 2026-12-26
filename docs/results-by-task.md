@@ -59,7 +59,7 @@ cap, R aborted by the loop guard, · task not in this set.
 | Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · rerun | 6s ✓ | 7s ✗ | 2s ✓ | 2s ✓ | 2s ✓ | 2s ✓ | 47s ✗ | 4s ✓ | 12s ✗ | 4s ✓ | 19s ✓ | 8s ✗ | 58s ✗ | 62s ✓ | 55s ✗ | 23s ✓ | 80s ✗ | 10/17 |
 | Qwen4-35B-A3B-UD-Q8_K_XL · en · 64k · default | 1sw ✓ | 3sw ✗ | 1sw ✓ | 1sw ✓ | 1sw ✓ | 1sw ✓ | 18sw ✗ | 1sw ✓ | 3sw ✗ | 2sw ✓ | 4sw ✓ | 2sw ✓ | 23sw ✗ | 18sw ✗ | 4sw ✗ | 15sw ✗ | 3sw ✗ | 9/17 |
 | Qwen4-35B-A3B-UD-Q8_K_XL · ru · 64k · default | 1sw ✓ | 16sw ✗ | 1sw ✓ | 1sw ✓ | 1sw ✓ | 0sw ✓ | 49sw ✗ | 1sw ✓ | 4sw ✗ | 1sw ✗ | 9sw ✓ | 12sw ✓ | 53sw ✗ | 49sw ✗ | 9sw ✓ | 3sw ✗ | 29sw ✗ | 9/17 |
-| Qwen4-35B-A3B-UD-Q8_K_XL · zh · 64k · default | 20sw ✓ | 9sw ✗ | 1sw ✓ | 1sw ✓ | 1sw ✓ | 0sw ✓ | · | · | · | · | · | · | · | · | · | · | · | 5/6 (partial 6/17) |
+| Qwen4-35B-A3B-UD-Q8_K_XL · zh · 64k · default | 20sw ✓ | 9sw ✗ | 1sw ✓ | 1sw ✓ | 1sw ✓ | 0sw ✓ | 47sw ✓ | 2sw ✓ | 2sw ✗ | 2sw ✓ | 3sw ✓ | 2sw ✗ | 83sw ✗ | 59sw ✓ | 5sw ✗ | 8sw ✗ | 27sw ✗ | 10/17 |
 | Ripple-65B-Preview-Q6_K · en · 16k · default | 174s ✓ | 514s ✓ | 8s ✓ | 14s ✓ | 11s ✓ | 11s ✓ | 1180s ✓ | 18s ✓ | 247s ✗ | 38s ✓ | 370s ✗ | 1692s L | 1017s ✗ | 586s ✓ | 215s ✓ | 757s ✓ | 405sw R | 12/17 |
 | deepseek-v4.1-flash · en · 16k · default | 4sw ✓ | 36sw ✗ | 1sw ✓ | 1sw ✓ | 2sw ✓ | 1sw ✓ | 72sw ✓ | 2sw ✓ | 16sw ✗ | 3sw ✓ | 50sw ✗ | 57sw ✗ | 48sw ✗ | 67sw ✓ | 5sw ✓ | 12sw ✓ | 47sw ✓ | 12/17 |
 | gemma-4-31B-it-UD-Q8_K_XL · en · 16k · default | 17s ✓ | 25s ✓ | 5s ✓ | 7s ✓ | 6s ✓ | 6s ✓ | 115s ✗ | 7s ✓ | 97s ✗ | 7s ✓ | 33s ✗ | 131s ✗ | 80s ✗ | 86s ✗ | 15s ✓ | 20s ✗ | 43s ✗ | 9/17 |
@@ -118,6 +118,9 @@ cap, R aborted by the loop guard, · task not in this set.
 | Qwen4-35B-A3B-UD-Q4_K_XL · ru · 32k · 8tasks_rerun | 2s ✓ | 4s ✓ | 1s ✓ | 2s ✓ | 6s ✗ | 4s ✗ | 5s ✗ | 19s ✗ | 4/8 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · 8tasks | 13s ✓ | 6s ✓ | 3s ✓ | 3s ✓ | 7s ✗ | 6s ✗ | 6s ✗ | 39s ✓ | 5/8 |
 | Qwen4-35B-A3B-UD-Q4_K_XL · zh · 32k · 8tasks_rerun | 4s ✓ | 3s ✓ | 3s ✗ | 2s ✓ | 7s ✗ | 5s ✗ | 4s ✗ | 84s ✓ | 4/8 |
+| Qwen4-35B-A3B-UD-Q8_K_XL · en · 64k · 8tasks | 12sw ✓ | 6sw ✓ | 1sw ✓ | 13sw ✓ | 2sw ✗ | 3sw ✗ | 2sw ✗ | 19sw ✗ | 4/8 |
+| Qwen4-35B-A3B-UD-Q8_K_XL · ru · 64k · 8tasks | 17sw ✓ | 4sw ✓ | 1sw ✓ | 42sw ✓ | 32sw ✗ | 3sw ✗ | 3sw ✗ | 8sw ✓ | 5/8 |
+| Qwen4-35B-A3B-UD-Q8_K_XL · zh · 64k · 8tasks | 33sw ✓ | 6sw ✓ | 1sw ✓ | 107sw ✓ | 146sw ✗ | 108sw ✓ | 31sw ✗ | 21sw ✓ | 6/8 |
 | gemma-4-31B-it-UD-Q8_K_XL · en · 16k · 8tasks | 18s ✓ | 5s ✓ | 6s ✓ | 7s ✓ | 76s ✗ | 7s ✗ | 41s ✗ | 131s ✗ | 4/8 |
 | gemma-4-31B-it-UD-Q8_K_XL · ru · 16k · 8tasks | 24s ✓ | 7s ✓ | 6s ✓ | 7s ✓ | 22s ✗ | 12s ✗ | 29s ✗ | 50s ✓ | 5/8 |
 | gemma-4-31B-it-UD-Q8_K_XL · zh · 16k · 8tasks | 55s ✓ | 10s ✓ | 6s ✓ | 6s ✓ | 35s ✗ | 15s ✗ | 26s ✗ | 76s ✓ | 5/8 |
