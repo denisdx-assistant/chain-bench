@@ -194,9 +194,9 @@ Full series: chains 3×17, subsets 3×8, programs v4.
 
 | Model | en | ru | zh | subsets | programs | time | median tokens | err |
 |---|---|---|---|---|---|---|---|---|
-| Qwen4-35B-A3B-UD-Q8_K_XL | 9/17 | 9/17 | 10/17 | 15/24 | 8/20 | 58m45s | 618 | 49 % |
-| Muse-1.5-NVFP4 | 11/17 | 11/17 | 10/17 | 13/24 | 19/20 | 84m13s | 5217 | 28 % |
-| Muse-1.5-Q8 | 12/17 | 11/17 | 10/17 | 14/24 | 17/20 | 114m47s | 3889 | 30 % |
+| Qwen4-35B-A3B-UD-Q8_K_XL | 1m41s 9/17 | 3m59s 9/17 | 4m32s 10/17 | 10m21s 15/24 | 48m33s 8/20 | 58m45s | — | 49 % |
+| Muse-1.5-NVFP4 | 17m52s 11/17 | 15m01s 11/17 | 19m21s 10/17 | 9m40s 13/24 | 28m58s 19/20 | 81m12s | 5217 | 28 % |
+| Muse-1.5-Q8 | 28m25s 12/17 | 21m02s 11/17 | 24m34s 10/17 | 19m13s 14/24 | 38m39s 17/20 | 112m40s | 3889 | 30 % |
 
 **Qwen4 Q8 is the same model as the Q4 row in quality** (28/51 and 8/20 vs 29/51 and 8.5/20 —
 within noise) and much faster because the host has two V100s and the server uses speculative
@@ -206,7 +206,7 @@ decoding (MTP): generation 215–252 t/s on tasks. Its prefill after the serving
 
 **Muse-1.5 is the opposite trade:** it thinks a lot more (median 3889–5217 tokens per task
 against 618 for Qwen4) and wins on programs (19/20 NVFP4, 17/20 Q8, vs 8/20), while chains stay
-near the noise band (33/51 and 35/51). NVFP4 generates about 2.5× faster than Q8 (median
+near the noise band (32/51 and 35/51). NVFP4 generates about 2.5× faster than Q8 (median
 131–193 t/s on tasks against 64–67), and its prefill probe gives 1875 / 1324 / 841 t/s at
 250k / 500k / 1M against Qwen4 Q8's 4772 / 4486 / 3910 (generation in the probe: 89 / 75 / 58 for
 NVFP4). Q8 adds two correct chains and costs 37 % more wall time.
@@ -215,3 +215,5 @@ NVFP4). Q8 adds two correct chains and costs 37 % more wall time.
 same Chinese sentence (repeated 20 times, 544 tokens); Q8 hit the same task, and its targeted
 retry looped again identically. These rows are scored as failures, not unresolved budget cuts —
 the rule is now in `docs/methodology.md`.
+
+Muse-1.5-NVFP4 is the mean of two full series: the first with one request in flight, the second with two concurrent requests. Times are server-side compute time (prefill + decode) summed over the tasks, not wall clock.
