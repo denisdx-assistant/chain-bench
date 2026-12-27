@@ -1,0 +1,419 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[9] = 14
+arr[1] *= 44
+arr[9] += 23
+arr[3] += 58
+arr[9], arr[5] = arr[5], arr[9]
+arr2[7] = 57
+arr2[2] = 17
+arr2[7] = 8
+"""
+
+TRAP_0 = "arr[8] = 577"
+...
+
+arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
+
+tmp_0 ... etc many no-op assignments.
+
+Then real code interspersed with comments.
+
+We need execute program mentally? Must parse systematically.
+
+We have initial arr = [6, 29, 30, 2, 26, 23, 18, 25, 20, 20]
+
+Then many tmp/code/copy/label/note assignments reading arr but not modifying arr. So arr unchanged until first real mutation.
+
+First real: arr[0] -= 9
+
+So arr[0] = 6-9 = -3
+
+Then comments.
+
+t705 = str(arr[5]) + str(arr[1])
+arr[5] is 23, arr[1] is 29 => t705 = "23" + "29" = "2329"
+
+arr[7] = int(t705) % 97
+int 2329 % 97 ? 97*24=2328, remainder 1. So arr[7]=1
+
+Previously arr[7]=25, now 1.
+
+Next real: arr2 = arr
+arr2 aliases arr (same list object). Important later mutations via arr2 affect arr.
+
+Then arr2[8] += 4
+arr[8] was 20, +4 =24. So arr[8]=24.
+
+Next real: arr[3] += 9
+arr[3]=2+9=11
+
+Next real: bump_all(arr, 2)
+def bump_all(a, v): for i in range(0, len(a), 2): a[i] += v
+So even indices: 0,2,4,6,8 +=2
+
+Current arr before this:
+Index: 0 -3
+1 29
+2 30
+3 11
+4 26
+5 23
+6 18
+7 1
+8 24
+9 20
+
+After bump_all +2 even:
+0: -1
+1: 29
+2: 32
+3: 11
+4: 28
+5: 23
+6: 20
+7: 1
+8: 26
+9: 20
+
+Next: t400 = str(arr[4]) + str(arr[8])
+arr[4]=28, arr[8]=26 => "2826"
+arr[5] = int(t400) % 97
+2826 %97: 97*29=2813 remainder 13. So arr[5]=13 (was 23)
+
+Now arr:
+0 -1
+1 29
+2 32
+3 11
+4 28
+5 13
+6 20
+7 1
+8 26
+9 20
+
+Next real: arr[2] += 2 => arr[2]=34
+
+Next: arr2 = arr  (again alias, no change)
+
+Next: arr2[3] += 7 => arr[3]=11+7=18
+
+Next: arr[3] *= 2 => arr[3]=36
+
+Next: t972 = str(arr[0]) + str(arr[6])
+arr[0]= -1 => str "-1"
+arr[6]=20 => "20"
+t972 = "-1"+"20" = "-120"
+arr[0] = int(t972) % 97
+int -120 % 97 in Python: -120 mod 97 = ? 97 * -2 = -194, -120 - (-194)=74. Or Python % yields positive: -120 %97 = 74. Yes.
+
+So arr[0]=74
+
+Next: arr[1], arr[4] = arr[4], arr[1]
+Swap 1 and 4.
+arr[1]=29, arr[4]=28 => swap: arr[1]=28, arr[4]=29
+
+Next: s24 = ''.join(str(x) for x in arr)
+Need compute at that moment to later use.
+
+Let's list current arr before s24:
+0: 74
+1: 28 (after swap)
+2: 34
+3: 36
+4: 29 (after swap)
+5: 13
+6: 20
+7: 1
+8: 26
+9: 20
+
+Check: any other mutations missed? Wait between t972 and this swap there were many comments only.
+
+So s24 = "74" + "28" + "34" + "36" + "29" + "13" + "20" + "1" + "26" + "20"
+= "7428343629132012620" ? Let's concatenate carefully:
+74
+28 => 7428
+34 => 742834
+36 => 74283436
+29 => 7428343629
+13 => 742834362913
+20 => 74283436291320
+1 => 742834362913201
+26 => 74283436291320126
+20 => 7428343629132012620
+
+Length digits: count: 2+2+2+2+2+2+2+1+2+2 = 19 digits.
+
+Next real: arr[2] = len(re.findall(r'\d', s24)) % 50
+len =19 %50=19
+So arr[2]=19 (was 34)
+
+Next: arr[0], arr[8] = arr[8], arr[0]
+Swap 0 and 8.
+arr[0]=74, arr[8]=26 => arr[0]=26, arr[8]=74
+
+Next: arr[1], arr[1] = arr[1], arr[1]  no-op
+
+Next: arr[1], arr[4] = arr[4], arr[1]  swap again.
+Currently arr[1]=28, arr[4]=29 => swap back: arr[1]=29, arr[4]=28
+
+Next: bump_all(arr, 2)
+Even indices +2 again.
+Current arr before bump:
+0: 26
+1: 29
+2: 19
+3: 36
+4: 28
+5: 13
+6: 20
+7: 1
+8: 74
+9: 20
+
+Even: 0,2,4,6,8 +=2
+0:28
+1:29
+2:21
+3:36
+4:30
+5:13
+6:22
+7:1
+8:76
+9:20
+
+Next: arr[5], arr[2] = arr[2], arr[5]
+Swap 5 and 2.
+arr[5]=13, arr[2]=21 => arr[5]=21, arr[2]=13
+
+Current:
+0:28
+1:29
+2:13
+3:36
+4:30
+5:21
+6:22
+7:1
+8:76
+9:20
+
+Next: s168 = ''.join(str(x) for x in arr)
+s168 = "28"+"29"+"13"+"36"+"30"+"21"+"22"+"1"+"76"+"20"
+Concatenate: 2829133630212217620 ? Let's do: 28 29 =>2829; +13 =>282913; +36 =>28291336; +30 =>2829133630; +21 =>282913363021; +22 =>28291336302122; +1 =>282913363021221; +76 =>28291336302122176; +20 =>2829133630212217620
+Digits: 2*? all 2 except '1' is 1 digit: total 9*2+1=19 again.
+
+Next: arr[0] = len(re.findall(r'\d', s168)) % 50
+=19%50=19
+So arr[0]=19 (was 28)
+
+Next: s509 = ''.join(str(x) for x in arr)
+Current arr before s509:
+0:19
+1:29
+2:13
+3:36
+4:30
+5:21
+6:22
+7:1
+8:76
+9:20
+
+s509 digits: 2+2+2+2+2+2+2+1+2+2=19 again.
+
+Next: arr[0] = len(re.findall(r'\d', s509)) % 50
+=19
+So arr[0]=19 unchanged (already 19)
+
+Next: arr[4] -= 6
+arr[4]=30-6=24
+
+Any other real code after that? Scroll end: after arr[4] -=6 many comments, then if __name__ print.
+
+Wait need ensure we didn't miss any real statements between sections. The prompt list is huge. I traced by scanning for non-comment non-tmp lines.
+
+Let's double-check systematically extracting all lines that are not comments (#), not function definitions, not initial defs, not tmp_/copy_/code_/label_/note_/TRAP/MANUAL.
+
+Potential hidden real statements: t705, arr[7]=..., arr2=arr, arr2[8]+=4, arr[3]+=9, bump_all, t400, arr[5]=..., arr[2]+=2, arr2=arr, arr2[3]+=7, arr[3]*=2, t972, arr[0]=..., arr[1],arr[4] swap, s24, arr[2]= len..., arr[0],arr[8] swap, arr[1],arr[1], arr[1],arr[4] swap, bump_all, arr[5],arr[2] swap, s168, arr[0]=len..., s509, arr[0]=len..., arr[4]-=6
+
+Also first: arr[0] -=9
+
+Check also early: Did we miss something like ??? Search memory mentally scrolling original:
+
+After arr initialization, long tmp block up to note_799, then arr[0] -=9 correct.
+
+Then comments until t705 ... correct.
+
+Then arr[7]=...
+
+Then comments until arr2=arr correct.
+
+Then comments until arr2[8]+=4 correct.
+
+Then comments until arr[3]+=9 correct.
+
+Then comments until bump_all(arr,2) correct.
+
+Then comments until t400 ... correct.
+
+Then comments until arr[5]=... correct.
+
+Then comments until arr[2]+=2 correct.
+
+Then comments until arr2=arr (second) correct.
+
+Then comments until arr2[3]+=7 correct.
+
+Then comments until arr[3]*=2 correct.
+
+Then comments until t972 ... correct.
+
+Then arr[0]=...
+
+Then comments until arr[1], arr[4] swap correct.
+
+Then comments until s24 ...
+
+Then comments until arr[2]=len... correct.
+
+Then comments until arr[0], arr[8] swap correct.
+
+Then comments until arr[1], arr[1] ... correct.
+
+Then comments until arr[1], arr[4] swap correct.
+
+Then comments until bump_all(arr,2) second correct.
+
+Then comments until arr[5], arr[2] swap correct.
+
+Then comments until s168 ...
+
+Then comments until arr[0]=len(s168)... correct.
+
+Then comments until s509 ...
+
+Then comments until arr[0]=len(s509)... correct.
+
+Then comments until arr[4]-=6 correct.
+
+Then end.
+
+Potential trap: MANUAL and TRAP definitions are strings, not executed. Functions defined but not called except bump_all.
+
+What about ??? In first tmp block, note names: there is also ??? No.
+
+Double-check arithmetic:
+
+Step recalc from start with spreadsheet mental:
+
+Init: [6,29,30,2,26,23,18,25,20,20]
+
+1 arr0 -=9 => -3 => [-3,29,30,2,26,23,18,25,20,20]
+
+t705 = str(arr5)=23 + str(arr1)=29 => "2329" int%97 = 2329-97*24=2329-2328=1 => arr7=1
+=> [-3,29,30,2,26,23,18,1,20,20]
+
+arr2=arr alias
+
+arr2[8]+=4 => arr8=24
+=> [-3,29,30,2,26,23,18,1,24,20]
+
+arr3+=9 => 11
+=> [-3,29,30,11,26,23,18,1,24,20]
+
+bump_all even +2:
+0:-1,2:32,4:28,6:20,8:26
+=> [-1,29,32,11,28,23,20,1,26,20]
+
+t400 = str(arr4)=28 + str(arr8)=26 =>2826 %97: 97*29=2813 diff13 => arr5=13
+=> [-1,29,32,11,28,13,20,1,26,20]
+
+arr2+=2 =>34
+=> [-1,29,34,11,28,13,20,1,26,20]
+
+arr2[3]+=7 => arr3=18
+=> [-1,29,34,18,28,13,20,1,26,20]
+
+arr3*=2 =>36
+=> [-1,29,34,36,28,13,20,1,26,20]
+
+t972 = str(arr0)="-1" + str(arr6)="20" => "-120" int %97 = 74 (check: -120+194=74)
+arr0=74
+=> [74,29,34,36,28,13,20,1,26,20]
+
+swap arr1,arr4: 29<->28 => arr1=28, arr4=29
+=> [74,28,34,36,29,13,20,1,26,20]
+
+s24 digit count: values: 74(2),28(2),34(2),36(2),29(2),13(2),20(2),1(1),26(2),20(2) =19
+arr2=19
+=> [74,28,19,36,29,13,20,1,26,20]
+
+swap arr0,arr8: 74<->26 => arr0=26, arr8=74
+=> [26,28,19,36,29,13,20,1,74,20]
+
+arr1,arr1 noop
+
+swap arr1,arr4: 28<->29 => arr1=29, arr4=28
+=> [26,29,19,36,28,13,20,1,74,20]
+
+bump_all even +2: 0:28,2:21,4:30,6:22,8:76
+=> [28,29,21,36,30,13,22,1,76,20]
+
+swap arr5,arr2: 13<->21 => arr5=21, arr2=13
+=> [28,29,13,36,30,21,22,1,76,20]
+
+s168 digit count: 28(2),29(2),13(2),36(2),30(2),21(2),22(2),1(1),76(2),20(2)=19
+arr0=19
+=> [19,29,13,36,30,21,22,1,76,20]
+
+s509 digit count same: 19(2),29,13,36,30,21,22,1,76,20 =>19
+arr0=19 unchanged
+=> [19,29,13,36,30,21,22,1,76,20]
+
+arr4 -=6 => 30-6=24
+=> [19,29,13,36,24,21,22,1,76,20]
+
+Final array: [19, 29, 13, 36, 24, 21, 22, 1, 76, 20]
+
+Sum: compute: 19+29=48, +13=61, +36=97, +24=121, +21=142, +22=164, +1=165, +76=241, +20=261
+
+Sum =261
+
+Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably format: ARRAY: [19, 29, 13, 36, 24, 21, 22, 1, 76, 20]
+SUM: 261
+
+Ensure no trailing extra? Provide exactly that.
+

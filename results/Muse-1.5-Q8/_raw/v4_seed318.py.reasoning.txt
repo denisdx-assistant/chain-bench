@@ -1,0 +1,439 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[6] *= 23
+arr[6] += 1
+arr[6] = 45
+arr2[7] = 31
+arr2[1] = 33
+arr[3] *= 5
+arr[5] += 15
+arr[8] = 6
+"""
+
+TRAP_0 = "arr[2] = 435"
+...
+
+arr = [23, 21, 2, 15, 13, 25, 14, 6, 20, 27]
+
+note_0 = str(arr[2]) + str(arr[7])
+tmp_1 = arr[5] + 46
+label_2 = "запись 2 не применялась"
+tmp_3 = arr[8] + 4
+... many dummy lines ...
+
+arr[3:6] = sorted(arr[3:6])
+# comments many
+
+arr[6:9] = sorted(arr[6:9])
+
+arr[0], arr[6] = arr[6], arr[0]
+
+s879 = ''.join(str(x) for x in arr)
+
+arr[2] = len(re.findall(r'\d', s879)) % 50
+
+t928 = str(arr[5]) + str(arr[8])
+
+arr[2] = int(t928) % 97
+
+arr[8] = acc(arr, 9) % 100
+
+arr[2] = acc(arr, 5) % 100
+
+t473 = str(arr[3]) + str(arr[9])
+
+arr[8] = int(t473) % 97
+
+s886 = ''.join(str(x) for x in arr)
+
+arr[5] = len(re.findall(r'\d', s886)) % 50
+
+arr[2:5] = sorted(arr[2:5])
+
+arr[4] += 7
+
+arr[9] += 7
+
+arr[7], arr[3] = arr[3], arr[7]
+
+arr2 = arr
+
+arr2[4] += 5
+
+apply_twice(arr, 7, 5)
+
+arr[5] -= 7
+
+bump_all(arr, 1)
+
+bump_all(arr, 2)
+
+arr[7], arr[3] = arr[3], arr[7]
+
+arr[7] -= 3
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name the final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need compute carefully. Only non-comment, non-definition lines that mutate arr matter. The long dummy section: note_, tmp_, label_, copy_, code_ : they read arr but not mutate? Check: copy_11 = arr[6] just assignment. tmp etc. No mutation. So initial arr stays until first real mutation: arr[3:6] = sorted(arr[3:6])
+
+Initial arr = [23, 21, 2, 15, 13, 25, 14, 6, 20, 27]
+Indices 0..9
+
+arr[3:6] = elements indices 3,4,5 = [15,13,25] sorted => [13,15,25]
+So arr becomes: [23,21,2,13,15,25,14,6,20,27]
+Note sorted ascending.
+
+Next: arr[6:9] = sorted(arr[6:9])
+indices 6,7,8 = [14,6,20] sorted => [6,14,20]
+Arr: [23,21,2,13,15,25,6,14,20,27]
+
+Next: arr[0], arr[6] = arr[6], arr[0]
+Swap 0 and 6: arr[0]=6, arr[6]=23
+Arr: [6,21,2,13,15,25,23,14,20,27]
+
+Next: s879 = ''.join(str(x) for x in arr)
+Concatenate decimal representations: "6" + "21" + "2" + "13" + "15" + "25" + "23" + "14" + "20" + "27" = "621213152523142027"
+Count digits: len(re.findall(r'\d', s879)) = total digits = let's count: 1+2+1+2+2+2+2+2+2+2 = 18 ? Check: 6 (1), 21 (2)=3, 2 (1)=4, 13(2)=6,15(2)=8,25(2)=10,23(2)=12,14(2)=14,20(2)=16,27(2)=18. Yes 18.
+arr[2] = 18 % 50 = 18
+Arr: [6,21,18,13,15,25,23,14,20,27]
+
+Next: t928 = str(arr[5]) + str(arr[8])
+arr[5]=25, arr[8]=20 => t928="2520"
+arr[2] = int(t928) % 97 = 2520 % 97
+Compute 97*25=2425 remainder 95. 97*26=2522 > . So 95.
+Arr: [6,21,95,13,15,25,23,14,20,27]
+
+Next: arr[8] = acc(arr, 9) % 100
+acc(a,n) sum of first n elements: a[0..n-1] recursive. So acc(arr,9) = sum arr[0:9] (indices 0-8) Note arr[8] is old value 20 included, but assignment after calculation. So compute sum first 9:
+6+21=27
++95=122
++13=135
++15=150
++25=175
++23=198
++14=212
++20=232
+232 %100 = 32
+So arr[8]=32
+Arr: [6,21,95,13,25? Wait check: indices: 0:6,1:21,2:95,3:13,4:15,5:25,6:23,7:14,8:32,9:27]
+Hold on earlier arr[4]=15 yes.
+
+Next: arr[2] = acc(arr, 5) % 100
+acc(arr,5) = sum first 5: indices 0-4: 6+21+95+13+15 = 150
+%100 = 50
+Arr[2]=50
+Arr: [6,21,50,13,15,25,23,14,32,27]
+
+Next: t473 = str(arr[3]) + str(arr[9]) = "13" + "27" = "1327"
+arr[8] = int(t473) % 97 = 1327 % 97
+97*13=1261 remainder 66. 97*14=1358 >. So 66
+Arr: [6,21,50,13,15,25,23,14,66,27]
+
+Next: s886 = ''.join(str(x) for x in arr)
+String: "6"+"21"+"50"+"13"+"15"+"25"+"23"+"14"+"66"+"27" = "6215013152523146627"
+Digit count: 1+2+2+2+2+2+2+2+2+2 = 19? Compute: 6=1 total1, 21=2 total3, 50=2 total5,13=2 total7,15=2 total9,25=2 total11,23=2 total13,14=2 total15,66=2 total17,27=2 total19.
+arr[5] = 19 % 50 = 19
+Arr[5]=19 (was 25)
+Arr: [6,21,50,13,15,19,23,14,66,27]
+
+Next: arr[2:5] = sorted(arr[2:5])
+Indices 2,3,4 = [50,13,15] sorted => [13,15,50]
+So arr becomes:
+0:6
+1:21
+2:13
+3:15
+4:50
+5:19
+6:23
+7:14
+8:66
+9:27
+Arr: [6,21,13,15,50,19,23,14,66,27]
+
+Next: arr[4] += 7
+arr[4]=50+7=57
+Arr: [6,21,13,15,57,19,23,14,66,27]
+
+Next: arr[9] += 7
+arr[9]=27+7=34
+Arr: [6,21,13,15,57,19,23,14,66,34]
+
+Next: arr[7], arr[3] = arr[3], arr[7]
+Swap indices 7 and 3: arr[7]=14, arr[3]=15 => after swap arr[7]=15, arr[3]=14
+Arr: [6,21,13,14,57,19,23,15,66,34]
+
+Next: arr2 = arr
+alias same list object.
+
+arr2[4] += 5
+So arr[4] also changes (same object). arr[4]=57+5=62
+Arr: [6,21,13,14,62,19,23,15,66,34]
+
+Next: apply_twice(arr, 7, 5)
+apply_twice calls bump twice: bump(a,i,v): a[i]+=v. So arr[7] +=5 twice = +10.
+arr[7]=15+10=25
+Arr: [6,21,13,14,62,19,23,25,66,34]
+
+Next: arr[5] -= 7
+arr[5]=19-7=12
+Arr: [6,21,13,14,62,12,23,25,66,34]
+
+Next: bump_all(arr, 1)
+bump_all: for i in range(0, len(a), 2): a[i] += v
+So even indices 0,2,4,6,8 +=1
+Compute:
+0:6->7
+2:13->14
+4:62->63
+6:23->24
+8:66->67
+Odd unchanged.
+Arr: [7,21,14,14,63,12,24,25,67,34]
+
+Next: bump_all(arr, 2)
+Even indices +=2
+0:7->9
+2:14->16
+4:63->65
+6:24->26
+8:67->69
+Arr: [9,21,16,14,65,12,26,25,69,34]
+
+Next: arr[7], arr[3] = arr[3], arr[7]
+Swap 7 and 3: arr[7]=25, arr[3]=14 => after: arr[7]=14, arr[3]=25
+Arr: [9,21,16,25,65,12,26,14,69,34]
+
+Next: arr[7] -= 3
+arr[7]=14-3=11
+Arr final: [9,21,16,25,65,12,26,11,69,34]
+
+Check sum: compute
+9+21=30
++16=46
++25=71
++65=136
++12=148
++26=174
++11=185
++69=254
++34=288
+
+Sum = 288
+
+Double-check missed any mutations between sections? Need scan through whole provided code for real lines not starting with # and not definitions TRAP/MANUAL etc.
+
+Let's systematically go through order as presented:
+
+Top functions definitions.
+
+MANUAL string multiline - not executed.
+
+TRAP_0 ... TRAP_149 strings.
+
+arr = [23,21,2,15,13,25,14,6,20,27]
+
+then many note_/tmp_/label_/copy_/code_ lines. Verify none are arr[...] = etc. They are like note_0 = str(arr[2]) + str(arr[7]) etc. tmp_ = arr[x] + const. label = string. copy = arr[x]. code = re.sub...
+
+Scan quickly mental: list up to note_799 etc. No mutation apparent.
+
+Then arr[3:6] = sorted ...
+
+Then many # comments.
+
+arr[6:9] = sorted ...
+
+comments
+
+arr[0], arr[6] = arr[6], arr[0]
+
+comments
+
+s879 = ''.join...
+
+comments
+
+arr[2] = len(re.findall(r'\d', s879)) % 50
+
+comments
+
+t928 = str(arr[5]) + str(arr[8])
+
+comments
+
+arr[2] = int(t928) % 97
+
+comments
+
+arr[8] = acc(arr, 9) % 100
+
+comments
+
+arr[2] = acc(arr, 5) % 100
+
+comments
+
+t473 = str(arr[3]) + str(arr[9])
+
+comments
+
+arr[8] = int(t473) % 97
+
+comments
+
+s886 = ''.join...
+
+comments
+
+arr[5] = len(re.findall(r'\d', s886)) % 50
+
+comments
+
+arr[2:5] = sorted(arr[2:5])
+
+comments
+
+arr[4] += 7
+
+comments
+
+arr[9] += 7
+
+comments
+
+arr[7], arr[3] = arr[3], arr[7]
+
+comments
+
+arr2 = arr
+
+comments
+
+arr2[4] += 5
+
+comments
+
+apply_twice(arr, 7, 5)
+
+comments
+
+arr[5] -= 7
+
+comments
+
+bump_all(arr, 1)
+
+comments
+
+bump_all(arr, 2)
+
+comments
+
+arr[7], arr[3] = arr[3], arr[7]
+
+comments
+
+arr[7] -= 3
+
+comments
+
+if __name__ ...
+
+Yes all captured.
+
+Potential pitfalls: acc(arr,9) %100 — acc defined recursively sum a[n-1] + acc(a, n-1). Yes sum first n.
+
+acc(arr,5) similar.
+
+sorted slice assignment: In Python, arr[3:6] = sorted(arr[3:6]) works length same 3.
+
+arr[2:5] length 3 same.
+
+Check calculations stepwise again more carefully, maybe arr[3:6] initial: [15,13,25] sorted [13,15,25] correct.
+
+arr[6:9]: indices 6=14,7=6,8=20 sorted [6,14,20] correct.
+
+Swap 0 and 6: 0 gets 6, 6 gets 23 correct.
+
+s879 digit count: All values two digits except first 6 one digit. Count 18 correct.
+
+t928: arr[5] after swap still 25, arr[8]=20 => 2520 %97.
+
+Compute 97*25=2425 diff 95 correct.
+
+arr[8] = sum first 9. Sum: Let's recompute using list before: [6,21,95,13,15,25,23,14,20,27]
+Sum first 9 exclude last 27: 6+21=27, +95=122, +13=135, +15=150, +25=175, +23=198, +14=212, +20=232 correct %100 32.
+
+arr[2] = sum first5: 6+21+95+13+15=150 %100 50 correct.
+
+t473: arr[3]=13, arr[9]=27 =>1327 %97: 97*13=1261 diff66 correct.
+
+s886 digit count: list [6,21,50,13,15,25,23,14,66,27] first 1 digit rest 2 each 9*2=18+1=19 correct. arr[5]=19.
+
+arr[2:5]: [50,13,15] sorted [13,15,50] correct.
+
+arr[4] +=7 => 57 correct.
+
+arr[9] +=7 => 34 correct.
+
+Swap 7 and 3: arr[3]=15, arr[7]=14 => swap gives arr[3]=14, arr[7]=15 correct.
+
+arr2=arr alias, arr2[4] +=5 => 62 correct.
+
+apply_twice arr,7,5 => +10 => 25 correct.
+
+arr[5] -=7 => 19-7=12 correct.
+
+bump_all 1 even indices: check range(0, len(a),2) => 0,2,4,6,8 correct.
+
+Before: [6,21,13,14,62,12,23,25,66,34]
+After +1 evens: [7,21,14,14,63,12,24,25,67,34] correct.
+
+bump_all 2: evens +2: [9,21,16,14,65,12,26,25,69,34] correct.
+
+Swap 7 and 3: arr[3]=14, arr[7]=25 => swap => arr[3]=25, arr[7]=14 correct.
+
+arr[7] -=3 => 11 correct.
+
+Final array [9, 21, 16, 25, 65, 12, 26, 11, 69, 34] sum 288.
+
+Ensure format strictly:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably expected: 
+ARRAY: [9, 21, 16, 25, 65, 12, 26, 11, 69, 34]
+SUM: 288
+
+Answer strictly as that.

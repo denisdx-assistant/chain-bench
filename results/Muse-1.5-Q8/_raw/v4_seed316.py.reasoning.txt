@@ -1,0 +1,605 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[3] += 49
+arr[7] = 5
+arr2[8] = 15
+arr[2] = 54
+arr[8] += 45
+arr[7], arr[5] = arr[5], arr[7]
+arr[4] = 54
+arr[6], arr[0] = arr[0], arr[6]
+"""
+
+TRAP_0 = "arr[5] = 635"
+...
+
+arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+... many no-op assignments copy_*, code_*, tmp_*, note_*, label_* = ...
+
+Then real code interspersed with comments # ...
+
+We need execute program, name final array and sum.
+
+We need parse only effective operations. Many dummy variables don't affect arr. TRAPs are strings, not executed. MANUAL string not executed.
+
+Effective operations in order scanning:
+
+Start arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+Then long series copy_0 etc up to tmp_799 etc - all read-only, assign to other vars. No arr mutation.
+
+Then:
+
+arr[0] = acc(arr, 7) % 100
+
+acc(arr,7) = sum of first 7 elements: indices 0..6
+1+26+28+1+26+11+29 = ?
+1+26=27
++28=55
++1=56
++26=82
++11=93
++29=122
+%100 =22
+So arr[0]=22
+
+Array now: [22, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+Then comments many.
+
+arr[0:3] = sorted(arr[0:3])
+
+arr[0:3] = [22,26,28] sorted = same. So no change? Wait sorted ascending: 22,26,28 yes same.
+
+Then comments.
+
+arr[2], arr[0] = arr[0], arr[2]
+
+Swap indices 2 and 0.
+arr[0]=22, arr[2]=28 => after: arr[0]=28, arr[2]=22
+Array: [28, 26, 22, 1, 26, 11, 29, 26, 1, 27]
+
+Then comments.
+
+arr[5] = acc(arr, 9) % 100
+
+acc(arr,9) = sum first 9: indices 0-8
+28+26=54
++22=76
++1=77
++26=103
++11=114
++29=143
++26=169
++1=170
+%100=70
+So arr[5]=70 (was 11)
+Array: [28, 26, 22, 1, 26, 70, 29, 26, 1, 27]
+
+Then comments.
+
+s360 = ''.join(str(x) for x in arr)
+So s360 = "28262217029260127" Wait compute: str each: 28 -> "28", 26->"26", 22->"22", 1->"1", 26->"26", 70->"70", 29->"29", 26->"26", 1->"1", 27->"27"
+Concatenated: "28"+"26"+"22"+"1"+"26"+"70"+"29"+"26"+"1"+"27" = "282622126702926127" Let's check careful: 28 26 22 1 26 70 29 26 1 27
+Sequence characters: 2 8 2 6 2 2 1 2 6 7 0 2 9 2 6 1 2 7
+Yes "282622126702926127" length 18? Count digits: each 2-digit except two 1's single: 8*2 +2*1=18. Yes.
+
+Then comments.
+
+arr[9] = len(re.findall(r'\d', s360)) % 50
+
+Number of digits in s360 = 18. %50 =18
+So arr[98? No arr[9]=18 (was 27)
+Array: [28, 26, 22, 1, 26, 70, 29, 26, 1, 18]
+
+Then comments.
+
+bump_all(arr, 1)
+Definition: for i in range(0, len(a), 2): a[i] += v
+So even indices 0,2,4,6,8 +=1
+arr[0]=29
+arr[2]=23
+arr[4]=27
+arr[6]=30
+arr[8]=2
+Odd unchanged.
+Array: [29, 26, 23, 1, 27, 70, 30, 26, 2, 18]
+
+Then comments.
+
+arr[3] -= 6
+arr[3]=1-6 = -5
+Array: [29, 26, 23, -5, 27, 70, 30, 26, 2, 18]
+
+Then comments.
+
+arr[0], arr[5] = arr[5], arr[0]
+Swap 0 and 5: arr0=29, arr5=70 => arr0=70, arr5=29
+Array: [70, 26, 23, -5, 27, 29, 30, 26, 2, 18]
+
+Then comments.
+
+arr[5] += 9
+arr[5]=29+9=38
+Array: [70, 26, 23, -5, 27, 38, 30, 26, 2, 18]
+
+Then comments.
+
+arr[1] *= 2
+arr[1]=26*2=52
+Array: [70, 52, 23, -5, 27, 38, 30, 26, 2, 18]
+
+Then comments.
+
+arr[8] -= 9
+arr[8]=2-9=-7
+Array: [70, 52, 23, -5, 27, 38, 30, 26, -7, 18]
+
+Then comments.
+
+arr[7] += 2
+arr[7]=26+2=28
+Array: [70, 52, 23, -5, 27, 38, 30, 28, -7, 18]
+
+Then comments.
+
+arr.reverse()
+Reverse entire array.
+Previous: index:0 70,1 52,2 23,3 -5,4 27,5 38,6 30,7 28,8 -7,9 18
+Reversed: [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+Check: reverse order: 9->0 18, 8->1 -7, 7->2 28, 6->3 30, 5->4 38, 4->5 27, 3->6 -5, 2->7 23, 1->8 52, 0->9 70
+Yes.
+
+Array: [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+
+Then comments.
+
+arr.reverse() again (second occurrence)
+Reverse back to original pre-reverse.
+Array returns: [70, 52, 23, -5, 27, 38, 30, 28, -7, 18]
+
+Wait check: reversing twice restores.
+
+Then comments.
+
+arr.reverse() third time? Let's scan further down.
+
+After second reverse, comments, then:
+
+arr.reverse() ??? Looking at text:
+
+Scrolling...
+
+After second arr.reverse() block, there is:
+
+arr.reverse() ??? I saw:
+
+First reverse after arr[7]+=2
+
+Then many comments, then arr.reverse()
+
+Then many comments, then arr.reverse()
+
+Then many comments, then arr[5], arr[0] = arr[0], arr[5]
+
+Wait need systematic extraction. Let's re-parse from provided code in order sequentially extracting non-comment, non-definition lines that mutate arr or use functions.
+
+Better go through original text linearly marking.
+
+I'll copy mentally sections:
+
+1. definitions acc, bump, bump_all, mix, apply_twice
+
+2. MANUAL string
+
+3. TRAP_0 .. TRAP_149 strings
+
+4. arr = [1, 26, 28, 1, 26, 11, 29, 26, 1, 27]
+
+5. copy_0 ... tmp_799 etc (all _0 to _799 except some labels). None mutate arr.
+
+6. arr[0] = acc(arr, 7) % 100   <- A1
+
+7. comments...
+
+8. arr[0:3] = sorted(arr[0:3])   <- A2
+
+9. comments...
+
+10. arr[2], arr[0] = arr[0], arr[2]   <- A3
+
+11. comments...
+
+12. arr[5] = acc(arr, 9) % 100   <- A4
+
+13. comments...
+
+14. s360 = ''.join(str(x) for x in arr)   <- S1 (no arr change)
+
+15. comments...
+
+16. arr[9] = len(re.findall(r'\d', s360)) % 50   <- A5
+
+17. comments...
+
+18. bump_all(arr, 1)   <- A6
+
+19. comments...
+
+20. arr[3] -= 6   <- A7
+
+21. comments...
+
+22. arr[0], arr[5] = arr[5], arr[0]   <- A8
+
+23. comments...
+
+24. arr[5] += 9   <- A9
+
+25. comments...
+
+26. arr[1] *= 2   <- A10
+
+27. comments...
+
+28. arr[8] -= 9   <- A11
+
+29. comments...
+
+30. arr[7] += 2   <- A12
+
+31. comments...
+
+32. arr.reverse()   <- R1
+
+33. comments...
+
+34. arr.reverse()   <- R2
+
+35. comments...
+
+36. arr.reverse()   <- R3 ??? Wait need verify count.
+
+Look at text segment after R1: I saw:
+
+arr.reverse()
+# временная запись...
+...
+...
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+...
+arr.reverse()
+# черновик: arr[7] *= 83 ...
+
+Actually in text provided:
+
+Search memory mentally scanning original input:
+
+After arr[7] += 2 block, there is:
+
+arr.reverse()
+# временная запись: запись 879 обработана...
+... many ...
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+... many ...
+arr.reverse()
+# черновик: arr[7] *= 83 — не выполняется
+... many ...
+arr[5], arr[0] = arr[0], arr[5]
+...
+
+Hmm I need count exactly. Let's re-examine original prompt sections in order by scrolling up in mind? Better to re-read user text sequentially chunk by chunk from bottom part.
+
+User text after arr[7] += 2:
+
+```
+arr.reverse()
+# временная запись: запись 879 обработана, изменений нет
+...
+# пометка: запись 497 обработана, изменений нет
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+...
+# отладка: arr[8], arr[4] = arr[4], arr[8] — не выполняется
+arr.reverse()
+# черновик: arr[7] *= 83 — не выполняется
+...
+# архив: arr[1] += 73 — не выполняется
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+Yes I think there are three reverses? Let's verify by searching memory brain: I saw three "arr.reverse()" lines after arr[7]. Let's count occurrences in whole file: Possibly pattern: reverse 3 times = net reverse once.
+
+Then after that:
+
+```
+arr[5], arr[0] = arr[0], arr[5]   <- swap 5 and 0 (note earlier swap was 0,5 same)
+...
+arr[6] *= 2
+...
+apply_twice(arr, 7, 1)
+...
+arr[2], arr[7] = arr[7], arr[2]
+...
+arr[1], arr[8] = arr[8], arr[1]
+...
+if __name__ == "__main__":
+ print...
+```
+
+Wait need confirm order of last operations:
+
+After three reverses, there was:
+
+arr[5], arr[0] = arr[0], arr[5]
+
+Then many comments, then:
+
+arr[6] *= 2
+
+Then many comments, then:
+
+apply_twice(arr, 7, 1)
+
+Then many comments, then:
+
+arr[2], arr[7] = arr[7], arr[2]
+
+Then many comments, then:
+
+arr[1], arr[8] = arr[8], arr[1]
+
+End.
+
+That matches final section I recall.
+
+Check if any other arr mutations between reverses and those: I think no.
+
+Check also after arr[6] *=2 etc only those.
+
+Let's double-check by scanning original text again visually (mentally scroll up). I will go through user message segment by segment as presented:
+
+Top part definitions etc.
+
+Middle initial arr and 800 dummy lines.
+
+Then:
+
+arr[0] = acc(arr, 7) % 100
+comments
+arr[0:3] = sorted(arr[0:3])
+comments
+arr[2], arr[0] = arr[0], arr[2]
+comments
+arr[5] = acc(arr, 9) % 100
+comments
+s360 = ''.join(str(x) for x in arr)
+comments
+arr[9] = len(re.findall(r'\d', s360)) % 50
+comments
+bump_all(arr, 1)
+comments
+arr[3] -= 6
+comments
+arr[0], arr[5] = arr[5], arr[0]
+comments
+arr[5] += 9
+comments
+arr[1] *= 2
+comments
+arr[8] -= 9
+comments
+arr[7] += 2
+comments
+arr.reverse()
+comments
+arr.reverse()
+comments
+arr.reverse()
+comments
+arr[5], arr[0] = arr[0], arr[5]
+comments
+arr[6] *= 2
+comments
+apply_twice(arr, 7, 1)
+comments
+arr[2], arr[7] = arr[7], arr[2]
+comments
+arr[1], arr[8] = arr[8], arr[1]
+comments
+if __name__ ...
+
+That seems plausible: 3 reverses.
+
+But need be certain count = 3 not 2. Let's search memory of reading: I first noted arr.reverse() once, then later second, then later third before arr[5], arr[0]. In my initial scan I wrote two reverses then noted ??? In reasoning earlier I counted 2, then thought third. Need verify by counting occurrences in text string: The prompt contains "arr.reverse()" how many times? I can try mentally count via visual scanning of provided block again (in analysis, I can look back at user message above). Scrolling up in this interface: I see after arr[7] += 2:
+
+First block ends with arr.reverse() then long comments, then arr.reverse() then long comments, then arr.reverse() then long comments, then arr[5], arr[0] = ...
+
+Yes I think there are 3 instances separated. Let's look again at raw user text snippet near end third quarter:
+
+```
+arr.reverse()
+# временная запись: запись 879 обработана, изменений нет
+...
+# пометка: запись 497 обработана, изменений нет
+arr.reverse()
+# проверено: arr[8] = 84 — не выполняется
+...
+# отладка: arr[8], arr[4] = arr[4], arr[8] — не выполняется
+arr.reverse()
+# черновик: arr[7] *= 83 — не выполняется
+...
+# архив: arr[1] += 73 — не выполняется
+arr[5], arr[0] = arr[0], arr[5]
+```
+
+That matches 3.
+
+Good.
+
+Now compute effect: Starting before reverses: State S_pre_rev = [70, 52, 23, -5, 27, 38, 30, 28, -7, 18]
+
+Reverse 1: R = reverse(S) = [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+Reverse 2: back to S
+Reverse 3: back to R
+
+Net: Array after 3 reverses = R = [18, -7, 28, 30, 38, 27, -5, 23, 52, 70]
+
+Now next operation:
+
+arr[5], arr[0] = arr[0], arr[5]
+
+Swap indices 5 and 0.
+Currently arr[0]=18, arr[5]=27
+After: arr[0]=27, arr[5]=18
+Array: [27, -7, 28, 30, 38, 18, -5, 23, 52, 70]
+
+Next:
+
+arr[6] *= 2
+arr[6] = -5 *2 = -10
+Array: [27, -7, 28, 30, 38, 18, -10, 23, 52, 70]
+
+Next:
+
+apply_twice(arr, 7, 1)
+Definition: bump(a,i,v) twice: a[i] += v ; a[i] += v
+So arr[7] +=1 twice => +2 total.
+arr[7]=23+2=25
+Array: [27, -7, 28, 30, 38, 18, -10, 25, 52, 70]
+
+Next:
+
+arr[2], arr[7] = arr[7], arr[2]
+Swap 2 and 7: arr[2]=28, arr[7]=25 => arr[2]=25, arr[7]=28
+Array: [27, -7, 25, 30, 38, 18, -10, 28, 52, 70]
+
+Next:
+
+arr[1], arr[8] = arr[8], arr[1]
+Swap 1 and 8: arr[1]=-7, arr[8]=52 => arr[1]=52, arr[8]=-7
+Array: [27, 52, 25, 30, 38, 18, -10, 28, -7, 70]
+
+Final array: [27, 52, 25, 30, 38, 18, -10, 28, -7, 70]
+
+Sum: compute:
+27+52=79
++25=104
++30=134
++38=172
++18=190
+-10=180
++28=208
+-7=201
++70=271
+
+Sum = 271
+
+Check if any other operations missed: mix function defined but never called? Search: mix(a) defined only. apply_twice used once. bump_all used once. acc used twice. bump used inside apply_twice.
+
+What about sorted slice: arr[0:3] = sorted(arr[0:3]) after arr[0]=22. We computed [22,26,28] sorted same. Good.
+
+Check acc(arr,7) calculation: first 7 elements original: indices 0-6: 1,26,28,1,26,11,29 sum 122 correct.
+
+Check acc(arr,9) after swap: array before that: after sorted no change, after swap arr[2],arr[0]: [28,26,22,1,26,11,29,26,1,27] sum first 9: 28+26+22+1+26+11+29+26+1 = 170 correct %100=70.
+
+Check s360 digit count: array before arr[9] change: [28,26,22,1,26,70,29,26,1,27] Digits: 2+2+2+1+2+2+2+2+1+2=18 correct.
+
+Check bump_all: even indices only: 0,2,4,6,8. Yes range(0,len,2). +1 each. Arr before: [28,26,22,1,26,70,29,26,1,18] => after: [29,26,23,1,27,70,30,26,2,18] correct.
+
+arr[3]-=6 => -5 correct.
+
+Swap 0,5: [70,26,23,-5,27,29,30,26,2,18] correct.
+
+arr[5]+=9 => 38 correct.
+
+arr[1]*=2 => 52 correct.
+
+arr[8]-=9 => 2-9=-7 correct.
+
+arr[7]+=2 => 28 correct.
+
+All good.
+
+If reverse count were 2 not 3, final array would be different. Let's double-check reverse count by exhaustive visual count in prompt: I will scroll mentally again looking at lines starting with "arr.reverse()" in the provided text: I can search in mind image: first occurrence appears about 2/3 down. Then second occurrence about 3/4 down. Then third occurrence about 4/5 down. Yes I recall seeing three separate headings.
+
+Also pattern maybe designed: reverse 3 times to make net one reverse, tricky. Likely intentional.
+
+Similarly other swaps etc.
+
+Check if there is any arr.reverse() before arr[7] etc? No.
+
+Check if there is also a reverse after last swap? No, end is if __name__.
+
+Check arr[6] *=2 after swap 5,0 – yes.
+
+Check apply_twice parameters: apply_twice(arr, 7, 1) – yes v=1, twice => +2.
+
+Check final swaps order: arr[2], arr[7] = arr[7], arr[2] then arr[1], arr[8] = arr[8], arr[1] – yes.
+
+Sum invariant under swaps and reverses, but arr[6] *=2 and apply_twice affect sum depending on which element at index 6 /7 after reverses. Our calculation used reversed state for those. If reverse count were 2, arr[6] would be 30 (original pre-reverse index 6) *2 =60, arr[7] would be 28+2=30 etc, final sum different. So need confident.
+
+Let's re-extract reverse count by counting lines in user input using mental grep: I will go through user text top to bottom sections annotated:
+
+- After arr[7] += 2, comment block about ... then "arr.reverse()" (1)
+- Comment block starting "# временная запись: запись 879 обработана..."
+- Then "arr.reverse()" (2) preceded by "# пометка: запись 497 обработана, изменений нет"
+- Comment block starting "# проверено: arr[8] = 84 — не выполняется"
+- Then "arr.reverse()" (3) preceded by "# отладка: arr[8], arr[4] = arr[4], arr[8] — не выполняется"
+- Comment block starting "# черновик: arr[7] *= 83 — не выполняется"
+- Then "arr[5], arr[0] = arr[0], arr[5]"
+
+Yes 3.
+
+Is there any chance there is a 4th reverse hidden between arr[5],arr[0] and arr[6]? No, next is arr[6].
+
+Good.
+
+Double-check initial dummy assignments don't include any arr mutation hidden like "copy_0 = arr[0]" no. All _ variables assign from arr, not to arr. Labels strings. Good.
+
+TRAPs are strings. MANUAL string contains lines but not executed.
+
+Functions definitions not called except acc, bump_all, apply_twice (bump inside).
+
+Sorted slice assignment: arr[0:3] = sorted(arr[0:3]) – returns list length 3, fine.
+
+Everything good.
+
+Answer format strictly:
+
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably format: ARRAY: [27, 52, 25, 30, 38, 18, -10, 28, -7, 70]
+SUM: 271
+
+Provide exactly that.
+

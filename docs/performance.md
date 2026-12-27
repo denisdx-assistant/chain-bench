@@ -19,6 +19,13 @@ made before the fields were captured show —.
 | Muse-1.5-NVFP4 · chains zh · 64k | default | 17 | 354.0 | 131.4 | — | 0 | 6868 | 38311 | — |
 | Muse-1.5-NVFP4 · chains zh · 64k | 8tasks | 8 | 363.3 | 187.3 | — | 0 | 4482 | 38265 | — |
 | Muse-1.5-NVFP4 · programs · 64k · v4_64k | default | 20 | 212.9 | 192.8 | — | 0 | 4758 | 130673 | — |
+| Muse-1.5-Q8 · chains en · 64k | default | 17 | 69.6 | 66.6 | — | 0 | 3331 | 13012 | — |
+| Muse-1.5-Q8 · chains en · 64k | 8tasks | 8 | 80.5 | 66.2 | — | 0 | 4001 | 12814 | — |
+| Muse-1.5-Q8 · chains ru · 64k | default | 17 | 76.0 | 66.5 | — | 0 | 4738 | 16496 | — |
+| Muse-1.5-Q8 · chains ru · 64k | 8tasks | 8 | 78.6 | 65.9 | — | 0 | 1872 | 16292 | — |
+| Muse-1.5-Q8 · chains zh · 64k | default | 17 | 100.7 | 63.6 | — | 0 | 3907 | 38311 | — |
+| Muse-1.5-Q8 · chains zh · 64k | 8tasks | 8 | 100.1 | 69.6 | 2565.0 | 1 | 3076 | 38265 | — |
+| Muse-1.5-Q8 · programs · 64k · v4_64k | default | 20 | 88.0 | 79.1 | — | 0 | 4012 | 130673 | — |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | default | 17 | 24.0 | 20.7 | — | 0 | 8515 | 14062 | 419 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | 8tasks | 8 | 52.3 | 49.8 | — | 0 | 1103 | 13735 | 22 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | rep2 | 17 | 63.7 | 59.3 | 1550.9 | 1 | 4099 | 14062 | 67 s |
