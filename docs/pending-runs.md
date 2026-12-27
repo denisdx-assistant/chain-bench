@@ -177,4 +177,6 @@ Done and in the tables: Qwen4-35B-A3B-UD-Q8_K_XL (64k, host A), Muse-1.5-NVFP4 (
 - **Speed probes for small contexts** — the probe now covers 5k, 20k, 60k, 150k, 250k, 500k and
   1M; Muse-1.5-Q8 is measured in that format, Qwen4 Q8 and Muse NVFP4 still miss the small sizes
   (their old task-level prefill numbers are not comparable to the probe and were removed).
+- **Muse-1.5-NVFP4, two workers** — a repeat full series with two concurrent requests is queued
+  to start right after the 1M two-client speed probe; results are averaged with the first series.
 - **Dense Qwen4** — when it ships.
