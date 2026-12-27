@@ -13,7 +13,7 @@ cap, R aborted by the loop guard, · task not in this set.
 | Muse-1.5-NVFP4 · ru · 64k · default | 36s ✓ | 140s ✗ | 3s ✓ | 23s ✓ | 3s ✓ | 3s ✓ | 48s ✗ | 32s ✓ | 77s ✗ | 15s ✓ | 36s ✓ | 123s ✓ | 66s ✗ | 79s ✗ | 39s ✓ | 71s ✓ | 107s ✗ | 11/17 |
 | Muse-1.5-NVFP4 · ru · 64k · rerun | 22s ✓ | 132s ✗ | 9s ✓ | 11s ✓ | 3s ✓ | 6s ✓ | 78s ✗ | 8s ✓ | 94s ✗ | 19s ✓ | 116s ✓ | 130s ✓ | 61s ✗ | 174s ✗ | 44s ✓ | 52s ✓ | 62s ✗ | 11/17 |
 | Muse-1.5-NVFP4 · zh · 64k · default | 46s ✓ | 95s ✓ | 6s ✓ | 27s ✓ | 27s ✓ | 2s R | 117s ✗ | 26s ✓ | 43s ✗ | 25s ✓ | 60s ✗ | 191s ✓ | 182s ✗ | 61s ✗ | 53s ✓ | 117s ✓ | 83s ✗ | 10/17 |
-| Muse-1.5-NVFP4 · zh · 64k · rerun | 44s ✓ | · | 2s ✓ | 10s ✓ | · | · | · | · | · | · | · | · | · | · | · | · | · | 3/3 (partial 3/17) |
+| Muse-1.5-NVFP4 · zh · 64k · rerun | 44s ✓ | 283s ✗ | 2s ✓ | 10s ✓ | 14s ✓ | 7s ✓ | 83s ✓ | 26s ✓ | 39s ✗ | 16s ✓ | 159s ✗ | 154sw ? | 94s ✗ | 182s ✓ | 45s ✓ | 50s ✓ | 54sw ? | 11/17 |
 | Muse-1.5-Q8 · en · 64k · default | 32s ✓ | 175s ✗ | 6s ✓ | 21s ✓ | 21s ✓ | 9s ✓ | 294s ✓ | 13s ✓ | 49s ✗ | 19s ✓ | 129s ✗ | 286s ✓ | 144s ✗ | 120s ✓ | 55s ✓ | 44s ✓ | 288s ✗ | 12/17 |
 | Muse-1.5-Q8 · ru · 64k · default | 59s ✓ | 82s ✗ | 8s ✓ | 8s ✓ | 74s ✓ | 41s ✓ | 95s ✗ | 13s ✓ | 132s ✗ | 17s ✓ | 124s ✓ | 186s ✓ | 106s ✗ | 105s ✗ | 49s ✓ | 110s ✓ | 53s ✗ | 11/17 |
 | Muse-1.5-Q8 · zh · 64k · default | 92s R | 67s ✓ | 7s ✓ | 6s R | 72s ✓ | 8s ✓ | 154s ✓ | 34s ✓ | 57s ✗ | 21s ✓ | 61s ✗ | 258s ✓ | 195s ✗ | 114s ✓ | 39s ✗ | 138s ✓ | 151s ✗ | 10/17 |
@@ -80,7 +80,9 @@ cap, R aborted by the loop guard, · task not in this set.
 | Run | T1 | T2 | T3 | T6 | T7 | T9 | T13 | T17 | Score |
 |---|---|---|---|---|---|---|---|---|---|
 | Muse-1.5-NVFP4 · en · 64k · 8tasks | 22s ✓ | 6s ✓ | 6s ✓ | 2s ✓ | 29s ✗ | 16s ✗ | 22s ✗ | 79s ✗ | 4/8 |
+| Muse-1.5-NVFP4 · en · 64k · 8tasks_rerun | 30s ✓ | 16s ✓ | 3s ✓ | 21s ✓ | 27s ✗ | 11s ✗ | · | 50s ✗ | 4/7 (partial 7/8) |
 | Muse-1.5-NVFP4 · ru · 64k · 8tasks | 26s ✓ | 29s ✓ | 6s ✓ | 4s ✓ | 35s ✗ | 30s ✗ | 33s ✗ | 40s ✓ | 5/8 |
+| Muse-1.5-NVFP4 · ru · 64k · 8tasks_rerun | 10s ✓ | 33s ✓ | 8s ✓ | 6s ✓ | 43s ✗ | 31s ✗ | 46s ✗ | 24s ✓ | 5/8 |
 | Muse-1.5-NVFP4 · zh · 64k · 8tasks | 10s R | 30s ✓ | 4s ✓ | 23s ✓ | 27s ✗ | 35s ✗ | 22s ✗ | 44s ✓ | 4/8 |
 | Muse-1.5-Q8 · en · 64k · 8tasks | 62s ✓ | 14s ✓ | 9s ✓ | 12s ✓ | 57s ✗ | 71s ✗ | 69s ✗ | 90s ✗ | 4/8 |
 | Muse-1.5-Q8 · ru · 64k · 8tasks | 22s ✓ | 25s ✓ | 56s ✓ | 7s ✓ | 52s ✗ | 22s ✗ | 90s ✗ | 35s ✓ | 5/8 |
