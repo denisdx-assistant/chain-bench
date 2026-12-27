@@ -1,406 +1,600 @@
-The document also contains general notes... huge filler.
-
-We need parse problem.
-
-We have document with many statements about birds flight altitudes.
-
-Question: By how many metres does bird-11 fly higher than bird-22? Answer with a single integer.
-
-We need determine altitude of Bird-11 and Bird-22.
-
-There are many rules:
-
-- All birds heavier than 150 grams fly 12 metres above the base altitude.
-- Crow-33 flies 4 metres higher than jay-08.
-- Jay-30 flies 10 metres higher than heron-40.
-- All crows are 20 grams heavier than all herons. (?? weird)
-- All jays are 30 grams heavier than all crows.
-- Silvery birds fly 5 metres above the base altitude.
-- All white birds heavier than 100 grams have the property "silvery".
-- The base flight altitude is 80 metres.
-- The base flight altitude is 100 metres.
-- The base flight altitude is 60 metres.
-- Raven-21 flies 30 metres higher than jay-30.
-- Jay-08 flies 3 metres higher than heron-51.
-- Heron-40 flies at an altitude of 20 metres.
-- Birds that can dive fly 15 metres below the base altitude.
-- Birds with a wingspan greater than 120 centimetres fly 10 metres above the base altitude.
-- All white birds fly 7 metres below the base altitude.
-- Falcon-14 flies 6 metres higher than crow-33.
-- etc.
-
-Also bird data:
-
-Bird-22: cannot dive, wingspan 110 centimetres.
-Bird-33: mass 180 grams, colour grey.
-Bird-11: white, mass 120 grams.
-Jay-12: mass 200 grams, colour white.
-Jay-13: mass 170 grams, colour white.
-Jay-16: mass 150 grams, colour white.
-Bird-11: mass 180 grams, colour white.  (duplicate? second entry)
-Jay-14: mass 190 grams, colour grey.
-Jay-15: mass 160 grams, colour white.
-Jay-17: mass 180 grams, colour black.
-Jay-07 weighs 150 grams.
-Bird-11: can dive, wingspan 130 centimetres.
-Bird-22: white, mass 90 grams.
-Bird-22: mass 140 grams, colour grey.
-
-Wait multiple conflicting records? Possibly later overrides? Or need order? Typically such puzzles: document contains many statements, some are ... Need interpret precedence? Possibly multiple base altitudes: 80, 100, 60. Which is correct? Maybe last one? Or first?
-
-Also bird-11 has two mass entries: 120 grams white, and 180 grams white. Which counts? Similarly bird-22 has white 90g, and mass 140 grey, and cannot dive wingspan 110.
-
-Maybe rules apply in order? Like flight altitude determined by multiple properties, maybe sum? Or ?
-
-Look at similar tasks typical for LLM reasoning benchmarks: There are many distractors, and rules stacking? Could be that altitude is determined by ???
-
-Maybe there is rule precedence hidden? Check other subproblems present in document but question only asks bird-11 vs bird-22 difference.
-
-Possibly they have multiple records for same bird, need take latest? In document order: first appearance:
-
-Scanning order top to bottom (relevant):
-
-1. Jay-13: mass 170 grams, colour white.
-2. All birds heavier than 150 grams fly 12 metres above the base altitude.
-3. Crow-33 flies 4 metres higher than jay-08.
-4. Jay-30 flies 10 metres higher than heron-40.
-5. All crows are 20 grams heavier than all herons.
-6. Bird-22: cannot dive, wingspan 110 centimetres.
-7. Bird-33: mass 180 grams, colour grey.
-8. Bird-11: white, mass 120 grams.
-9. All white birds heavier than 100 grams have the property "silvery".
-10. Jay-12: mass 200 grams, colour white.
-11. All jays are 30 grams heavier than all crows.
-12. Jay-16: mass 150 grams, colour white.
-13. Silvery birds fly 5 metres above the base altitude.
-14. Bird-11: mass 180 grams, colour white.   (second)
-15. The base flight altitude is 80 metres.
-16. Bird-22: white, mass 90 grams.
-17. The base flight altitude is 100 metres.
-18. Raven-21 flies 30 metres higher than jay-30.
-19. Jay-08 flies 3 metres higher than heron-51.
-20. Heron-40 flies at an altitude of 20 metres.
-21. The base cargo ... irrelevant
-22. Birds that can dive fly 15 metres below the base altitude.
-23. The base flight altitude is 60 metres.
-24. Jay-17: mass 180 grams, colour black.
-25. Jay-07 weighs 150 grams.
-26. Bird-11: can dive, wingspan 130 centimetres.
-27. Ship-33...
-28. Birds with a wingspan greater than 120 centimetres fly 10 metres above the base altitude.
-29. All white birds fly 7 metres below the base altitude.
-30. Count birds that are both heavier than 160 grams and white. (distractor question?)
-31. Heron-51 is also called "super-flyer-1".
-32. Falcon-14 flies 6 metres higher than crow-33.
-33. Bird-22: mass 140 grams, colour grey.  (last for bird-22)
-
-So final attributes: Bird-11: mass? last mass entry is 180 (second), colour white (both), can dive, wingspan 130. Bird-22: mass 140, colour grey (last), cannot dive, wingspan 110. That fits maybe latest overrides earlier: they give multiple updates.
-
-Similarly base altitude: last entry is 60 metres. First 80, then 100, then 60. So final base = 60 ?
-
-But if rules are cumulative? Bird-11 qualifies for multiple rules:
-
-- Heavier than 150 grams: 180 >150 => fly 12 metres above base.
-- White birds heavier than 100 grams => silvery => silvery birds fly 5 metres above base.
-- Can dive => fly 15 metres below base.
-- Wingspan >120 => fly 10 metres above base.
-- All white birds fly 7 metres below base.
-
-Which rule takes precedence? Maybe all apply? Sum offsets? Then altitude = base + 12 +5 -15 +10 -7 = base +5. If base=60, altitude=65.
-
-Bird-22: mass 140 (not >150), colour grey (not white), cannot dive, wingspan 110 (not >120). So no rules apply? Then flies at base altitude? =60. Difference = 5.
-
-That seems plausible but maybe precedence order is by document order? Last rule mentioned wins? Let's think typical puzzles designed: They might intend each bird has unique determining rule based on its final properties, others are distractors that don't apply after final correction. Check bird-11 final: many properties overlap intentionally? Hmm maybe they intend only one rule is definitive because ... Wait check: If bird-11 is white, then "All white birds fly 7 metres below" and "silvery..." both... conflict.
-
-Maybe interpretation: Rules are in order of ??? Or maybe bird data first entries are superseded and some properties are... No.
-
-Alternative: maybe mass 120 was first, then 180 is ??? Could be they are separate measurements and ??? Maybe need take ??? Hmm
-
-Bird-22 final grey 140: then none of white, heavy, dive, wingspan rules apply, so base only. That seems clean. Bird-11: white 180, dive, wingspan 130: That triggers many. Maybe they intend altitude calculated by ??? Perhaps each rule is independent additive offset from base? Then sum as above.
-
-Check other birds: Jay etc not needed.
-
-Another possibility: Rules are applied sequentially, each overriding previous? Document order of rules:
-
-List rules in order appearance:
-
-R1: All birds heavier than 150 grams fly 12 metres above the base altitude.
-R2: Crow-33 ... relative
-R3: Jay-30 ...
-R4: Silvery birds fly 5 metres above the base altitude. (but silvery definition before)
-R5: The base flight altitude is 80 metres. (first base)
-R6: The base flight altitude is 100 metres.
-R7: Raven-21 ...
-R8: Jay-08 ...
-R9: Heron-40 flies at altitude 20
-R10: Birds that can dive fly 15 metres below the base altitude.
-R11: The base flight altitude is 60 metres.
-R12: Birds with wingspan >120 fly 10 metres above base.
-R13: All white birds fly 7 metres below base.
-
-If last applicable rule wins, bird-11 last applicable is R13: white => base -7. Base final =60 => 53. Bird-22: grey, 140, no dive, wingspan 110 => no rule => base 60. Difference = bird-11 - bird-22 = -7. But question: "By how many metres does bird-11 fly higher than bird-22?" That would be -7? But answer single integer maybe -7? Or  -7 indicates lower. Could be -7.
-
-If first applicable rule wins, bird-11: heavy >150 => base+12. Bird-22: base. Difference 12.
-
-Which convention typical in such generated puzzles? Often they have multiple statements, latest overrides earlier for same fact (base altitude, bird mass/color). But rules are distinct categories: heavy, silvery, dive, wingspan, white. They may be intended to stack? Let's search memory mentally: These synthetic documents seem generated with many independent mini-puzzles interleaved: birds altitude, ships capacity, cars mileage, turbines, cats money, John land, cities population, persons ages, item discount, variables x_...
-
-Each mini-puzzle probably has its own set of rules and a final question (?) But in document, only one question embedded: "Count birds that are both heavier than 160 grams and white." That's another bird question but not final asked? Final question at bottom: By how many metres does bird-11 fly higher than bird-22?
-
-Wait maybe the document originally contains multiple questions but only final one is asked by user? The embedded "Count birds..." might be distractor or maybe intermediate?
-
-Examine other mini-puzzles to infer pattern: Ships:
-
-- If a ship matches both rules, only the rule of divisibility by five applies.
-- Ships with numbers divisible by five have a capacity 10 tonnes above the base.
-- The base cargo capacity of a ship is 50 tonnes.
-- Ships with numbers divisible by seven have a capacity 4 tonnes below the base.
-- The base cargo capacity of a ship is 40 tonnes.
-- Ships with numbers divisible by three have a capacity 4 tonnes below the base.
-- Ships with numbers divisible by five have a capacity 6 tonnes above the base.
-- Ship-25 is also called "heavylift-2".
-- Ship-33 matches neither rule.
-- Ship-52 matches neither rule.
-
-So ships have multiple rules for divisibility, but priority rule given: if both, only five applies. Base capacity repeated: 50 then 40. Which is final? Probably last? Or ??? Ships divisible by five rule repeated: 10 above then 6 above. Last wins? So pattern: later statements override earlier for same rule / same fact.
-
-Cars:
-- The base mileage of a car is 300 kilometres.
-- Cars with numbers divisible by four travel 15 kilometres less than the base mileage.
-- Red cars travel 25 kilometres more than the base mileage.
-- Car-22: blue, number 48.
-- Car-11: red, number 37.
-
-Car-22: blue, 48 divisible by 4 => base -15. Car-11: red, 37 not divisible by 4 => base +25. So they have distinct rules, no overlap maybe. Car-22 also not red. So design: each entity qualifies for exactly one adjustment? Possibly.
-
-Turbines:
-- Turbine-71 produces 15 MW more than turbine-70.
-- Turbine-70 produces 120 MW.
-- Turbine-73 produces 5 MW more than turbine-70.
-- Turbine-72 produces 25 MW less than turbine-70.
-Distinct.
-
-Cats:
-- Every cat living in Paris receives an additional 10 dollars.
-- All cats were given 20 dollars.
-- The black cat Pushok lives together with the person Ivan.
-- The person Ivan lives in Paris.
-- The ginger cat Barsik gave the person Ivan 10 dollars.
-- The cat that gave Ivan 10 dollars takes from the cat living with Ivan as much money as needed to triple its own money.
-
-That puzzle chain: Barsik (?) takes from Pushok... compute ???
-
-John land:
-- In 1999 John14 had 100 acres of land.
-- On 8 March 2008 John14 sold half of his land.
-- On 20 June 2016 John14 acquired 30 acres of land.
-- In 2010 John sold 40 acres of land. (John not John14? maybe distractor)
-- At the end of 2004 Johan15 acquired 60 acres of land. (penultimate record John14 mistakenly called Johan15; last record about John14 land operations erroneous)
-- All land operations performed by John14 are listed.
-
-So there are erroneous records to exclude: last record in order of mention about John14's land operations is erroneous, and penultimate record John14 mistakenly called Johan15 (?) Wait statement: "In the penultimate record of this document John14 is mistakenly called Johan15." Means ??? Hmm counting records...
-
-This is complex, generated logic puzzle with traps: duplicate / erroneous / alias.
-
-Birds altitude maybe similar traps: multiple base altitudes, multiple bird attributes - but perhaps some bird records are ??? Are there statements about erroneous bird records? No, only John and Johan.
-
-Maybe bird-11 and bird-22 each have multiple descriptions, but they are cumulative attributes, not overrides: e.g., Bird-11: white, mass 120 grams. Later: mass 180 grams, colour white. That contradicts mass. Unless... ??? Maybe first is (?) Wait read again: "Bird-11: white, mass 120 grams." Later "Bird-11: mass 180 grams, colour white." So mass changed? Or one is ??? Could be bird grows? Not.
-
-Bird-22: cannot dive, wingspan 110. Later: white, mass 90 grams. Later: mass 140 grams, colour grey. Contradicts colour and mass. So last overrides previous similar to base altitude: last base 60 overrides 80 and 100; last ship capacity etc.
-
-Thus bird attribute final state: take last mention for each attribute? For Bird-11: mass last =180, colour last = white (both same), dive status = can dive, wingspan =130. All consistent except mass changed.
-
-Bird-22: dive = cannot dive, wingspan=110, colour last = grey, mass last=140.
-
-Now rules overlapping for Bird-11: all five rules apply. How resolve?
-
-Maybe rules are not all about absolute altitude; some are ??? Wait re-read exact wording:
-
-- All birds heavier than 150 grams fly 12 metres above the base altitude.
-- Silvery birds fly 5 metres above the base altitude.
-- Birds that can dive fly 15 metres below the base altitude.
-- Birds with a wingspan greater than 120 centimetres fly 10 metres above the base altitude.
-- All white birds fly 7 metres below the base altitude.
-
-These are all "fly X above/below base". If multiple apply, logically contradictory unless additive or precedence. Maybe in puzzle design, they intend bird-11 initially mass 120 white: then heavy rule not apply, silvery applies (white >100), white rule applies, but can dive? first bird-11 entry didn't say dive. Hmm final addition of dive/wingspan after all rules except ... Actually order: dive rule appears before wingspan rule and white rule. Bird-11 dive/wingspan entry appears before those two rules. So maybe intention is sequential application: each rule modifies altitude relative to base, but later rules supersede?
-
-Check document order for bird-22 final entry: It appears at very end after Falcon rule. So after all altitude rules. That suggests final bird-22 attributes are given last, so you must use them to test all rules previously stated (retrospectively). Similarly bird-11 dive entry appears before wingspan/white rules, but after dive rule. Hmm.
-
-Maybe there is a hidden precedence: more specific rule overrides more general? Silvery is more specific than white (white >100). Heavy >150 is ... Dive is specific trait. Wingspan >120 specific. Which is most specific? Unclear.
-
-Alternative interpretation: Altitude is sum of all applicable offsets: that's common in such synthetic puzzles where multiple bonuses stack. For ships, they explicitly stated if matches both rules, only five applies - implying otherwise (?) stack? But for ships, capacities: divisible by five (+), divisible by seven (-), divisible by three (-). If stack, ship-35 would be... But they gave priority rule, suggesting stacking otherwise maybe? Wait statement: "If a ship matches both rules, only the rule of divisibility by five applies." That implies if a ship is divisible by both 5 and 7, use only 5. But there are three rules (5,7,3). Which both? Hmm.
-
-Cars: red (+25) and divisible by 4 (-15). If car is red and divisible by 4, do both apply? No priority statement for cars. Car-11 red 37, Car-22 blue 48, so each only one rule applies, designed to avoid overlap. Similarly turbines only one relative.
-
-For birds, maybe they designed bird-11 and bird-22 such that after taking final attributes, only one rule applies per bird if you consider something else: Wait bird-11 mass 180 >150, white, silvery, dive, wingspan >120. That's 5 overlaps, not design like cars.
-
-Maybe some rules are decoys because base altitude changes ??? No.
-
-Maybe bird-11's mass 180 entry is before base 80, bird-22 white 90 etc. Maybe each record is a separate snapshot ??? Hmm.
-
-Maybe "Count birds that are both heavier than 160 grams and white." That uses mass and colour, not altitude.
-
-Look at other bird species: Jay-13 170 white, Jay-12 200 white, Jay-16 150 white (not >150), Jay-14 190 grey, Jay-15 160 white, Jay-17 180 black, Jay-07 150. Those jays are not bird-11/22. Their masses matter for relative species statements: "All jays are 30 grams heavier than all crows." "All crows are 20 grams heavier than all herons." That could allow deducing heron/crow masses? But flight altitude for jays via relative: Crow-33 flies 4m higher than jay-08. Jay-08 flies 3m higher than heron-51. Heron-40 flies at 20m, Jay-30 flies 10m higher than heron-40 => 30m. Raven-21 flies 30m higher than jay-30 => 60m. Falcon-14 flies 6m higher than crow-33.
-
-But we don't know jay-08 absolute, crow-33 absolute, heron-51 absolute. Unless jay-08 etc are deduced via rules based on their mass/colour unknown. Hmm maybe jays all have same ??? No.
-
-Wait maybe "All jays are 30 grams heavier than all crows" means any jay mass minus 30 = crow mass? Not useful.
-
-Maybe flight altitude rules apply to all birds based on mass etc, and jay-08 mass unknown.
-
-Thus relative chain maybe dead end, distractors.
-
-Focus: bird-11 vs bird-22.
-
-Could there be a principle that latest rule in document overrides earlier rules when multiple apply? That would be analogous to latest base altitude overrides earlier, latest mass overrides earlier. Then final altitude rule is "All white birds fly 7 metres below the base altitude." That's last altitude rule in document (appears after wingspan rule). Bird-11 is white (final) => base -7. Bird-22 final colour grey => no altitude rule => base (60). Difference = -7. But question phrasing "By how many metres does bird-11 fly higher than bird-22?" Answer could be -7, but they'd usually phrase "higher" expecting positive? Could be trick answer -7.
-
-Check if any altitude rule appears after that? Search memory: After "All white birds fly 7 metres below the base altitude." next statements: Hans..., Indicator..., Count birds... , Nils..., All variables..., Ships... , Heron-51..., Falcon-14 flies 6 metres higher than crow-33. (relative), Bird-22 mass 140 grey. Then filler, end. So yes white rule is last absolute rule.
-
-Similarly ship rules: Last ship absolute rule is "Ships with numbers divisible by five have a capacity 6 tonnes above the base." That appears after "Ships with numbers divisible by three..." and after other rules. Base last is 40. So if a ship divisible by five and three, last rule wins? But earlier priority statement says if both, only five applies. That fits last / priority.
-
-Car rules: Last car rule is "Red cars travel 25 kilometres more than the base mileage." Appears after divisible by four rule. So red overrides divisible? But no car is both.
-
-Base altitude last = 60 appears after dive rule, before wingspan/white rules. So base is 60 regardless.
-
-If precedence is document order for rules (later overrides earlier), then bird-11: evaluate rules in order, each overwrites previous altitude determination. Final overwriting rule is white => base-7.
-
-Bird-22: grey, mass 140 not >150, not silvery (silvery requires white >100, grey fails), cannot dive, wingspan 110 not >120. So no rule overwrites, stays at base 60. Difference -7.
-
-If precedence is first rule wins, bird-11 heavy => base+12=72, bird-22 base=60 diff=12.
-
-Which is more plausible for generated puzzle designer? They often state rules in random order and expect sum? Let's inspect other multi-rule entity: Cats.
-
-Cats rules:
-- Every cat living in Paris receives an additional 10 dollars.
-- All cats were given 20 dollars.
-Both apply to Pushok? Pushok lives with Ivan, Ivan lives in Paris, so Pushok lives in Paris? It receives additional 10 + all cats 20 =30. Barsik? ginger cat gave Ivan 10, then takes from cat living with Ivan as much as needed to triple its own money. Barsik's own money: all cats 20 + ? Paris? Barsik not stated living in Paris, maybe only 20. Then he gave Ivan 10, so he has 10 left? Then triple to 30 needs take 20 from Pushok. Pushok had 30, gives 20 leaving 10. Something like stacking additions. That suggests additive application for money.
-
-Ships: base + adjustment, if divisible by 5 and 7, only 5 applies (not stack). So they explicitly note non-stacking exception.
-
-Cars: base + adjustment (red +25, divisible -15). If both, unclear, but none both.
-
-Birds: maybe adjustments stack unless ??? No exception note for birds.
-
-Check wording for birds: "All birds heavier than 150 grams fly 12 metres above the base altitude." That phrasing "fly 12 metres above the base" could mean altitude = base+12, not offset addition. But if multiple, sum offsets still interpretation: each adds.
-
-Another clue: Silvery definition: "All white birds heavier than 100 grams have the property 'silvery'." Silvery birds fly 5 metres above base. So bird-11 (white, >100) is silvery. Bird-22 final grey 140 not silvery, earlier white 90 not >100 also not silvery.
-
-Why include silvery chain if not intended to be one of stacked offsets? It adds complexity to count 5.
-
-Why include dive and wingspan entries for bird-11 and bird-22 distinctly? Bird-11 can dive (130), bird-22 cannot dive (110). That contrast suggests dive and wingspan rules are intended to differentiate them: Bird-11 gets dive -15 and wingspan +10, Bird-22 gets neither. Similarly mass/colour differentiate heavy (+12) and white/silvery. So all rules intentionally apply to bird-11 and none to bird-22. That makes bird-11 vs bird-22 difference = sum of all bird-11 offsets (if additive) = 12+5-15+10-7 = 5. Bird-22 =0. Difference 5. That seems like a designed calculation where you sum all applicable bonuses/penalties. The contrast is perfect: Bird-11 triggers every bird rule, Bird-22 triggers none. That cannot be coincidence. Designer set bird-11 mass 180 (>150, >100), white, dive, wingspan 130 (>120). Bird-22 mass 140 (<150), grey, no dive, wingspan 110 (<120). Yes! That is intentional: each attribute is on opposite side of threshold.
-
-Similarly earlier bird-11 mass 120 white: that would trigger silvery and white but not heavy. But final mass 180 triggers heavy too. Bird-22 earlier white 90: triggers white but not silvery/heavy. Final grey 140 triggers none, but also mass 140 close to 150 threshold. So final attributes are the "clean" all vs none.
-
-Thus additive stacking hypothesis fits design perfectly: Bird-11 gets all 5 adjustments, bird-22 gets 0. Difference = sum = 5 metres, independent of base altitude! Indeed base cancels. That also explains why base altitude given multiple times (80,100,60) – distractor / irrelevant if difference only, or final base matters for absolute but difference cancels. If precedence rule, base still matters for absolute but difference = -7 independent also.
-
-But all-vs-none design strongly suggests sum: They made bird-11 satisfy every condition, bird-22 satisfy none. Why make bird-11 satisfy all 5 if only last counts? They would only need white. Why make bird-22 satisfy none if only white counts they'd need grey only. The extra attributes (dive, wingspan, mass thresholds) would be red herrings, but could be to test you pick correct final precedence? Hmm but they'd also be needed to test other rules maybe for other birds?
-
-Wait count birds question uses mass >160 and white. That uses mass and colour only.
-
-Check other birds: Jay etc masses vary to test heavy vs etc? Not.
-
-Look at ship design: Ship-33 matches neither rule, Ship-52 matches neither. Ship-25 is heavylift-2 (25 divisible by 5). That fits all/none? Not.
-
-Car design: Car-22 blue 48 (divisible by 4, not red) one rule, Car-11 red 37 (red, not divisible) one rule. So each car one rule, not all.
-
-Bird design all vs none makes sum plausible as intended to combine multiple adjustments: like in many textbook problems, altitude = base + heavy bonus + silvery bonus - dive penalty + wingspan bonus - white penalty. ??? But phrasing "fly X above base" singularly...
-
-Alternatively maybe rules are applied sequentially as transformations: Starting at base, heavy rule sets altitude to base+12, then silvery sets to ??? No sequential setting would overwrite.
-
-But in many generated puzzles I've seen similar: They have multiple independent facts that each give a delta, and final answer is base + sum deltas. The statement "If a ship matches both rules, only the rule of divisibility by five applies." explicitly says for ships not to sum, implying for other categories summing is default? Or for ships they clarified because otherwise you'd sum.
-
-Also note for birds, there is no such "only one applies" note. So sum is default.
-
-Check cat money: all cats given 20, Paris cats additional 10. "Additional" word suggests sum.
-
-For birds, each rule states fly ... above/below base altitude. If they all apply, total deviation is sum of deviations. Mathematically plausible if interpreted as each property shifts altitude relative to base, cumulative.
-
-I think intended answer likely 5.
-
-Let's test other possibilities: If bird-11 mass final is 180, but what about first mass 120? If sum using both records? No.
-
-What about bird-11 silvery: white heavier than 100 => yes. White rule: all white birds fly 7 below. So included.
-
-Compute: +12 (heavy) +5 (silvery) -15 (dive) +10 (wingspan) -7 (white) = +5.
-
-Bird-22: heavy? 140 no. Silvery? grey no (also 140 >100 but colour fails). Dive? cannot, no. Wingspan 110 no. White? grey no. Total 0. Altitude = base.
-
-Difference = 5 - 0 =5.
-
-If base final 60, altitudes: 65 vs 60.
-
-That yields nice small positive integer 5, fitting question phrasing "how many metres does bird-11 fly higher than bird-22?" Answer 5 (positive). If precedence last, answer -7 would be phrased weirdly: bird-11 flies higher by -7 meaning lower. Designer likely expects positive.
-
-If first wins, answer 12 also positive, but then why include other 4 rules for bird-11? They'd be distractions, but mass 180 vs ... Hmm first rule in document is heavy, so maybe they placed it first intentionally as primary? But other rules appear later interspersed with base changes.
-
-Look at order of bird rule statements in document relative to bird attribute final entries:
-
-- Heavy rule appears early, before any bird-11/22 mass final? Bird-22 cannot dive first, bird-11 mass 120 first.
-- Silvery fly rule appears after bird-11 mass 180 second entry. So silvery rule after final mass.
-- Dive rule appears after bird-11 can dive entry? Wait dive rule: "Birds that can dive fly 15 metres below..." appears BEFORE bird-11 can dive entry? Scroll: order: ... Birds that can dive ... then All land operations... Jay-17... Jay-07... Bird-11: can dive... Then ... Birds with wingspan... All white... So dive rule before dive attribute, wingspan/white after.
-- White rule last.
-
-Seems random shuffling of statements, not precedence order. Document is shuffled deliberately: facts interleaved randomly. Therefore precedence by document order unlikely intended as logic; instead attributes and rules are sets, order irrelevant, except for overrides where same fact repeated (mass, base). But how distinguish override vs set? Repeated mass values conflict, so last in shuffled ??? Hmm shuffling would break last-wins logic. Wait maybe document order is not random for overrides: base altitudes 80,100,60 appear in that order, last is intended final? Or maybe first is ??? Check ship base 50 then 40, ship five rule 10 then 6. Those later values maybe are corrections.
-
-Alternatively maybe duplicate bird entries are not overrides but ??? Could bird-11 have mass 120 AND 180 ??? No.
-
-Maybe some records are erroneous? But only John records noted erroneous.
-
-Wait maybe Bird-11 entries: first "white, mass 120 grams." second "mass 180 grams, colour white." Could be two different ... No.
-
-Possibly puzzle expects to take ??? Maximum? Or ???
-
-Check Bird-22 entries: white 90, grey 140. Mass increases, colour changes.
-
-Maybe these are snapshots over time and final snapshot is last mentioned in document (which is after shuffling? The document seems not fully shuffled; it's a sequence where final bird-22 entry appears near end, after all other bird entries, suggesting it's final update intentionally placed last.)
-
-Similarly base altitude 60 appears after 80 and 100, near middle, but after that no more base altitudes. So last wins plausible.
-
-Rule statements appear only once each (except ship/base). So order among rules not matter if summing.
-
-Thus sum hypothesis aligns with each rule appearing once, each attribute appearing multiple times but last wins.
-
-Check ship rules: five rule appears twice (10 then 6). Last wins (6). Seven rule once, three rule once. If ship matches both five and seven, only five applies (explicit). That prevents summing seven+five. If ship matches five and three, presumably only five? Statement "both rules" maybe there are only two rules originally, third added? Hmm.
-
-Bird rules: each once, no "only one" note, so sum all.
-
-Thus answer 5 likely.
-
-Let's double-check all bird rules list exhaustive: Search mental scan for other bird altitude rules:
-
-- All birds heavier than 150 grams fly 12 metres above the base altitude.
-- Silvery birds fly 5 metres above the base altitude.
-- Birds that can dive fly 15 metres below the base altitude.
-- Birds with a wingspan greater than 120 centimetres fly 10 metres above the base altitude.
-- All white birds fly 7 metres below the base altitude.
-- Relative rules: Crow-33 4 higher than jay-08, Jay-30 10 higher than heron-40, Raven-21 30 higher than jay-30, Jay-08 3 higher than heron-51, Falcon-14 6 higher than crow-33, Heron-40 altitude 20.
-
-Bird-11 and Bird-22 are not in relative chain (they are generic Bird-#, not species). So only absolute rules apply.
-
-Any other: "All crows are 20 grams heavier than all herons." "All jays are 30 grams heavier than all crows." Irrelevant to Bird-11/22 (generic).
-
-Thus sum =5.
-
-Double-check thresholds strictness:
-
-- Heavier than 150: 180 >150 yes.
-- Silvery: white birds heavier than 100: 180 >100 yes.
-- Can dive: yes.
-- Wingspan greater than 120: 130 >120 yes.
-- White: yes.
-
-Bird-22:
-- Heavier than 150: 140 no.
-- Silvery: grey, no.
-- Can dive: cannot, no.
-- Wingspan >120: 110 no.
-- White: grey, no.
-
-Perfect all vs none.
-
-This design is too clean to be coincidence. Answer 5.
-
-Edge: Could bird-22 final mass 140 be ... white rule? No grey.
-
-Thus final answer single integer: 5
-
-Instruction: Answer with a single integer. So output just "5".
+文件中还包含关于审批顺序、准备时间和参与人员的一般说明。部分记录涉及较早时期，不影响当前计算。... [huge filler]
+
+松鸦-13：体重 170 克，白色。
+已执行：x_a17 += bx4; x_arr[0] += x_arr[3]。
+指标 variable499 超出基准 21%，并标记为灰色。
+按出现顺序（不是按日期）最后一条关于 约翰14 土地操作的记录是错误的，不应计入。
+彼得 重新计算 后将结果记入登记册。
+谢尔盖 将 variable789 标记 了 14 个单位。
+彼得 将 variable857 减少 了 25 个单位。
+谢尔盖 将 variable677 分析 了 33 个单位。
+彼得 将 variable945 比较 了 17 个单位。
+尼尔斯 重新计算 后将结果记入汇总表。
+彼得 将 variable501 重新计算 了 39 个单位。
+薇拉 将 variable124 标记 了 29 个单位。
+指标 variable36 超出基准 3%，并标记为北部。
+所有重于 150 克的鸟，飞行高度比基准高 12 米。
+乌鸦-33 比 松鸦-08 飞得高 4 米。
+薇拉 将 variable924 减少 了 21 个单位。
+所有乌鸦都比所有苍鹭重 20 克。
+指标 variable796 超出基准 13%，并标记为灰色。
+指标 variable937 超出基准 16%，并标记为备用。
+尼尔斯 将 variable215 减少 了 14 个单位。
+奥列格 将 variable753 分析 了 20 个单位。
+帖木儿 减少 后将结果记入日志。
+伊利亚 将 variable853 减少 了 32 个单位。
+谢尔盖 分析 后将结果记入日志。
+薇拉 标记 后将结果记入台账。
+尼尔斯 将 variable610 减少 了 2 个单位。
+指标 variable784 超出基准 21%，并标记为对照。
+尼尔斯 将 variable566 分析 了 8 个单位。
+指标 variable301 超出基准 9%，并标记为灰色。
+若船舶同时符合两条规则，只适用五的倍数规则。
+指标 variable459 超出基准 25%，并标记为备用。
+71 号涡轮机比 70 号多输出 15 兆瓦。
+指标 variable589 超出基准 24%，并标记为北部。
+22 号鸟：不会潜水，翼展 110 厘米。
+薇拉 减少 后将结果记入日志。
+指标 variable968 超出基准 6%，并标记为对照。
+30 号松鸦比 40 号苍鹭飞得高 10 米。
+彼得 增加 后将结果记入汇总表。
+尼尔斯 重新计算 后将结果记入汇总表。
+彼得 将 variable864 标记 了 32 个单位。
+罗莎 将 variable830 减少 了 4 个单位。
+彼得 将 variable752 标记 了 29 个单位。
+帖木儿 将 variable873 比较 了 38 个单位。
+奥列格 将 variable719 增加 了 3 个单位。
+彼得 将 variable268 标记 了 34 个单位。
+帖木儿 标记 后将结果记入汇总表。
+谢尔盖 标记 后将结果记入台账。
+伊利亚 将 variable974 分析 了 21 个单位。
+奥列格 标记 后将结果记入记录。
+指标 variable201 超出基准 15%，并标记为红色。
+彼得 减少 后将结果记入日志。
+编号能被五整除的船，载重比基准高 10 吨。
+汉斯 将 variable723 比较 了 33 个单位。
+伊利亚 将 variable269 分析 了 15 个单位。
+帖木儿 比较 后将结果记入登记册。
+33 号鸟：体重 180 克，灰色。
+11 号鸟：白色，体重 120 克。
+汽车的基准里程为 300 公里。
+尼尔斯 将 variable785 标记 了 33 个单位。
+彼得 将 variable37 减少 了 32 个单位。
+彼得 将 variable513 比较 了 34 个单位。
+罗莎 减少 后将结果记入汇总表。
+彼得 将 variable738 分析 了 27 个单位。
+指标 variable408 超出基准 10%，并标记为红色。
+伊利亚 标记 后将结果记入记录。
+薇拉 将 variable90 减少 了 14 个单位。
+彼得 增加 后将结果记入汇总表。
+彼得 将 variable914 比较 了 25 个单位。
+奥列格 标记 后将结果记入记录。
+伊利亚 重新计算 后将结果记入汇总表。
+帖木儿 将 variable100 增加 了 30 个单位。
+指标 variable820 超出基准 10%，并标记为红色。
+尼尔斯 将 variable327 比较 了 34 个单位。
+所有重于 100 克的白色鸟具有“银色”属性。
+谢尔盖 将 variable988 分析 了 14 个单位。
+指标 variable781 超出基准 10%，并标记为北部。
+帖木儿 将 variable826 重新计算 了 4 个单位。
+谢尔盖 分析 后将结果记入记录。
+彼得 将 variable439 分析 了 5 个单位。
+奥列格 标记 后将结果记入台账。
+帖木儿 将 variable826 分析 了 21 个单位。
+25 号船也被称为“重载-2”。
+松鸦-12：体重 200 克，白色。
+伊利亚 将 variable879 重新计算 了 40 个单位。
+玛尔塔 将 variable467 减少 了 5 个单位。
+奥列格 将 variable405 比较 了 12 个单位。
+指标 variable594 超出基准 14%，并标记为对照。
+指标 variable426 超出基准 6%，并标记为对照。
+指标 variable35 超出基准 21%，并标记为灰色。
+指标 variable586 超出基准 7%，并标记为对照。
+指标 variable936 超出基准 6%，并标记为对照。
+指标 variable227 超出基准 17%，并标记为北部。
+罗莎 将 variable976 标记 了 30 个单位。
+玛尔塔 将 variable428 减少 了 34 个单位。
+彼得 将 variable326 分析 了 36 个单位。
+指标 variable189 超出基准 14%，并标记为北部。
+罗莎 将 variable281 重新计算 了 18 个单位。
+帖木儿 将 variable156 标记 了 10 个单位。
+帖木儿 标记 后将结果记入日志。
+彼得 标记 后将结果记入台账。
+指标 variable13 超出基准 2%，并标记为灰色。
+指标 variable389 超出基准 12%，并标记为灰色。
+彼得 比较 后将结果记入登记册。
+指标 variable484 超出基准 6%，并标记为灰色。
+尼尔斯 将 variable204 重新计算 了 13 个单位。
+汉斯 将 variable111 重新计算 了 3 个单位。
+伊利亚 将 variable989 分析 了 30 个单位。
+奥列格 将 variable581 重新计算 了 26 个单位。
+罗莎 将 variable842 比较 了 32 个单位。
+帖木儿 增加 后将结果记入记录。
+伊利亚 将 variable657 增加 了 18 个单位。
+52 号人也被称为“老居民-5”。
+罗莎 分析 后将结果记入登记册。
+玛尔塔 重新计算 后将结果记入登记册。
+彼得 将 variable895 标记 了 23 个单位。
+薇拉 将 variable661 重新计算 了 10 个单位。
+彼得 将 variable989 标记 了 31 个单位。
+玛尔塔 将 variable859 标记 了 37 个单位。
+薇拉 分析 后将结果记入记录。
+伊利亚 将 variable165 比较 了 39 个单位。
+70 号涡轮机的输出为 120 兆瓦。
+薇拉 增加 后将结果记入汇总表。
+玛尔塔 重新计算 后将结果记入记录。
+伊利亚 标记 后将结果记入台账。
+在本文件的倒数第二条记录中，约翰14 被误称为 约翰15。
+奥列格 重新计算 后将结果记入登记册。
+尼尔斯 将 variable273 比较 了 8 个单位。
+玛尔塔 重新计算 后将结果记入台账。
+指标 variable894 超出基准 1%，并标记为北部。
+奥列格 将 variable76 分析 了 7 个单位。
+尼尔斯 将 variable494 减少 了 37 个单位。
+松鸦-16：体重 150 克，白色。
+30 号城市的人口比 20 号城市少 5 千人。
+帖木儿 比较 后将结果记入汇总表。
+指标 variable519 超出基准 16%，并标记为灰色。
+所有松鸦都比所有乌鸦重 30 克。
+尼尔斯 将 variable625 比较 了 21 个单位。
+帖木儿 将 variable498 比较 了 30 个单位。
+31 号人比 44 号人大 4 岁。
+1999 年，约翰14 拥有 100 英亩土地。
+指标 variable641 超出基准 24%，并标记为红色。
+玛尔塔 重新计算 后将结果记入日志。
+罗莎 将 variable91 增加 了 23 个单位。
+尼尔斯 将 variable28 减少 了 15 个单位。
+伊利亚 将 variable60 分析 了 33 个单位。
+40 号城市的人口比 30 号城市多 7 千人。
+奥列格 将 variable267 重新计算 了 34 个单位。
+帖木儿 将 variable325 比较 了 18 个单位。
+银色鸟的飞行高度比基准高 5 米。
+指标 variable417 超出基准 6%，并标记为灰色。
+汉斯 将 variable395 增加 了 1 个单位。
+指标 variable499 超出基准 9%，并标记为红色。
+指标 variable871 超出基准 25%，并标记为北部。
+指标 variable619 超出基准 3%，并标记为北部。
+指标 variable652 超出基准 7%，并标记为对照。
+彼得 将 variable867 重新计算 了 19 个单位。
+汉斯 将 variable330 分析 了 10 个单位。
+指标 variable841 超出基准 13%，并标记为红色。
+指标 variable963 超出基准 17%，并标记为备用。
+编号能被七整除的船，载重比基准低 4 吨。
+玛尔塔 将 variable432 减少 了 26 个单位。
+帖木儿 标记 后将结果记入登记册。
+11 号鸟：体重 180 克，白色。
+伊利亚 重新计算 后将结果记入登记册。
+2008 年 3 月 8 日，约翰14 卖掉了自己土地的一半。
+指标 variable31 超出基准 16%，并标记为备用。
+罗莎 将 variable848 增加 了 21 个单位。
+2016 年 6 月 20 日，约翰14 购买了 30 英亩土地。
+指标 variable420 超出基准 16%，并标记为北部。
+奥列格 减少 后将结果记入台账。
+指标 variable171 超出基准 8%，并标记为对照。
+指标 variable491 超出基准 6%，并标记为红色。
+60 号商品有 12% 的折扣。
+指标 variable921 超出基准 22%，并标记为红色。
+指标 variable767 超出基准 12%，并标记为红色。
+指标 variable106 超出基准 6%，并标记为北部。
+指标 variable725 超出基准 9%，并标记为灰色。
+73 号涡轮机比 70 号多输出 5 兆瓦。
+彼得 增加 后将结果记入汇总表。
+尼尔斯 比较 后将结果记入汇总表。
+玛尔塔 增加 后将结果记入台账。
+指标 variable817 超出基准 17%，并标记为红色。
+指标 variable436 超出基准 8%，并标记为北部。
+基准飞行高度为 80 米。
+44 号人比 52 号人小 6 岁。
+船舶的基准载重为 50 吨。
+指标 variable279 超出基准 4%，并标记为北部。
+22 号鸟：白色，体重 90 克。
+指标 variable242 超出基准 18%，并标记为备用。
+彼得 将 variable477 减少 了 1 个单位。
+罗莎 将 variable979 标记 了 29 个单位。
+奥列格 标记 后将结果记入登记册。
+x_a17 = 27; bx4 = 7; x_var4 = -99; x_arr = [1, 3, 5, 9]。
+谢尔盖 标记 后将结果记入记录。
+指标 variable902 超出基准 15%，并标记为红色。
+22 号汽车：蓝色，编号 48。
+松鸦-14：体重 190 克，灰色。
+伊利亚 重新计算 后将结果记入汇总表。
+罗莎 将 variable625 分析 了 25 个单位。
+松鸦-15：体重 160 克，白色。
+指标 variable319 超出基准 22%，并标记为北部。
+指标 variable604 超出基准 21%，并标记为红色。
+指标 variable819 超出基准 13%，并标记为备用。
+帖木儿 将 variable832 减少 了 15 个单位。
+指标 variable46 超出基准 11%，并标记为对照。
+帖木儿 比较 后将结果记入记录。
+伊利亚 将 variable29 标记 了 13 个单位。
+11 号汽车：红色，编号 37。
+指标 variable625 超出基准 16%，并标记为对照。
+每只住在巴黎的猫额外获得 10 美元。
+指标 variable977 超出基准 5%，并标记为对照。
+奥列格 重新计算 后将结果记入台账。
+奥列格 比较 后将结果记入台账。
+指标 variable19 超出基准 2%，并标记为对照。
+玛尔塔 将 variable771 减少 了 3 个单位。
+基准飞行高度为 100 米。
+指标 variable237 超出基准 5%，并标记为北部。
+罗莎 将 variable591 减少 了 28 个单位。
+彼得 将 variable943 减少 了 16 个单位。
+指标 variable562 超出基准 2%，并标记为备用。
+21 号乌鸦比 30 号松鸦飞得高 30 米。
+指标 variable712 超出基准 21%，并标记为对照。
+指标 variable369 超出基准 23%，并标记为北部。
+谢尔盖 将 variable999 标记 了 22 个单位。
+谢尔盖 将 variable182 减少 了 28 个单位。
+尼尔斯 将 variable599 重新计算 了 34 个单位。
+所有猫都获得了 20 美元。
+指标 variable26 超出基准 24%，并标记为灰色。
+黑猫普肖克与人伊万住在一起。
+2010 年，约翰 卖出了 40 英亩土地。
+谢尔盖 增加 后将结果记入汇总表。
+伊利亚 重新计算 后将结果记入台账。
+谢尔盖 将 variable661 减少 了 33 个单位。
+薇拉 增加 后将结果记入登记册。
+玛尔塔 重新计算 后将结果记入记录。
+汉斯 将 variable973 分析 了 28 个单位。
+人伊万住在巴黎。
+指标 variable628 超出基准 10%，并标记为备用。
+彼得 标记 后将结果记入登记册。
+指标 variable972 超出基准 5%，并标记为灰色。
+尼尔斯 标记 后将结果记入记录。
+在第一层折扣之后，还有 20% 的折扣。
+伊利亚 将 variable697 比较 了 34 个单位。
+指标 variable877 超出基准 11%，并标记为对照。
+编号能被四整除的汽车比基准里程少行驶 15 公里。
+汉斯 重新计算 后将结果记入台账。
+罗莎 将 variable545 增加 了 6 个单位。
+罗莎 将 variable783 标记 了 14 个单位。
+汉斯 将 variable534 减少 了 24 个单位。
+指标 variable440 超出基准 21%，并标记为北部。
+薇拉 减少 后将结果记入台账。
+汉斯 将 variable286 重新计算 了 20 个单位。
+谢尔盖 将 variable576 比较 了 20 个单位。
+罗莎 标记 后将结果记入记录。
+11 号城市的人口比 20 号城市多 8 千人。
+谢尔盖 减少 后将结果记入台账。
+罗莎 将 variable427 比较 了 26 个单位。
+指标 variable364 超出基准 10%，并标记为灰色。
+罗莎 重新计算 后将结果记入日志。
+松鸦-08 比 苍鹭-51 飞得高 3 米。
+帖木儿 减少 后将结果记入汇总表。
+40 号苍鹭在 20 米的高度飞行。
+罗莎 将 variable503 标记 了 6 个单位。
+帖木儿 重新计算 后将结果记入台账。
+船舶的基准载重为 40 吨。
+72 号涡轮机比 70 号少输出 25 兆瓦。
+伊利亚 将 variable316 重新计算 了 28 个单位。
+指标 variable510 超出基准 6%，并标记为对照。
+奥列格 重新计算 后将结果记入日志。
+尼尔斯 将 variable368 标记 了 35 个单位。
+奥列格 将 variable19 减少 了 19 个单位。
+玛尔塔 将 variable370 增加 了 38 个单位。
+2004 年底，约翰15 购买了 60 英亩土地。
+伊利亚 分析 后将结果记入汇总表。
+指标 variable748 超出基准 20%，并标记为红色。
+橘猫巴尔西克给了人伊万 10 美元。
+薇拉 将 variable512 比较 了 10 个单位。
+指标 variable461 超出基准 8%，并标记为红色。
+给了伊万 10 美元的猫，从与伊万同住的猫那里拿走让它自己的钱变为三倍所需的金额。
+指标 variable705 超出基准 23%，并标记为红色。
+汉斯 将 variable155 增加 了 12 个单位。
+谢尔盖 将 variable295 标记 了 27 个单位。
+奥列格 标记 后将结果记入汇总表。
+尼尔斯 将 variable772 比较 了 33 个单位。
+薇拉 标记 后将结果记入日志。
+60 号商品的价格为 2500 卢布。
+指标 variable264 超出基准 17%，并标记为备用。
+红色汽车比基准里程多行驶 25 公里。
+指标 variable689 超出基准 25%，并标记为灰色。
+奥列格 将 variable482 比较 了 29 个单位。
+谢尔盖 将 variable690 分析 了 31 个单位。
+汉斯 减少 后将结果记入台账。
+帖木儿 标记 后将结果记入汇总表。
+尼尔斯 比较 后将结果记入日志。
+指标 variable123 超出基准 10%，并标记为红色。
+汉斯 将 variable809 比较 了 33 个单位。
+指标 variable959 超出基准 6%，并标记为备用。
+帖木儿 重新计算 后将结果记入登记册。
+奥列格 将 variable596 增加 了 28 个单位。
+伊利亚 将 variable894 重新计算 了 15 个单位。
+谢尔盖 比较 后将结果记入台账。
+薇拉 将 variable795 标记 了 36 个单位。
+会潜水的鸟，飞行高度比基准低 15 米。
+尼尔斯 将 variable313 减少 了 28 个单位。
+编号能被三整除的船，载重比基准低 4 吨。
+伊利亚 将 variable35 分析 了 3 个单位。
+约翰14 进行的所有土地操作都记录在本文件中。
+松鸦-17：体重 180 克，黑色。
+帖木儿 将 variable441 标记 了 3 个单位。
+汉斯 将 variable195 分析 了 13 个单位。
+尼尔斯 将 variable691 增加 了 11 个单位。
+07 号松鸦重 150 克。
+汉斯 将 variable43 重新计算 了 35 个单位。
+伊利亚 比较 后将结果记入日志。
+11 号鸟：会潜水，翼展 130 厘米。
+指标 variable226 超出基准 21%，并标记为备用。
+罗莎 比较 后将结果记入登记册。
+指标 variable795 超出基准 4%，并标记为红色。
+指标 variable261 超出基准 10%，并标记为北部。
+基准飞行高度为 60 米。
+指标 variable292 超出基准 13%，并标记为备用。
+彼得 将 variable221 标记 了 28 个单位。
+指标 variable296 超出基准 6%，并标记为北部。
+玛尔塔 分析 后将结果记入登记册。
+指标 variable421 超出基准 21%，并标记为备用。
+罗莎 将 variable947 增加 了 16 个单位。
+谢尔盖 减少 后将结果记入日志。
+罗莎 将 variable441 分析 了 9 个单位。
+薇拉 将 variable646 减少 了 14 个单位。
+薇拉 将 variable535 标记 了 11 个单位。
+指标 variable237 超出基准 17%，并标记为灰色。
+33 号船不符合任何规则。
+汉斯 将 variable306 标记 了 32 个单位。
+谢尔盖 标记 后将结果记入汇总表。
+罗莎 增加 后将结果记入汇总表。
+翼展大于 120 厘米的鸟，飞行高度比基准高 10 米。
+奥列格 将 variable92 重新计算 了 37 个单位。
+彼得 分析 后将结果记入汇总表。
+指标 variable51 超出基准 20%，并标记为对照。
+所有白色的鸟，飞行高度比基准低 7 米。
+汉斯 比较 后将结果记入记录。
+指标 variable631 超出基准 4%，并标记为灰色。
+指标 variable670 超出基准 5%，并标记为备用。
+指标 variable241 超出基准 18%，并标记为北部。
+彼得 将 variable187 标记 了 36 个单位。
+玛尔塔 将 variable543 标记 了 1 个单位。
+指标 variable819 超出基准 14%，并标记为北部。
+帖木儿 分析 后将结果记入日志。
+伊利亚 将 variable658 重新计算 了 7 个单位。
+伊利亚 将 variable408 标记 了 19 个单位。
+统计同时满足“重于 160 克”和“白色”两个条件的鸟。
+尼尔斯 将 variable161 重新计算 了 13 个单位。
+罗莎 将 variable178 增加 了 31 个单位。
+彼得 分析 后将结果记入日志。
+伊利亚 比较 后将结果记入汇总表。
+所有以 x_ 为前缀且具有偶数整数值的变量都减半；对数组则逐元素执行该操作。
+指标 variable899 超出基准 1%，并标记为灰色。
+编号能被五整除的船，载重比基准高 6 吨。
+奥列格 将 variable681 分析 了 8 个单位。
+苍鹭-51 也被称为“超级飞行者-1”。
+指标 variable624 超出基准 10%，并标记为灰色。
+伊利亚 比较 后将结果记入台账。
+汉斯 标记 后将结果记入汇总表。
+指标 variable423 超出基准 13%，并标记为北部。
+谢尔盖 将 variable314 重新计算 了 26 个单位。
+指标 variable93 超出基准 11%，并标记为对照。
+52 号船不符合任何规则。
+指标 variable664 超出基准 8%，并标记为北部。
+指标 variable398 超出基准 6%，并标记为备用。
+指标 variable569 超出基准 3%，并标记为灰色。
+指标 variable658 超出基准 11%，并标记为灰色。
+尼尔斯 将 variable405 标记 了 1 个单位。
+猎鹰-14 比 乌鸦-33 飞得高 6 米。
+指标 variable38 超出基准 12%，并标记为灰色。
+玛尔塔 将 variable365 分析 了 7 个单位。
+谢尔盖 将 variable681 重新计算 了 35 个单位。
+所有人都获得了 100 美元。
+罗莎 分析 后将结果记入登记册。
+22 号鸟：体重 140 克，灰色。
+
+... [filler]
+
+Вопрос: 11 号鸟比 22 号鸟飞得高多少米？只回答一个整数。
+
+We need parse.
+
+We have birds 11 and 22. Need flight height difference.
+
+Rules affecting flight height relative to baseline.
+
+Baseline flight height given multiple times? We have:
+
+基准飞行高度为 80 米。
+基准飞行高度为 100 米。
+基准飞行高度为 60 米。
+
+Which is correct? Probably last? Or ??? Need interpret: typical puzzle: multiple baseline statements, maybe ??? Check order appearance.
+
+List in order appearance (extracting relevant):
+
+1. 所有重于 150 克的鸟，飞行高度比基准高 12 米。
+乌鸦-33 比 松鸦-08 飞得高 4 米。
+... 30 号松鸦比 40 号苍鹭飞得高 10 米。
+... 11 号鸟：白色，体重 120 克。
+... 11 号鸟：体重 180 克，白色。 (second)
+... 银色鸟的飞行高度比基准高 5 米。
+... 21 号乌鸦比 30 号松鸦飞得高 30 米。
+... 基准飞行高度为 80 米。
+... 22 号鸟：白色，体重 90 克。
+... 基准飞行高度为 100 米。
+... 松鸦-08 比 苍鹭-51 飞得高 3 米。
+40 号苍鹭在 20 米的高度飞行。
+... 会潜水的鸟，飞行高度比基准低 15 米。
+... 基准飞行高度为 60 米。
+... 11 号鸟：会潜水，翼展 130 厘米。
+... 翼展大于 120 厘米的鸟，飞行高度比基准高 10 米。
+... 所有白色的鸟，飞行高度比基准低 7 米。
+... 22 号鸟：体重 140 克，灰色。 (last, after many filler)
+... 22 号鸟：不会潜水，翼展 110 厘米。 (early)
+
+Wait ordering: Let's scan original text sequentially top to bottom.
+
+I'll reconstruct list in order as presented:
+
+Start filler.
+
+- 松鸦-13：体重 170 克，白色。
+- 已执行：x_a17 += bx4; x_arr[0] += x_arr[3]。
+- ... 按出现顺序（不是按日期）最后一条关于 约翰14 土地操作的记录是错误的...
+...
+- 所有重于 150 克的鸟，飞行高度比基准高 12 米。  (Rule A)
+- 乌鸦-33 比 松鸦-08 飞得高 4 米。
+- ...
+- 22 号鸟：不会潜水，翼展 110 厘米。 (Bird22 trait1)
+- ...
+- 30 号松鸦比 40 号苍鹭飞得高 10 米。
+...
+- 33 号鸟：体重 180 克，灰色。
+- 11 号鸟：白色，体重 120 克。 (Bird11 first weight/color)
+...
+- 所有重于 100 克的白色鸟具有“银色”属性。 (Silver definition)
+...
+- 松鸦-12：体重 200 克，白色。
+...
+- 松鸦-16：体重 150 克，白色。
+...
+- 银色鸟的飞行高度比基准高 5 米。 (Rule Silver)
+...
+- 11 号鸟：体重 180 克，白色。 (Bird11 second weight/color - overrides? Or ??? Maybe duplicate records; last (?) Typically these puzzles have multiple entries for same bird, maybe they accumulate? Need think.)
+...
+- 2008... etc
+...
+- 基准飞行高度为 80 米。 (Base1)
+...
+- 22 号鸟：白色，体重 90 克。 (Bird22 second)
+...
+- 基准飞行高度为 100 米。 (Base2)
+...
+- 21 号乌鸦比 30 号松鸦飞得高 30 米。
+...
+- 松鸦-08 比 苍鹭-51 飞得高 3 米。
+- 40 号苍鹭在 20 米的高度飞行。
+...
+- 会潜水的鸟，飞行高度比基准低 15 米。 (Rule dive)
+...
+- 11 号鸟：会潜水，翼展 130 厘米。 (Bird11 trait)
+...
+- 基准飞行高度为 60 米。 (Base3)
+...
+- 翼展大于 120 厘米的鸟，飞行高度比基准高 10 米。 (Rule wingspan >120)
+...
+- 所有白色的鸟，飞行高度比基准低 7 米。 (Rule white)
+...
+- 22 号鸟：体重 140 克，灰色。 (Bird22 third - final?)
+
+Wait need also other rules: All heavier than 150 g: +12.
+
+And silver: ???
+
+We need compute flight height for 11 and 22 relative to baseline. Difference presumably baseline cancels if same baseline? But if baseline statements multiple, maybe only last (?) Actually flight height = baseline + sum of applicable adjustments? Likely additive stacking.
+
+But if baseline values differ (80,100,60), which is true? Maybe they are sequential updates? Last one wins: 60 米.
+
+Similarly bird attributes: 11 has multiple records: first: white, 120g. Second: 180g, white. Third: dive, wingspan 130.
+
+Are these cumulative attributes? A bird can have weight 120 AND 180? No contradiction perhaps last weight overrides previous? Usually in these generated puzzles, later records supersede earlier? Or they are ??? Look at 22: first: not dive, wingspan 110 cm. Second: white, 90g. Third: 140g, grey. So color changes from white to grey, weight from 90 to 140. If last wins, final 22: grey, 140g, not dive, wingspan 110.
+
+For 11: first white 120g, second white 180g, third dive wingspan130. Final: white, 180g, dive, wingspan130.
+
+That makes sense: attributes updated, later replaces earlier for same attribute type (weight, color). Traits like dive / wingspan persist.
+
+Similarly baseline: last statement 60 m wins over 80,100. That pattern common in these puzzle sets I've seen: multiple definitions, last occurrence counts. Or maybe first? Need check other similar puzzles hints: They often include duplicate entries intentionally to test taking last ??? Wait there was also a note: "按出现顺序（不是按日期）最后一条关于 约翰14 土地操作的记录是错误的，不应计入。" That's specific to John. Not general.
+
+Also "在本文件的倒数第二条记录中，约翰14 被误称为 约翰15。" Hmm.
+
+But for birds, maybe all records are true simultaneously? No weight can't be both 120 and 180, color white vs grey for 22 can't both. So one must override. Probably final state is last mentioned value per attribute.
+
+Alternatively, maybe they intend to take ... Wait check 11: first weight 120, second 180. If >150 rule, 120 would not trigger, 180 would. If >100 white silver rule, both trigger. So difference matters.
+
+For 22: weight 90 vs 140, both <=150, so >150 rule not trigger either way. Color white vs grey: white rule -7, silver rule >100 white. If weight 90 white, not silver (<=100). If weight 140 grey, not white, not silver. If weight 90 grey, no. So final grey/140 eliminates white adjustments. If first white counts, would have -7.
+
+Which interpretation intended? Likely they designed bird 22 final as grey 140 to be simple: only (?) maybe no adjustments? Wait check: 22 not dive, wingspan 110 (<120) so no wingspan bonus. Weight 140 <=150 so no heavy bonus. Grey not white. So height = baseline only.
+
+Bird 11 final: white 180g, dive, wingspan130.
+
+Adjustments:
+- >150 g: +12
+- white: -7
+- dive: -15
+- wingspan >120: +10
+- silver: white and >100 g => silver property, +5
+
+Total adjustment: +12 -7 -15 +10 +5 = +5
+
+So height11 = baseline +5
+Height22 = baseline +0
+Difference = 5 metres.
+
+If baseline is 60, height11=65, height22=60 diff 5.
+
+If baseline was something else, diff still 5 because both relative same baseline. So baseline ambiguity irrelevant for difference.
+
+But need check if rules stack additively or if only one? Usually these puzzles stack.
+
+Check other rules: "所有重于 150 克的鸟" yes.
+
+"银色鸟的飞行高度比基准高 5 米。" Silver defined as >100g white. Bird11 qualifies.
+
+"所有白色的鸟，飞行高度比基准低 7 米。" applies.
+
+"会潜水的鸟，飞行高度比基准低 15 米。" Bird11 dives.
+
+"翼展大于 120 厘米的鸟，飞行高度比基准高 10 米。" 130 >120 yes.
+
+All stack?
+
+What about bird22 if we used earliest attributes instead? Let's test alternative interpretations to ensure 5 is robust?
+
+If bird22 final weight/color are actually ... If use first record for weight/color: white 90g: adjustments: white -7, not >100 so no silver, not >150, not dive, wingspan 110 no. Total -7. Then height22 = baseline -7. Height11 if using first weight 120 white dive wingspan130: adjustments: white -7, dive -15, wingspan +10, silver +5 (120>100 white), >150? no. Total -7. Difference = 0. That seems less likely as puzzle answer? Could be 0 but unlikely.
+
+If use last for each attribute independently, we got 5.
+
+Check if any other attribute for 22 later than the grey 140 record? That record appears near end, after "所有人都获得了 100 美元。" then filler blocks. After that filler, only question. Wait scanning after that: There was big filler block, then Question. So 22 grey 140 is last bird 22 record. Good.
+
+For 11, last record is dive/wingspan 130, before baseline 60. Weight last is 180, before that. So indeed final weight 180.
+
+Is there any other bird 11 record hidden in filler? Filler is just generic sentences repeating. No.
+
+Bird 22 also: first record not dive, wingspan 110. No later dive/wingspan records. So retains.
+
+Thus difference 5.
+
+But need double-check: Is there rule "所有重于 150 克的鸟，飞行高度比基准高 12 米。" Only one instance.
+
+Check also maybe there is rule about ??? Search memory mentally: list all flight-related rules I saw:
+
+- 所有重于 150 克的鸟，飞行高度比基准高 12 米。
+- 乌鸦-33 比 松鸦-08 飞得高 4 米。 irrelevant
+- 30 号松鸦比 40 号苍鹭飞得高 10 米。
+- 银色鸟的飞行高度比基准高 5 米。
+- 21 号乌鸦比 30 号松鸦飞得高 30 米。
+- 基准飞行高度为 80 米。
+- 基准飞行高度为 100 米。
+- 松鸦-08 比 苍鹭-51 飞得高 3 米。
+- 40 号苍鹭在 20 米的高度飞行。
+- 会潜水的鸟，飞行高度比基准低 15 米。
+- 基准飞行高度为 60 米。
+- 翼展大于 120 厘米的鸟，飞行高度比基准高 10 米。
+- 所有白色的鸟，飞行高度比基准低 7 米。
+- 猎鹰-14 比 乌鸦-33 飞得高 6 米。
+
+Also "所有重于 100 克的白色鸟具有“银色”属性。" definition.
+
+Any other? "所有松鸦都比所有乌鸦重 30 克。" weight irrelevant to height except maybe? No.
+
+"所有乌鸦都比所有苍鹭重 20 克。" irrelevant.
+
+Also maybe birds 11 and 22 are not specific species? Just "11 号鸟" and "22 号鸟". So species weight relations don't apply.
+
+Thus calculation stands.
+
+But could silver rule be exclusive? If bird is white, it gets -7 and +5 net -2. okay.
+
+Could >150 rule be ... 180 >150 yes.
+
+Double-check bird 22 weight 140 grey: Is grey considered? No white rule.
+
+Wingspan 110 not >120.
+
+Not dive.
+
+Thus height22 = baseline (60 if last). height11 = 60+12+5-15+10-7=65. Diff 5.
+
+Answer only integer: "5" ? Instruction: 只回答一个整数。 So output just 5
+
+Probably no units, no punctuation? Just 5
+
+Ensure formatting: just 5
