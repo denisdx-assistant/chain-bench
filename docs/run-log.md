@@ -69,3 +69,5 @@ subsets and programs; a from-scratch run on host A is planned.
 | 2026-12-27 | Speed probe | Muse-1.5-NVFP4 | 250k/500k/1M, 16k answer | prefill 1875/1324/841 t/s, gen 89/75/58 t/s | ~2.5× slower than Qwen4 Q8 |
 | 2026-12-27 | Full series, 64k budget | Muse-1.5-Q8 | host A, local-only, default sampling | en 12/17, ru 11/17, zh 10/17; subsets 14/24; programs 17/20; 114m47s | Q8: slightly better chains, 37 % slower than NVFP4 |
 | 2026-12-27 | Single-task retry | Muse-1.5-Q8 zh #1 | 64k, same settings | loops again: 20 repeats, 544 tokens, empty answer | loop is a failure, not a budget cut |
+| 2026-12-27 | Full series repeat, 2 workers | Muse-1.5-NVFP4 | host A, local-only, 64k, workers=2 | en 12/17, ru 11/17, zh 12/17; subsets 14/24; programs 20/20; wall 64m09s; 103m31s server task time = 51m45s per stream | per stream ~20% slower, aggregate higher; averaged with the first series |
+| 2026-12-27 | Retry of 3 empty replies | Muse-1.5-NVFP4 rerun | en#7, zh#12, zh#17, 64k | 2 correct, 1 wrong | resolved; no unresolved left |

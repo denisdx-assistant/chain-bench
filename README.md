@@ -110,16 +110,21 @@ across four generations until the reference model dropped to about half wrong.
 
 ### Summary
 
-Each cell is one test series: total wall-clock time and score. `(8)` marks the
+Each cell is one test series: total server task time (prefill + decode) and score. `(8)` marks the
 8-task subset instead of the full set. Regenerated from result files. A configuration
 run more than once shows the mean over its valid runs, so a cell can be fractional
 (`11.5/17`): the first run and its reproduction both count.
 
 
+For Muse-1.5-NVFP4 the time column shows two values: **81m12s** for the original
+single-stream series and **51m45s** for the repeat with two requests in flight (its own
+server task time was 103m31s, halved because the work ran in two streams; wall clock of the
+repeat was 64m09s). Its quality numbers are the mean of both runs.
+
 <!-- summary:start -->
 | Run | Overall (errors) | Median tokens/task | Test 1 en (correct) | Test 1 ru (correct) | Test 1 zh (correct) | Test 1 subsets 8 (all langs) | Test 2 (correct) |
 |---|---|---|---|---|---|---|---|
-| ⚠ Muse-1.5-NVFP4 · unresolved 3 | 92m22s · 25% err | 4690 | 17m24s 11/16 | 16m01s 11/17 | 20m12s 10.5/16 | 10m49s 13.5/24 | 38m44s 19.5/20 |
+| Muse-1.5-NVFP4 | 81m12s / 51m45s · 25% err | 4690 | 17m24s 11.5/17 | 16m01s 11/17 | 20m12s 11/17 | 10m49s 13.5/24 | 38m44s 19.5/20 |
 | Muse-1.5-Q8 | 112m40s · 30% err | 3889 | 28m25s 12/17 | 21m02s 11/17 | 24m34s 10/17 | 19m13s 14/24 | 38m39s 17/20 |
 | Qwen3.8-27B-UD-Q4_K_M · NCCL, 2 GPUs | 141m00s · 38% err | 4099 | 17m20s 12/17 | 18m24s 10/17 | 21m19s 12/17 | 18m18s 12/24 | 83m57s 10/20 |
 | Qwen3.8-27B-UD-Q4_K_M | 442m14s · 30% err | 4144 | 108m21s 12/17 | 93m16s 11/17 | 91m48s 12/17 | 22m14s 12/24 | 148m49s 15/20 |

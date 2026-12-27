@@ -89,11 +89,11 @@ read 1254 t/s — those numbers were discarded.
 ## Muse-1.5 — NVFP4 and Q8
 
 Both run on host A via `local-only` (`local_muse_nvfp4` / `muse-nvfp4` and `local_muse_q8` /
-`muse-q8`), 64k budget, reasoning models (median 3889–5217 tokens per task).
+`muse-q8`), 64k budget, reasoning models (median 3889–4690 tokens per task).
 
 | Model | Prefill 250k / 500k / 1M | Gen 250k / 500k / 1M | Series |
 |---|---|---|---|
-| Muse-1.5-NVFP4 | 1875 / 1324 / 841 t/s | 89 / 75 / 58 t/s | chains 32/51 (en 11, ru 11, zh 10), subsets 13/24, programs 19/20 |
+| Muse-1.5-NVFP4 | 1875 / 1324 / 841 t/s | 89 / 75 / 58 t/s | mean of 2 series (one with 2 streams): chains 33.5/51 (en 11.5, ru 11, zh 11), subsets 13.5/24, programs 19.5/20; time 81m12s (1 stream) / 51m45s (2 streams, per-stream equivalent) |
 | Muse-1.5-Q8 | 1727 / 1253 / 813 t/s | 72 / 45 / 41 t/s | chains 33/51 (en 12, ru 11, zh 10), subsets 14/24, programs 17/20 |
 
 Both models stall into a repetition loop on the same Chinese chain task (zh #6 / subset #1):
