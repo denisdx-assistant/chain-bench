@@ -22,7 +22,4 @@ touch "$MARK"
 line=$(grep -E '^Aggregate|^\| [01] ' docs/speed.md | tail -4 || true)
 "$CLI" message send --channel telegram --target "$TARGET" --message "🧪 Muse-1.5-NVFP4, два одновременных запроса на 1M:
 
-$line
-
-Следом запускаю повтор полной серии с 2 потоками (результаты усреднятся с первым прогоном)." >/dev/null 2>&1
-nohup sh scripts/run_series_muse_nvfp4_par2.sh > results/_speed/muse_nvfp4_par2_series.log 2>&1 &
+$line" >/dev/null 2>&1
