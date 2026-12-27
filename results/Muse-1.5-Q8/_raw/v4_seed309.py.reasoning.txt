@@ -1,0 +1,417 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[0] = 54
+arr[6] *= 35
+arr[1] += 40
+arr[9] = 48
+arr[5] = 17
+arr[3] = 11
+arr[1] += 51
+arr2[6] = 44
+"""
+
+TRAP_0 = "arr[2] = 957"
+...
+
+arr = [3, 10, 1, 5, 7, 29, 29, 8, 7, 8]
+
+tmp_0 ... lots of filler read-only.
+
+arr2 = arr
+# comments
+arr2[8] += 1
+...
+bump_all(arr, 4)
+...
+arr.reverse()
+...
+arr[0] += 8
+...
+arr[1] -= 8
+...
+bump_all(arr, 1)
+...
+arr[8] *= 2
+...
+arr[9] += 8
+...
+apply_twice(arr, 0, 5)
+...
+arr.reverse()
+...
+arr[5] *= 2
+...
+arr2 = arr
+...
+arr2[7] += 5
+...
+bump_all(arr, 1)
+...
+arr[7] += 8
+...
+arr[3], arr[9] = arr[9], arr[3]
+...
+arr[4] -= 6
+...
+t990 = str(arr[3]) + str(arr[3])
+...
+arr[4] = int(t990) % 97
+...
+arr[7], arr[5] = arr[5], arr[7]
+...
+arr2 = arr
+...
+arr2[5] += 1
+...
+arr[2] -= 3
+...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name the final array arr after running this program and its sum.
+
+We need execute mentally? Need careful tracking.
+
+Initial arr = [3, 10, 1, 5, 7, 29, 29, 8, 7, 8]
+Indices 0..9
+
+All tmp_, copy_, note_, code_, label_ are read-only assignments to other variables, do not mutate arr. So ignore until arr2 = arr
+
+arr2 = arr  -> alias, same list object.
+
+Then many comments.
+
+First real mutation after that:
+
+arr2[8] += 1
+
+arr2 is alias, so arr[8] +=1 : 7 -> 8
+
+State: [3,10,1,5,7,29,29,8,8,8]
+
+Next: bump_all(arr, 4)
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+So even indices 0,2,4,6,8 +=4
+0: 3+4=7
+2: 1+4=5
+4: 7+4=11
+6: 29+4=33
+8: 8+4=12
+Odd unchanged.
+State: [7,10,5,5,11,29,33,8,12,8]
+
+Next: arr.reverse()
+Reverse list:
+Original reversed: index: 9->0 etc.
+Compute: [8,12,8,33,29,11,5,5,10,7]
+Check: reverse of [7,10,5,5,11,29,33,8,12,8] => [8,12,8,33,29,11,5,5,10,7] yes.
+
+Next real: arr[0] += 8
+0: 8+8=16
+State: [16,12,8,33,29,11,5,5,10,7]
+
+Next: arr[1] -= 8
+1: 12-8=4
+State: [16,4,8,33,29,11,5,5,10,7]
+
+Next: bump_all(arr, 1)
+Even indices +=1
+0: 16+1=17
+2: 8+1=9
+4: 29+1=30
+6: 5+1=6
+8: 10+1=11
+Odd unchanged
+State: [17,4,9,33,30,11,6,5,11,7]
+
+Next: arr[8] *= 2
+8: 11*2=22
+State: [17,4,9,33,30,11,6,5,22,7]
+
+Next: arr[9] += 8
+9: 7+8=15
+State: [17,4,9,33,30,11,6,5,22,15]
+
+Next: apply_twice(arr, 0, 5)
+def apply_twice: bump twice. bump adds v.
+So arr[0] +=5 twice => +10
+0: 17+10=27
+State: [27,4,9,33,30,11,6,5,22,15]
+
+Next: arr.reverse()
+Reverse: [15,22,5,6,11,30,33,9,4,27]
+Check reverse list above: positions:
+0 27 -> becomes last
+1 4 -> second last
+2 9
+3 33
+4 30
+5 11
+6 6
+7 5
+8 22
+9 15
+Reverse: 15,22,5,6,11,30,33,9,4,27 correct.
+
+Next: arr[5] *= 2
+5: 30*2=60
+State: [15,22,5,6,11,60,33,9,4,27]
+
+Next: arr2 = arr (reassign alias, same)
+Then comments, then:
+arr2[7] += 5
+7: 9+5=14
+State: [15,22,5,6,11,60,33,14,4,27]
+
+Next: bump_all(arr, 1)
+Even indices +1
+0: 15+1=16
+2: 5+1=6
+4: 11+1=12
+6: 33+1=34
+8: 4+1=5
+State: [16,22,6,6,12,60,34,14,5,27]
+
+Next: arr[7] += 8
+7: 14+8=22
+State: [16,22,6,6,12,60,34,22,5,27]
+
+Next: arr[3], arr[9] = arr[9], arr[3]
+Swap 3 and 9
+3 currently 6, 9 currently 27 -> swap
+3 becomes 27, 9 becomes 6
+State: [16,22,6,27,12,60,34,22,5,6]
+
+Next: arr[4] -= 6
+4: 12-6=6
+State: [16,22,6,27,6,60,34,22,5,6]
+
+Next: t990 = str(arr[3]) + str(arr[3])
+arr[3] = 27 => t990 = "27"+"27" = "2727"
+
+Next: arr[4] = int(t990) % 97
+int 2727 % 97 ?
+Compute 97*28 = 2716. 2727-2716=11. So 11.
+arr[4] = 11
+State: [16,22,6,27,11,60,34,22,5,6]
+
+Next: arr[7], arr[5] = arr[5], arr[7]
+Swap 7 and 5
+7=22, 5=60 => swap
+7 becomes 60, 5 becomes 22
+State: [16,22,6,27,11,22,34,60,5,6]
+
+Next: arr2 = arr (again alias)
+Then arr2[5] += 1
+5: 22+1=23
+State: [16,22,6,27,11,23,34,60,5,6]
+
+Next: arr[2] -= 3
+2: 6-3=3
+State: [16,22,3,27,11,23,34,60,5,6]
+
+That's final? Need verify no other real mutations missed between sections. Need scan list again meticulously from prompt top to bottom extracting non-comment lines.
+
+Let's go through original text sequentially chunk by chunk.
+
+Definitions, MANUAL, TRAPs - strings only.
+
+arr = [3, 10, 1, 5, 7, 29, 29, 8, 7, 8]
+
+Then huge series tmp_0 ... label_799 (?) All assignments to tmp/copy/code/note/label. Those do not mutate arr. Check if any arr[...] assignment hidden among them? Scanning visually: all start tmp_, code_, copy_, note_, label_. I saw only those. Need ensure no stray. Likely generated filler.
+
+Then:
+
+arr2 = arr
+# comments...
+arr2[8] += 1   captured
+# comments...
+bump_all(arr, 4) captured
+# comments...
+arr.reverse() captured
+# comments...
+arr[0] += 8 captured
+# comments...
+arr[1] -= 8 captured
+# comments...
+bump_all(arr, 1) captured
+# comments...
+arr[8] *= 2 captured
+# comments...
+arr[9] += 8 captured
+# comments...
+apply_twice(arr, 0, 5) captured
+# comments...
+arr.reverse() captured
+# comments...
+arr[5] *= 2 captured
+# comments...
+arr2 = arr captured (no effect)
+# comments...
+arr2[7] += 5 captured
+# comments...
+bump_all(arr, 1) captured
+# comments...
+arr[7] += 8 captured
+# comments...
+arr[3], arr[9] = arr[9], arr[3] captured
+# comments...
+arr[4] -= 6 captured
+# comments...
+t990 = str(arr[3]) + str(arr[3]) captured
+# comments...
+arr[4] = int(t990) % 97 captured
+# comments...
+arr[7], arr[5] = arr[5], arr[7] captured
+# comments...
+arr2 = arr
+# comments...
+arr2[5] += 1 captured
+# comments...
+arr[2] -= 3 captured
+# comments...
+if __name__ ...
+
+Wait check between arr[5] *=2 and arr2=arr there were comments only. Yes.
+
+Between arr2[7] +=5 and bump_all(arr,1) comments only.
+
+Between bump_all and arr[7] etc.
+
+Is there any other function call like mix, acc, bump? Search memory mental: bump_all appears 3 times: first 4, then 1, then 1 again. apply_twice once. reverse twice.
+
+Double-check ordering of arr[5] *=2 relative to arr2=arr first time? Actually first arr2=arr was before everything. Second arr2=arr after arr[5] *=2. Third after swap 7/5. That doesn't matter as alias always same object, unless arr reassigned? arr never reassigned as new list, only mutated. So alias stays.
+
+But wait: is there any arr = something else? No.
+
+Verify initial bump_all after arr2[8] : even indices correct.
+
+Recalculate stepwise with careful arithmetic using alternative method to avoid error.
+
+Step0: [3,10,1,5,7,29,29,8,7,8]
+
+1) arr2[8]+=1 => index8 7->8
+=> [3,10,1,5,7,29,29,8,8,8] sum? 3+10=13+1=14+5=19+7=26+29=55+29=84+8=92+8=100+8=108
+
+2) bump_all 4 even:
+0:3+4=7
+2:1+4=5
+4:7+4=11
+6:29+4=33
+8:8+4=12
+=> [7,10,5,5,11,29,33,8,12,8] sum: previous 108 + 5*4=128 check: 7+10=17+5=22+5=27+11=38+29=67+33=100+8=108+12=120+8=128 ok
+
+3) reverse:
+Reverse list: take from end:
+8 (last), 12, 8, 33, 29, 11, 5, 5, 10, 7
+=> [8,12,8,33,29,11,5,5,10,7] sum same 128
+
+4) arr[0]+=8 => 8->16
+=> [16,12,8,33,29,11,5,5,10,7] sum 136
+
+5) arr[1]-=8 => 12->4
+=> [16,4,8,33,29,11,5,5,10,7] sum 128
+
+6) bump_all 1 even:
+0 16->17
+2 8->9
+4 29->30
+6 5->6
+8 10->11
+=> [17,4,9,33,30,11,6,5,11,7] sum 133 (128+5)
+
+7) arr[8]*=2 => 11->22
+=> [17,4,9,33,30,11,6,5,22,7] sum 144
+
+8) arr[9]+=8 => 7->15
+=> [17,4,9,33,30,11,6,5,22,15] sum 152
+
+9) apply_twice arr,0,5 => +10
+0 17->27
+=> [27,4,9,33,30,11,6,5,22,15] sum 162
+
+10) reverse:
+15,22,5,6,11,30,33,9,4,27
+=> [15,22,5,6,11,30,33,9,4,27] sum 162
+
+11) arr[5]*=2 => 30->60
+=> [15,22,5,6,11,60,33,9,4,27] sum 192 (162+30)
+
+12) arr2[7]+=5 => 9->14
+=> [15,22,5,6,11,60,33,14,4,27] sum 197
+
+13) bump_all 1 even:
+0 15->16
+2 5->6
+4 11->12
+6 33->34
+8 4->5
+=> [16,22,6,6,12,60,34,14,5,27] sum 202
+
+14) arr[7]+=8 => 14->22
+=> [16,22,6,6,12,60,34,22,5,27] sum 210
+
+15) swap 3 and 9:
+3=6, 9=27 swap
+=> [16,22,6,27,12,60,34,22,5,6] sum 210 (swap no change)
+
+16) arr[4]-=6 => 12->6
+=> [16,22,6,27,6,60,34,22,5,6] sum 204
+
+17) t990: arr[3]=27 => "2727" => %97 = ?
+97*28=2716 remainder 11 correct.
+arr[4]=11 (was 6)
+=> [16,22,6,27,11,60,34,22,5,6] sum 209
+
+18) swap 7 and 5:
+7=22,5=60 swap
+=> [16,22,6,27,11,22,34,60,5,6] sum 209
+
+19) arr2[5]+=1 => 22->23
+=> [16,22,6,27,11,23,34,60,5,6] sum 210
+
+20) arr[2]-=3 => 6->3
+=> [16,22,3,27,11,23,34,60,5,6] sum 207
+
+Final sum: compute: 16+22=38, +3=41, +27=68, +11=79, +23=102, +34=136, +60=196, +5=201, +6=207 matches.
+
+Thus answer: ARRAY: [16, 22, 3, 27, 11, 23, 34, 60, 5, 6]
+SUM: 207
+
+Check format: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably exactly:
+
+ARRAY: [16, 22, 3, 27, 11, 23, 34, 60, 5, 6]
+SUM: 207

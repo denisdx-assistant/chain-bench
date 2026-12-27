@@ -1,0 +1,411 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[4] += 44
+arr[1] *= 2
+arr[8] = 14
+arr[1], arr[4] = arr[4], arr[1]
+arr[6], arr[1] = arr[1], arr[6]
+arr[0] *= 30
+arr[5] = 3
+arr[3] = 15
+"""
+
+TRAP_0 = "arr[1] = 330"
+...
+
+arr = [14, 23, 14, 11, 1, 12, 19, 21, 2, 3]
+
+... many tmp, note etc non-mutating?
+
+Then real code lines interspersed with comments.
+
+We need execute program mentally? Probably need systematic extract only real executable lines that mutate arr (and auxiliary variables used later).
+
+We have initial definitions functions etc not called? MANUAL string not executed? TRAP strings.
+
+Then arr = [14, 23, 14, 11, 1, 12, 19, 21, 2, 3]
+
+Then many lines: tmp_0 = arr[0] + 40 etc. Those read arr but don't mutate. copy_ etc. note_ = str... code_ = re.sub... label_ = "..."
+
+Until tmp_799 = arr[9] + 9
+
+Then:
+
+t109 = str(arr[7]) + str(arr[4])
+# comments ...
+arr[0] = int(t109) % 97
+...
+arr[4] += 6
+...
+arr[5] -= 8
+...
+s848 = ''.join(str(x) for x in arr)
+...
+arr[3] = len(re.findall(r'\d', s848)) % 50
+...
+s718 = ''.join(str(x) for x in arr)
+...
+arr[7] = len(re.findall(r'\d', s718)) % 50
+...
+t851 = str(arr[3]) + str(arr[4])
+...
+arr[1] = int(t851) % 97
+...
+arr[6], arr[9] = arr[9], arr[6]
+...
+arr.reverse()
+...
+s16 = ''.join(str(x) for x in arr)
+...
+arr[7] = len(re.findall(r'\d', s16)) % 50
+...
+s678 = ''.join(str(x) for x in arr)
+...
+arr[9] = len(re.findall(r'\d', s678)) % 50
+...
+arr[5] += 9
+...
+s480 = ''.join(str(x) for x in arr)
+...
+arr[3] = len(re.findall(r'\d', s480)) % 50
+...
+arr[5] *= 2
+...
+arr[9] -= 6
+...
+bump_all(arr, 3)
+...
+arr[6] += 8
+...
+s502 = ''.join(str(x) for x in arr)
+...
+arr[0] = len(re.findall(r'\d', s502)) % 50
+...
+arr[9] += 8
+...
+arr[5:8] = sorted(arr[5:8])
+...
+s399 = ''.join(str(x) for x in arr)
+...
+arr[3] = len(re.findall(r'\d', s399)) % 50
+...
+
+Then __main__ print.
+
+Wait need ensure no other real executable lines missed between. The prompt huge with comments # ... All lines starting # are comments. Real lines are those not starting #. Also need check inside ???
+
+We must scan systematically entire text in order.
+
+Let's go through parsing sequentially extracting non-comment non-blank lines after initial arr definition.
+
+I'll recreate list scanning visually from prompt.
+
+Start:
+
+functions definitions.
+
+MANUAL = """ ... """
+
+TRAP_0 ... TRAP_149
+
+arr = [14, 23, 14, 11, 1, 12, 19, 21, 2, 3]
+
+Then tmp_0 ... tmp_799 ??? Let's confirm numbering goes 0 to 799 sequential? Likely each is tmp/note/copy/code/label. All non-mutating except reading arr (which unchanged yet). So arr still initial at that point.
+
+Check: any arr assignment hidden among 0-799? Scanning list: I saw only tmp_*, note_*, code_*, label_*, copy_*. Yes.
+
+Then t109 = str(arr[7]) + str(arr[4])
+
+Comments many.
+
+arr[0] = int(t109) % 97
+
+Compute: arr initial: index: 0:14,1:23,2:14,3:11,4:1,5:12,6:19,7:21,8:2,9:3
+
+t109 = str(21) + str(1) = "211" int=211 %97 = 211-194=17. So arr[0]=17
+
+Next real: arr[4] += 6
+
+arr[4] was 1 => 7
+
+Next real: arr[5] -= 8
+
+arr[5] 12-8=4
+
+Next: s848 = ''.join(str(x) for x in arr)
+
+At this point arr = [17,23,14,11,7,4,19,21,2,3] Wait check: arr[0]=17,1=23,2=14,3=11,4=7,5=4,6=19,7=21,8=2,9=3
+
+s848 = "1723141174192123"? Let's concatenate: 17 23 14 11 7 4 19 21 2 3 => "1723141174192123" count digits: 2+2+2+2+1+1+2+2+1+1=16 digits. Indeed len(re.findall(r'\d', s848)) = number of digit characters = length of string since all digits. So %50 = 16.
+
+Next real: arr[3] = len(...) % 50 => arr[3]=16
+
+So arr becomes [17,23,14,16,7,4,19,21,2,3]
+
+Next: s718 = ''.join(str(x) for x in arr)
+
+Compute digits: 17(2),23(2),14(2),16(2),7(1),4(1),19(2),21(2),2(1),3(1) total =16 again? 2*? Let's sum: 2+2+2+2=8, +1+1=10, +2+2=14, +1+1=16. Yes 16.
+
+Next: arr[7] = len(...) % 50 => 16
+
+arr[7] was 21 => becomes 16
+
+arr now: [17,23,14,16,7,4,19,16,2,3]
+
+Next: t851 = str(arr[3]) + str(arr[4])
+
+arr[3]=16, arr[4]=7 => "167" int 167 %97 = 70 (167-97). So
+
+arr[1] = int(t851) % 97 => arr[1]=70
+
+arr now: [17,70,14,16,7,4,19,16,2,3]
+
+Next real: arr[6], arr[9] = arr[9], arr[6]
+
+Swap indices 6 and 9: arr[6]=19, arr[9]=3 => after: arr[6]=3, arr[9]=19
+
+arr: [17,70,14,16,7,4,3,16,2,19]
+
+Next: arr.reverse()
+
+Reverse list: original order reversed: [19,2,16,3,4,7,16,14,70,17]
+
+Check: reverse of above: last 19 becomes first, then 2, then 16, then 3, then 4, then 7, then 16, then 14, then 70, then 17. Yes.
+
+arr = [19,2,16,3,4,7,16,14,70,17]
+
+Next: s16 = ''.join(str(x) for x in arr)
+
+Digits count: 19(2),2(1),16(2),3(1),4(1),7(1),16(2),14(2),70(2),17(2) total = 2+1+2+1+1+1+2+2+2+2 = 16
+
+Next: arr[7] = len(re.findall(r'\d', s16)) % 50 => 16
+
+arr[7] currently 14 => becomes 16
+
+arr: [19,2,16,3,4,7,16,16,70,17]
+
+Next: s678 = ''.join(str(x) for x in arr)
+
+Digits: 19(2),2(1),16(2),3(1),4(1),7(1),16(2),16(2),70(2),17(2) = 2+1+2+1+1+1+2+2+2+2=16
+
+Next: arr[9] = len(...) % 50 => 16
+
+arr[9] 17 => 16
+
+arr: [19,2,16,3,4,7,16,16,70,16]
+
+Next: arr[5] += 9
+
+arr[5]=7 => 16
+
+arr: [19,2,16,3,4,16,16,16,70,16]
+
+Next: s480 = ''.join(str(x) for x in arr)
+
+Digits: 19(2),2(1),16(2),3(1),4(1),16(2),16(2),16(2),70(2),16(2) = 2+1+2+1+1+2+2+2+2+2=17 ?
+
+Compute: first 5: 2+1+2+1+1=7, next 5: 2+2+2+2+2=10 total 17.
+
+Next: arr[3] = len(...) % 50 => 17
+
+arr[3]=3 => 17
+
+arr: [19,2,16,17,4,16,16,16,70,16]
+
+Next: arr[5] *= 2
+
+arr[5]=16 => 32
+
+arr: [19,2,16,17,4,32,16,16,70,16]
+
+Next: arr[9] -= 6
+
+arr[9]=16 =>10
+
+arr: [19,2,16,17,4,32,16,16,70,10]
+
+Next: bump_all(arr, 3)
+
+Definition: def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+So even indices 0,2,4,6,8 +=3
+
+arr[0]=19+3=22
+arr[2]=16+3=19
+arr[4]=4+3=7
+arr[6]=16+3=19
+arr[8]=70+3=73
+Odd unchanged.
+
+arr: [22,2,19,17,7,32,19,16,73,10]
+
+Next: arr[6] += 8
+
+arr[6]=19+8=27
+
+arr: [22,2,19,17,7,32,27,16,73,10]
+
+Next: s502 = ''.join(str(x) for x in arr)
+
+Digits: 22(2),2(1),19(2),17(2),7(1),32(2),27(2),16(2),73(2),10(2) = 2+1+2+2+1+2+2+2+2+2 = 18
+
+Next: arr[0] = len(...) % 50 => 18
+
+arr[0]=22 => 18
+
+arr: [18,2,19,17,7,32,27,16,73,10]
+
+Next: arr[9] += 8
+
+arr[9]=10+8=18
+
+arr: [18,2,19,17,7,32,27,16,73,18]
+
+Next: arr[5:8] = sorted(arr[5:8])
+
+Slice indices 5,6,7: values [32,27,16] sorted ascending => [16,27,32]
+
+Assign back: arr[5]=16, arr[6]=27 (unchanged? Wait sorted: 16,27,32 so arr5=16, arr6=27, arr7=32)
+
+arr before: index5=32,6=27,7=16
+After: 5=16,6=27,7=32
+
+arr: [18,2,19,17,7,16,27,32,73,18]
+
+Next: s399 = ''.join(str(x) for x in arr)
+
+Digits: 18(2),2(1),19(2),17(2),7(1),16(2),27(2),32(2),73(2),18(2) = 2+1+2+2+1+2+2+2+2+2 = 18
+
+Next: arr[3] = len(...) % 50 => 18
+
+arr[3]=17 => 18
+
+arr final: [18,2,19,18,7,16,27,32,73,18]
+
+Sum: compute: 18+2=20, +19=39, +18=57, +7=64, +16=80, +27=107, +32=139, +73=212, +18=230
+
+SUM 230.
+
+Check if any missed real operations between segments that I overlooked. Need double-check scanning list of non-comment lines after tmp_799.
+
+Scrolling mentally in order as presented:
+
+- t109 = ...
+- arr[0] = int(t109) % 97
+- arr[4] += 6
+- arr[5] -= 8
+- s848 = ...
+- arr[3] = len(re.findall(r'\d', s848)) % 50
+- s718 = ...
+- arr[7] = len(re.findall(r'\d', s718)) % 50
+- t851 = ...
+- arr[1] = int(t851) % 97
+- arr[6], arr[9] = arr[9], arr[6]
+- arr.reverse()
+- s16 = ...
+- arr[7] = len(re.findall(r'\d', s16)) % 50
+- s678 = ...
+- arr[9] = len(re.findall(r'\d', s678)) % 50
+- arr[5] += 9
+- s480 = ...
+- arr[3] = len(re.findall(r'\d', s480)) % 50
+- arr[5] *= 2
+- arr[9] -= 6
+- bump_all(arr, 3)
+- arr[6] += 8
+- s502 = ...
+- arr[0] = len(re.findall(r'\d', s502)) % 50
+- arr[9] += 8
+- arr[5:8] = sorted(arr[5:8])
+- s399 = ...
+- arr[3] = len(re.findall(r'\d', s399)) % 50
+
+Yes seems only those.
+
+Check also initial segment: functions defined, but no calls besides bump_all. MANUAL and TRAP strings not executed as code (they are just strings). Good trick.
+
+Check tmp segment: any arr assignment hidden? Look at list again quickly: tmp_0 .. tmp_799 each line variable name not arr. Yes.
+
+But wait: what about variables named ??? All good.
+
+Potential nuance: len(re.findall(r'\d', s)) : s contains only digits, so count = len(s). We computed digit length per element, sum. Correct.
+
+Potential nuance: int(t109) %97 Python modulo positive.
+
+t109: arr[7]=21, arr[4]=1 => "211" ok.
+
+t851: At that time arr[3]=16 (set earlier), arr[4]=7. "167" =>70 ok.
+
+Double-check steps before t109: arr[4]+=6 after arr[0] change, arr[5]-=8. No other. So arr[4]=7 correct.
+
+Double-check s848 digit count: arr after those: [17,23,14,11,7,4,19,21,2,3] digits: 17 2, 23 2 (4), 14 2 (6), 11 2 (8), 7 1 (9), 4 1 (10), 19 2 (12), 21 2 (14), 2 1 (15), 3 1 (16). correct.
+
+Then arr[3]=16.
+
+s718: arr = [17,23,14,16,7,4,19,21,2,3] digits same 16. arr[7]=16.
+
+t851 ok.
+
+Swap 6 and 9: arr[6]=19, arr[9]=3 correct.
+
+Reverse correct.
+
+s16 digit count: reversed array [19,2,16,3,4,7,16,14,70,17] digits: 19 2,2 1 (3),16 2 (5),3 1 (6),4 1 (7),7 1 (8),16 2 (10),14 2 (12),70 2 (14),17 2 (16) correct.
+
+arr[7]=16 (was 14)
+
+s678: arr [19,2,16,3,4,7,16,16,70,17] digits: 19 2,2 1(3),16 2(5),3 1(6),4 1(7),7 1(8),16 2(10),16 2(12),70 2(14),17 2(16) correct. arr[9]=16.
+
+arr[5]+=9: arr[5]=7 =>16 correct.
+
+s480: arr [19,2,16,3,4,16,16,16,70,16] digits: 19 2,2 1(3),16 2(5),3 1(6),4 1(7),16 2(9),16 2(11),16 2(13),70 2(15),16 2(17) correct. arr[3]=17.
+
+arr[5]*=2: 16=>32 correct.
+
+arr[9]-=6: 16=>10 correct.
+
+bump_all even: [19+3=22,2,16+3=19,17,4+3=7,32,16+3=19,16,70+3=73,10] correct.
+
+arr[6]+=8: 19=>27 correct.
+
+s502: arr [22,2,19,17,7,32,27,16,73,10] digits: 22 2,2 1(3),19 2(5),17 2(7),7 1(8),32 2(10),27 2(12),16 2(14),73 2(16),10 2(18) correct. arr[0]=18.
+
+arr[9]+=8: 10=>18 correct.
+
+sorted slice 5:8 => [32,27,16] => [16,27,32] correct.
+
+s399: arr [18,2,19,17,7,16,27,32,73,18] digits: 18 2,2 1(3),19 2(5),17 2(7),7 1(8),16 2(10),27 2(12),32 2(14),73 2(16),18 2(18) correct. arr[3]=18.
+
+Final sum 230.
+
+Answer format strictly:
+
+ARRAY: [18, 2, 19, 18, 7, 16, 27, 32, 73, 18]
+SUM: 230

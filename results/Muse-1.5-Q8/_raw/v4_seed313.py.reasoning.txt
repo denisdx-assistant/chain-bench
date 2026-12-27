@@ -1,0 +1,329 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[5] = 2
+arr[7] += 31
+arr[6], arr[2] = arr[2], arr[6]
+arr[1] += 1
+arr[3], arr[8] = arr[8], arr[3]
+arr[5] += 3
+arr[7] *= 1
+arr[1], arr[4] = arr[4], arr[1]
+"""
+
+... many TRAPs ...
+
+arr = [19, 6, 22, 14, 16, 28, 1, 7, 27, 5]
+
+code_0 = ...
+... many filler assignments that don't modify arr (except reading). Need track real operations interleaved among comments.
+
+We need parse program: all real lines not starting with #.
+
+Definitions etc.
+
+After arr initial, many code_*, note_*, copy_*, tmp_*, label_* : those are assignments to other variables, not arr. So arr unchanged.
+
+Then:
+
+t83 = str(arr[3]) + str(arr[9])
+# many comments
+arr[1] = int(t83) % 97
+
+t601 = str(arr[4]) + str(arr[3])
+...
+arr[1] = int(t601) % 97
+
+arr2 = arr   # alias same list object
+
+arr2[6] += 1   # affects arr[6] also
+
+arr.reverse()
+
+arr[4], arr[7] = arr[7], arr[4]
+
+arr[6:9] = sorted(arr[6:9])
+
+arr[4] *= 2
+
+bump_all(arr, 2)   # for i in range(0, len(a), 2): a[i] += v   even indices 0,2,4,6,8
+
+arr.reverse()
+
+arr.reverse()
+
+arr[1], arr[3] = arr[3], arr[1]
+
+arr[4] *= 2
+
+t185 = str(arr[0]) + str(arr[5])
+
+arr[6] = int(t185) % 97
+
+arr[4] = acc(arr, 6) % 100   # acc sums first n elements? Let's check: acc(a,n): if n<=0 return 0; return a[n-1] + acc(a, n-1). So sum of a[0..n-1]. So acc(arr,6) = sum(arr[0:6]) . Then %100 assign to arr[4].
+
+arr[5] *= 2
+
+arr.reverse()
+
+bump_all(arr, 3)
+
+arr[4] += 2
+
+t972 = str(arr[3]) + str(arr[7])
+
+arr[3] = int(t972) % 97
+
+apply_twice(arr, 9, 4)  # bump twice: arr[9] +=4 twice => +8
+
+Then main prints.
+
+Need also check if there are other real operations I missed between sections. Scanning list: after initial filler 0-799, then t83 etc. Then many comments, then t601, then arr2=arr, arr2[6]+=1, arr.reverse(), arr[4],arr[7]=..., arr[6:9]=sorted(...), arr[4]*=2, bump_all(arr,2), arr.reverse(), arr.reverse(), arr[1],arr[3]=..., arr[4]*=2, t185, arr[6]=..., arr[4]=acc..., arr[5]*=2, arr.reverse(), bump_all(arr,3), arr[4]+=2, t972, arr[3]=..., apply_twice(arr,9,4)
+
+That seems all.
+
+But need verify no other hidden real lines inside comments block after ... Search mental: There is MANUAL string, TRAP strings not executed? They are string assignments, not arr.
+
+Also functions defined but not called except those.
+
+So compute step by step carefully.
+
+Initial arr = [19, 6, 22, 14, 16, 28, 1, 7, 27, 5]
+Indices: 0:19,1:6,2:22,3:14,4:16,5:28,6:1,7:7,8:27,9:5
+
+Step1: t83 = str(arr[3]) + str(arr[9]) = "14" + "5" = "145"
+arr[1] = int("145") % 97 = 145 - 97 = 48
+So arr[1] = 48
+Arr = [19,48,22,14,16,28,1,7,27,5]
+
+Step2: t601 = str(arr[4]) + str(arr[3]) = "16" + "14" = "161"
+arr[1] = int("161") %97 = 161-97=64
+Arr = [19,64,22,14,16,28,1,7,27,5]
+
+arr2 = arr (alias)
+
+arr2[6] +=1 => arr[6] = 1+1=2
+Arr = [19,64,22,14,16,28,2,7,27,5]
+
+arr.reverse() => reverse list:
+Original: index: 0 19,1 64,2 22,3 14,4 16,5 28,6 2,7 7,8 27,9 5
+Reversed: [5,27,7,2,28,16,14,22,64,19]
+Check: reverse order: 9->0:5, 8->1:27,7->2:7,6->3:2,5->4:28,4->5:16,3->6:14,2->7:22,1->8:64,0->9:19 correct.
+
+Arr = [5,27,7,2,28,16,14,22,64,19]
+
+Next: arr[4], arr[7] = arr[7], arr[4]
+arr[4]=28, arr[7]=22 swap => arr[4]=22, arr[7]=28
+Arr = [5,27,7,2,22,16,14,28,64,19]
+
+Next: arr[6:9] = sorted(arr[6:9])
+Slice indices 6,7,8 = [14,28,64] sorted = [14,28,64] already sorted. So unchanged.
+Arr same.
+
+Next: arr[4] *=2 => 22*2=44
+Arr = [5,27,7,2,44,16,14,28,64,19]
+
+Next: bump_all(arr,2) even indices 0,2,4,6,8 +=2
+0:5+2=7
+1:27 unchanged
+2:7+2=9
+3:2 unchanged
+4:44+2=46
+5:16 unchanged
+6:14+2=16
+7:28 unchanged
+8:64+2=66
+9:19 unchanged
+Arr = [7,27,9,2,46,16,16,28,66,19]
+
+Next: arr.reverse()
+Reverse: [19,66,28,16,16,46,2,9,27,7]
+Check: reversed list order: last 19 -> first, 66 second, 28 third, 16 fourth, 16 fifth, 46 sixth, 2 seventh, 9 eighth, 27 ninth, 7 tenth. Yes.
+
+Next: arr.reverse() again => back to previous:
+Arr = [7,27,9,2,46,16,16,28,66,19]
+
+Wait two reverses cancel. Good trap.
+
+Next: arr[1], arr[3] = arr[3], arr[1]
+arr[1]=27, arr[3]=2 swap => arr[1]=2, arr[3]=27
+Arr = [7,2,9,27,46,16,16,28,66,19]
+
+Next: arr[4] *=2 => 46*2=92
+Arr = [7,2,9,27,92,16,16,28,66,19]
+
+Next: t185 = str(arr[0]) + str(arr[5]) = "7" + "16" = "716"
+arr[6] = int("716") %97
+Compute 97*7 = 679. 716-679=37. 97*7 ... 97*7=679 remainder 37.
+So arr[6]=37 (was 16)
+Arr = [7,2,9,27,92,16,37,28,66,19]
+
+Next: arr[4] = acc(arr,6) %100
+acc(arr,6) = sum first 6 elements: arr[0..5] = 7+2+9+27+92+16 = ?
+7+2=9, +9=18, +27=45, +92=137, +16=153
+153 %100 =53
+So arr[4]=53 (was 92)
+Arr = [7,2,9,27,53,16,37,28,66,19]
+
+Next: arr[5] *=2 => 16*2=32
+Arr = [7,2,9,27,53,32,37,28,66,19]
+
+Next: arr.reverse()
+Reverse: [19,66,28,37,32,53,27,9,2,7]
+Check: reverse: 19 first, 66 second, 28 third, 37 fourth, 32 fifth, 53 sixth, 27 seventh, 9 eighth, 2 ninth, 7 tenth. Yes.
+
+Arr = [19,66,28,37,32,53,27,9,2,7]
+
+Next: bump_all(arr,3) even indices 0,2,4,6,8 +=3
+0:19+3=22
+1:66 unchanged
+2:28+3=31
+3:37 unchanged
+4:32+3=35
+5:53 unchanged
+6:27+3=30
+7:9 unchanged
+8:2+3=5
+9:7 unchanged
+Arr = [22,66,31,37,35,53,30,9,5,7]
+
+Next: arr[4] +=2 => 35+2=37
+Arr = [22,66,31,37,37,53,30,9,5,7]
+
+Next: t972 = str(arr[3]) + str(arr[7]) = "37" + "9" = "379"
+arr[3] = int("379") %97
+97*3=291, 379-291=88. 97*3... 97*3=291 remainder 88.
+So arr[3]=88 (was 37)
+Arr = [22,66,31,88,37,53,30,9,5,7]
+
+Next: apply_twice(arr,9,4) => arr[9] +=4 twice => 7+8=15
+Arr = [22,66,31,88,37,53,30,9,5,15]
+
+Final sum: compute: 22+66=88, +31=119, +88=207, +37=244, +53=297, +30=327, +9=336, +5=341, +15=356
+
+SUM = 356
+
+Double-check no missed operations. Need scan entire prompt again for real lines hidden between comments. I systematically extracted:
+
+After initial filler up to copy_799 = arr[7]
+then t83
+arr[1]=...
+t601
+arr[1]=...
+arr2 = arr
+arr2[6] +=1
+arr.reverse()
+arr[4], arr[7] = ...
+arr[6:9] = sorted(...)
+arr[4] *=2
+bump_all(arr,2)
+arr.reverse()
+arr.reverse()
+arr[1], arr[3] = ...
+arr[4] *=2
+t185
+arr[6] = ...
+arr[4] = acc(...)
+arr[5] *=2
+arr.reverse()
+bump_all(arr,3)
+arr[4] +=2
+t972
+arr[3] = ...
+apply_twice(arr,9,4)
+
+Check if any other lines like mix ? mix defined but never called? Search memory: mix only defined. acc used once. bump used inside apply_twice. bump_all twice.
+
+Also MANUAL not executed.
+
+TRAP definitions are strings only.
+
+All filler code_*, note_*, etc only read arr.
+
+Potential pitfall: arr[6:9] = sorted(arr[6:9]) - python slice assignment: if sorted returns same length, fine.
+
+Potential pitfall: arr.reverse() after arr2 alias - arr2 also reversed (same object) but no later use of arr2 except? No.
+
+Potential pitfall: t185 computed before arr[6] assignment, using arr[5] which at that point is 16 correct.
+
+t972 computed after arr[4]+=2, arr[3]=37, arr[7]=9 correct.
+
+Check calculations again carefully step by step with maybe alternative errors:
+
+Initial: [19,6,22,14,16,28,1,7,27,5]
+
+t83: arr3=14 arr9=5 =>145%97=48 ok
+
+t601: arr4=16 arr3=14 =>161%97=64 ok
+
+arr2[6]+=1: 1->2 ok
+
+reverse: [5,27,7,2,28,16,14,22,64,19] ok
+
+swap 4,7: indices: 4=28,7=22 => swap => [5,27,7,2,22,16,14,28,64,19] ok
+
+sorted 6:9: elements 14,28,64 sorted same.
+
+arr4*=2: 22->44
+
+bump_all 2 even: [7,27,9,2,46,16,16,28,66,19] check: index6 14+2=16 yes, index8 64+2=66 yes.
+
+reverse: [19,66,28,16,16,46,2,9,27,7] yes.
+
+reverse again back.
+
+swap 1,3: [7,2,9,27,46,16,16,28,66,19] yes (1:27->2, 3:2->27)
+
+arr4*=2: 46->92
+
+t185: arr0=7 arr5=16 =>716%97: 97*7=679 remainder37 ok arr6=37
+
+acc arr 6: sum 0-5: 7+2+9+27+92+16=153%100=53 arr4=53
+
+arr5*=2: 16->32
+
+reverse: [19,66,28,37,32,53,27,9,2,7] Wait check mapping: previous arr before reverse: [7,2,9,27,53,32,37,28,66,19] Reverse: index9 19,8 66,7 28,6 37,5 32,4 53,3 27,2 9,1 2,0 7 -> [19,66,28,37,32,53,27,9,2,7] correct.
+
+bump_all 3 even: 0:19->22,2:28->31,4:32->35,6:27->30,8:2->5 => [22,66,31,37,35,53,30,9,5,7] correct.
+
+arr4+=2 =>37
+
+t972: arr3=37 arr7=9 =>379%97: 97*3=291 remainder88 arr3=88
+
+apply_twice 9,4: 7+4+4=15
+
+Final: [22,66,31,88,37,53,30,9,5,15] sum 356.
+
+Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably format: ARRAY: [22, 66, 31, 88, 37, 53, 30, 9, 5, 15]
+SUM: 356
+
+Ensure exactly that.
+

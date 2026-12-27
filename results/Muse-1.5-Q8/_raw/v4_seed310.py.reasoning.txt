@@ -1,0 +1,351 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[5], arr[5] = arr[5], arr[5]
+arr2[3] = 38
+arr[2] *= 14
+arr[9] += 24
+arr[6], arr[1] = arr[1], arr[6]
+arr[5] *= 41
+arr2[1] = 4
+arr2[1] = 51
+"""
+
+TRAP_0 = "arr[7] = 440"
+...
+
+arr = [18, 3, 7, 22, 9, 6, 10, 19, 29, 28]
+
+code_0 ... etc many assignments that are just tmp etc but not changing arr? Check: code_0 = re.sub... str(arr[0]) . tmp_1 = arr[4] + 48 etc. copy_3 = arr[0] . note_4 = str... label_5 = ...
+
+All those from code_0 to label_799 seem to be non-mutating? Need check if any assign to arr directly in that block? Scroll: It lists many lines: code_, tmp_, copy_, note_, label_ . All RHS read arr but LHS is new variable. So arr unchanged during that phase.
+
+Then:
+
+arr[9] -= 3
+...
+arr[8] -= 9
+...
+arr2 = arr
+...
+arr2[2] += 1
+...
+arr[1] = acc(arr, 6) % 100
+...
+arr[6] = acc(arr, 5) % 100
+...
+apply_twice(arr, 2, 4)
+...
+arr2 = arr
+...
+arr2[4] += 7
+...
+apply_twice(arr, 2, 4)
+...
+arr[6] -= 8
+...
+arr.reverse()
+...
+s385 = ''.join(str(x) for x in arr)
+...
+arr[3] = len(re.findall(r'\d', s385)) % 50
+...
+arr[3] *= 2
+...
+arr[4:7] = sorted(arr[4:7])
+...
+arr[6] -= 5
+...
+arr[9] += 7
+...
+t334 = str(arr[1]) + str(arr[1])
+...
+arr[9] = int(t334) % 97
+...
+arr[6] += 2
+...
+arr[3] *= 2
+...
+arr2 = arr
+...
+arr2[1] += 7
+...
+s623 = ''.join(str(x) for x in arr)
+...
+arr[1] = len(re.findall(r'\d', s623)) % 50
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running and sum.
+
+We need execute mentally carefully tracking aliasing: arr2 = arr means same list object. So arr2[2] +=1 modifies arr[2]. Similarly arr2[4] +=7 modifies arr[4], arr2[1] +=7 modifies arr[1].
+
+But note arr2 = arr reassigned multiple times, but always same object unless arr reassigned? arr never reassigned to new list; only mutations. arr.reverse() in place. arr[4:7] = sorted... in place slice assignment.
+
+So we need simulate sequence of real mutations in order, ignoring comments and traps and MANUAL string (not executed? MANUAL is just string, not exec). TRAP_ constants just strings.
+
+Also code_0...799 segment: confirm no arr mutation hidden? Let's scan systematically mental? The pattern: prefix code_, tmp_, copy_, note_, label_ . All those variables unique. No arr[ assignment. I think safe.
+
+After that first mutation:
+
+Initial: arr = [18, 3, 7, 22, 9, 6, 10, 19, 29, 28]
+Indices 0-9.
+
+1) arr[9] -= 3 => 28-3=25
+arr = [18,3,7,22,9,6,10,19,29,25]
+
+2) arr[8] -= 9 => 29-9=20
+arr = [18,3,7,22,9,6,10,19,20,25]
+
+3) arr2 = arr (alias)
+
+4) arr2[2] += 1 => arr[2] 7+1=8
+arr = [18,3,8,22,9,6,10,19,20,25]
+
+5) arr[1] = acc(arr, 6) % 100
+acc(a,n) sum first n elements? Definition: if n<=0 return 0 else a[n-1] + acc(a, n-1). So acc(arr,6) = sum arr[0..5] = 18+3+8+22+9+6 = 66. %100 =66.
+So arr[1] =66
+arr = [18,66,8,22,9,6,10,19,20,25]
+
+6) arr[6] = acc(arr,5) %100
+acc(arr,5) = sum first 5: arr0..4 = 18+66+8+22+9 =123. %100=23
+So arr[6]=23 (was 10)
+arr = [18,66,8,22,9,6,23,19,20,25]
+
+7) apply_twice(arr, 2, 4)
+apply_twice bumps twice: bump arr[2] +=4 twice => +8 total.
+arr[2]=8+8=16
+arr = [18,66,16,22,9,6,23,19,20,25]
+
+8) arr2 = arr (again, still same)
+
+9) arr2[4] +=7 => arr[4]=9+7=16
+arr = [18,66,16,22,16,6,23,19,20,25]
+
+10) apply_twice(arr,2,4) again => arr[2] +=8 => 16+8=24
+arr = [18,66,24,22,16,6,23,19,20,25]
+
+11) arr[6] -=8 => 23-8=15
+arr = [18,66,24,22,16,6,15,19,20,25]
+
+12) arr.reverse()
+Reverse list: [25,20,19,15,6,16,22,24,66,18]
+Check: original order reverse index 9 to 0:
+9:25
+8:20
+7:19
+6:15
+5:6
+4:16
+3:22
+2:24
+1:66
+0:18
+Yes arr = [25,20,19,15,6,16,22,24,66,18]
+
+13) s385 = ''.join(str(x) for x in arr)
+s385 = "25"+"20"+"19"+"15"+"6"+"16"+"22"+"24"+"66"+"18" = "2520191561622246618"
+Length digits? We'll use later.
+
+14) arr[3] = len(re.findall(r'\d', s385)) % 50
+Number of digit characters in s385. Count: Let's count string length. Each element string length:
+25:2
+20:2 =>4
+19:2 =>6
+15:2 =>8
+6:1 =>9
+16:2 =>11
+22:2 =>13
+24:2 =>15
+66:2 =>17
+18:2 =>19
+So len=19. %50=19.
+So arr[3]=19 (was 15)
+arr = [25,20,19,19,6,16,22,24,66,18]
+
+15) arr[3] *=2 => 19*2=38
+arr = [25,20,19,38,6,16,22,24,66,18]
+
+16) arr[4:7] = sorted(arr[4:7])
+arr[4:7] = elements indices 4,5,6 = [6,16,22] sorted = [6,16,22] same. So no change.
+arr remains.
+
+Wait check: slice 4:7 python excludes 7. Yes.
+
+17) arr[6] -=5 => 22-5=17
+arr = [25,20,19,38,6,16,17,24,66,18]
+
+18) arr[9] +=7 => 18+7=25
+arr = [25,20,19,38,6,16,17,24,66,25]
+
+19) t334 = str(arr[1]) + str(arr[1])
+arr[1]=20, so t334="2020"
+
+20) arr[9] = int(t334) %97
+int("2020")=2020. 2020 %97 ? 97*20=1940 remainder 80. 97*20=1940, 2020-1940=80. So arr[9]=80 (was 25)
+arr = [25,20,19,38,6,16,17,24,66,80]
+
+21) arr[6] +=2 => 17+2=19
+arr = [25,20,19,38,6,16,19,24,66,80]
+
+22) arr[3] *=2 => 38*2=76
+arr = [25,20,19,76,6,16,19,24,66,80]
+
+23) arr2 = arr
+
+24) arr2[1] +=7 => arr[1]=20+7=27
+arr = [25,27,19,76,6,16,19,24,66,80]
+
+25) s623 = ''.join(str(x) for x in arr)
+Compute: "25"+"27"+"19"+"76"+"6"+"16"+"19"+"24"+"66"+"80"
+Count digits:
+25 2
+27 2 =>4
+19 2 =>6
+76 2 =>8
+6 1 =>9
+16 2 =>11
+19 2 =>13
+24 2 =>15
+66 2 =>17
+80 2 =>19
+Length 19 again.
+
+26) arr[1] = len(re.findall(r'\d', s623)) %50
+=19 %50=19
+So arr[1]=19 (was 27)
+
+Final arr = [25,19,19,76,6,16,19,24,66,80]
+
+Sum: Compute: 25+19=44; +19=63; +76=139; +6=145; +16=161; +19=180; +24=204; +66=270; +80=350.
+
+SUM = 350
+
+Check if missed any mutation between segments: Need double-check order scanning entire file again for lines not starting with # and not code_/tmp_/ etc.
+
+Let's list non-comment executable lines sequentially scanning original prompt again mentally section by section.
+
+Top definitions: functions.
+
+MANUAL string.
+
+TRAP...
+
+arr = ...
+
+Then many code_0 ... label_799
+
+Then:
+
+arr[9] -= 3
+arr[8] -= 9
+arr2 = arr
+arr2[2] += 1
+arr[1] = acc(arr, 6) % 100
+arr[6] = acc(arr, 5) % 100
+apply_twice(arr, 2, 4)
+arr2 = arr
+arr2[4] += 7
+apply_twice(arr, 2, 4)
+arr[6] -= 8
+arr.reverse()
+s385 = ...
+arr[3] = len(...)
+arr[3] *= 2
+arr[4:7] = sorted(arr[4:7])
+arr[6] -= 5
+arr[9] += 7
+t334 = ...
+arr[9] = int(t334) % 97
+arr[6] += 2
+arr[3] *= 2
+arr2 = arr
+arr2[1] += 7
+s623 = ...
+arr[1] = len(...)
+
+Then if __name__...
+
+Are there any other apply etc hidden? Search memory: I saw bump_all, mix defined but never called? Possibly trick. Check if any call to bump_all or mix ??? Scanning: I only saw apply_twice twice. bump, acc used.
+
+Check code_0... block for any arr mutation: I recall lines all like code_?, tmp_?, copy_?, note_?, label_?. But need verify there is no line like arr[...] = ??? In that range. Look at initial list: code_0 =..., tmp_1=..., code_2..., copy_3..., note_4..., label_5..., tmp_6..., code_7..., copy_8..., tmp_9..., etc. Pattern seems generated decoys. No arr assignment.
+
+What about after arr[9] -=3 etc, there are huge comment blocks. Comments start with # . So safe.
+
+Also there is MANUAL string: contains lines but inside triple quotes, not executed. Good.
+
+Also ensure acc(arr,6) after arr2[2] increment, but before arr[1] assignment, the acc uses current arr[1]=3 original, correct. We computed 18+3+8+22+9+6=66.
+
+acc(arr,5) after arr[1] became 66: 18+66+8+22+9=123 ->23 correct.
+
+Apply_twice: bump twice, yes 4+4=8.
+
+Second apply_twice after arr2[4] +=7: order: arr2=arr, then arr2[4]+=7, then apply_twice arr,2,4. Yes.
+
+arr[6] -=8 after second apply_twice.
+
+Reverse.
+
+s385 computed after reverse, before arr[3] change. Correct digits count 19.
+
+arr[3] *=2 after that.
+
+Sorted slice 4:7 - check values before sorted: arr at that point: [25,20,19,38,6,16,22,24,66,18] indices 4=6,5=16,6=22 sorted ascending same.
+
+arr[6] -=5 : 22-5=17 correct.
+
+arr[9] +=7: 18+7=25
+
+t334 = str(arr[1]) + str(arr[1]) arr[1]=20 -> "2020" -> 2020%97=80. Compute precisely: 97*20=1940 remainder 80. 97*21=2037 > . Good.
+
+arr[6] +=2 : 17+2=19
+
+arr[3] *=2 : 38*2=76
+
+arr2=arr ; arr2[1]+=7 : arr[1] 20+7=27
+
+s623 digits: Need recount after all changes, before arr[1] final assignment. Array before s623: [25,27,19,76,6,16,19,24,66,80] Digit counts: 25 2, 27 2, 19 2, 76 2, 6 1, 16 2, 19 2, 24 2, 66 2, 80 2 = 19. %50 =19. arr[1]=19
+
+Final array as above.
+
+Sum 350 neat round number, suggests plausible designed answer.
+
+Check if any mutation after s623 besides arr[1] ... No.
+
+Thus answer format strictly:
+
+ARRAY: [25, 19, 19, 76, 6, 16, 19, 24, 66, 80]
+SUM: 350
+
+Question statement: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output exactly those two lines.
+
