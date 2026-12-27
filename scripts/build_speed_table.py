@@ -118,14 +118,17 @@ def main():
     lines = [head, sep]
     for folder in sorted(acc):
         cells = []
+        SMALL = {"5k": 5000, "20k": 20000, "60k": 60000, "150k": 150000}
         for name, _, _ in BUCKETS[:4]:
             v = med(acc[folder][name]["pre"])
-            cells.append("%s t/s" % v if v else "—")
+            pv = probe_cell(folder, "pre", SMALL[name])
+            cells.append(pv if pv != "—" else ("%s t/s" % v if v else "—"))
         for want in (250000, 500000, 1000000):
             cells.append(probe_cell(folder, "pre", want))
         for name, _, _ in BUCKETS[:4]:
             v = med(acc[folder][name]["gen"])
-            cells.append("%s t/s" % v if v else "—")
+            pv = probe_cell(folder, "gen", SMALL[name])
+            cells.append(pv if pv != "—" else ("%s t/s" % v if v else "—"))
         for want in (250000, 500000, 1000000):
             cells.append(probe_cell(folder, "gen", want))
         alltok = [t for name, _, _ in BUCKETS for t in acc[folder][name]["tok"]]
