@@ -11,6 +11,7 @@ Usage:
       --size 250k --workers 2 --max-tokens 8000 --out-dir results/_speed_uniq
 """
 import argparse
+import hashlib
 import json
 import os
 import statistics
@@ -20,7 +21,7 @@ import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from speed_probe import build_prompt, looks_like_echo
+from speed_probe import build_prompt, looks_like_echo, norm_timings
 
 BASE = (os.environ.get("CHAIN_BENCH_ENDPOINT")
         or open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -34,11 +35,19 @@ def parse_size(text):
     return int(text)
 
 
-def ask(prompt, model, max_tokens, timeout=3600):
-    payload = {"model": model, "max_tokens": max_tokens, "messages": [{"role": "user", "content": prompt}]}
+def ask(prompt, model, max_tokens, timeout=7200):
+    key = os.environ.get("CHAIN_BENCH_API_KEY")
+    hdr = {"Content-Type": "application/json",
+           "User-Agent": ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                          "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")}
+    if key:
+        hdr["Authorization"] = "Bearer " + key
+    payload = {"model": model, "max_tokens": max_tokens,
+               "messages": [{"role": "user", "content": prompt}],
+               "stream": False, "temperature": 0.7}
     req = urllib.request.Request(BASE + "/v1/chat/completions",
                                  data=json.dumps(payload).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers=hdr)
     t0 = time.time()
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = json.load(r)
@@ -70,18 +79,22 @@ def main():
                              "start_ts": round(start, 2), "end_ts": round(time.time() - zero, 2)})
             return
         end = time.time() - zero
-        st = data.get("timings") or {}
-        msg = ((data.get("choices") or [{}])[0].get("message") or {})
+        st = norm_timings(data)
+        ch = (data.get("choices") or [{}])[0]
+        msg = ch.get("message") or {}
         rec = {"want": target, "worker": i,
                "prompt_n": st.get("prompt_n"), "cache_n": st.get("cache_n"),
                "prompt_tps": st.get("prompt_per_second"),
                "gen_tps": st.get("predicted_per_second"),
                "predicted_n": st.get("predicted_n"),
-               "finish": (data.get("choices") or [{}])[0].get("finish_reason"),
+               "finish": ch.get("finish_reason"),
                "wall_s": round(wall, 1), "start_ts": round(start, 2), "end_ts": round(end, 2),
                "concurrent": True,
+               "max_tokens": a.max_tokens,
+               "prompt_hash": hashlib.sha256(prompt.encode()).hexdigest()[:16],
                "echo": looks_like_echo(msg.get("content") or ""),
-               "story_head": (msg.get("content") or "")[:120].replace("\n", " ")}
+               "story_head": (msg.get("content") or "")[:120].replace("\n", " "),
+               "answer_head": (msg.get("content") or "")[:300]}
         with lock:
             rows.append(rec)
             print("  поток %d: префилл %s t/s, генерация %s t/s, промпт %s, %s c"
