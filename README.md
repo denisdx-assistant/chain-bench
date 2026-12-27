@@ -119,7 +119,7 @@ run more than once shows the mean over its valid runs, so a cell can be fraction
 <!-- summary:start -->
 | Run | Overall (errors) | Median tokens/task | Test 1 en (correct) | Test 1 ru (correct) | Test 1 zh (correct) | Test 1 subsets 8 (all langs) | Test 2 (correct) |
 |---|---|---|---|---|---|---|---|
-| ⚠ Muse-1.5-NVFP4 · unresolved 3 | 82m35s · 26% err | 4928 | 17m24s 11/16 | 16m01s 11/17 | 20m12s 10.5/16 | 9m39s 13/24 | 28m58s 19/20 |
+| ⚠ Muse-1.5-NVFP4 · unresolved 3 | 82m35s · 26% err | 4759 | 17m24s 11/16 | 16m01s 11/17 | 20m12s 10.5/16 | 10m49s 13.5/24 | 28m58s 19/20 |
 | Muse-1.5-Q8 | 112m40s · 30% err | 3889 | 28m25s 12/17 | 21m02s 11/17 | 24m34s 10/17 | 19m13s 14/24 | 38m39s 17/20 |
 | Qwen3.8-27B-UD-Q4_K_M · NCCL, 2 GPUs | 141m00s · 38% err | 4099 | 17m20s 12/17 | 18m24s 10/17 | 21m19s 12/17 | 18m18s 12/24 | 83m57s 10/20 |
 | Qwen3.8-27B-UD-Q4_K_M | 442m14s · 30% err | 4144 | 108m21s 12/17 | 93m16s 11/17 | 91m48s 12/17 | 22m14s 12/24 | 148m49s 15/20 |
