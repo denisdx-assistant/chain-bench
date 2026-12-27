@@ -1,0 +1,379 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[6] *= 28
+...
+"""
+
+TRAP_0 ... etc
+
+arr = [6, 5, 13, 12, 12, 26, 17, 9, 6, 14]
+
+tmp_0 = arr[2] + 16
+... many tmp etc non-mutating
+
+arr.reverse()
+# comments
+
+arr[6] += 4
+...
+
+arr[3] *= 2
+...
+
+arr[4] = acc(arr, 8) % 100
+...
+
+arr[7] *= 2
+...
+
+arr[7] = acc(arr, 5) % 100
+...
+
+arr[6] -= 8
+...
+
+arr2 = arr
+...
+
+arr2[2] += 7
+...
+
+arr[5] -= 6
+...
+
+apply_twice(arr, 4, 2)
+...
+t280 = str(arr[2]) + str(arr[3])
+...
+arr[7] = int(t280) % 97
+...
+
+arr[6] *= 2
+...
+
+arr[6] += 2
+...
+
+apply_twice(arr, 6, 3)
+...
+
+arr[1] = acc(arr, 8) % 100
+...
+
+arr[0], arr[8] = arr[8], arr[0]
+...
+
+arr[0] = acc(arr, 5) % 100
+...
+
+t132 = str(arr[4]) + str(arr[6])
+...
+arr[7] = int(t132) % 97
+...
+
+arr[0], arr[6] = arr[6], arr[0]
+...
+
+s457 = ''.join(str(x) for x in arr)
+...
+
+arr[9] = len(re.findall(r'\d', s457)) % 50
+...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need compute carefully.
+
+We have only real statements. MANUAL and TRAP are strings/vars not executed. All tmp_*, copy_*, code_*, note_*, label_* are assignments reading arr but not mutating.
+
+Except real mutations interspersed.
+
+List them in order scanning text.
+
+Let's extract sequential real lines:
+
+1. arr = [6, 5, 13, 12, 12, 26, 17, 9, 6, 14]
+ indices: 0:6,1:5,2:13,3:12,4:12,5:26,6:17,7:9,8:6,9:14
+
+Then many tmp etc (no mutation)
+
+Then: arr.reverse()
+=> reversed: [14,6,9,17,26,12,12,13,5,6]
+Check: original reversed order: last 14 first, then 6, 9, 17, 26, 12, 12, 13, 5, 6. Yes.
+
+Then comments, then:
+
+arr[6] += 4
+arr[6] currently index 6 = 12. +4 => 16
+Arr: [14,6,9,17,26,12,16,13,5,6]
+
+Next real:
+arr[3] *= 2
+arr[3]=17 => 34
+Arr: [14,6,9,34,26,12,16,13,5,6]
+
+Next:
+arr[4] = acc(arr, 8) % 100
+acc(a,n) sums first n elements? definition: acc(a,n) if n<=0 0 else a[n-1] + acc(a,n-1). So sum a[0..n-1] i.e., first 8 elements.
+Compute first 8: indices 0-7: 14+6+9+34+26+12+16+13 = ?
+14+6=20, +9=29, +34=63, +26=89, +12=101, +16=117, +13=130. %100 =30.
+So arr[4]=30 (was 26)
+Arr: [14,6,9,34,30,12,16,13,5,6]
+
+Next:
+arr[7] *= 2
+arr[7]=13 =>26
+Arr: [14,6,9,34,30,12,16,26,5,6]
+
+Next:
+arr[7] = acc(arr, 5) % 100
+acc first 5: indices 0-4: 14+6+9+34+30=93. %100=93.
+So arr[7]=93 (was 26)
+Arr: [14,6,9,34,30,12,16,93,5,6]
+
+Next:
+arr[6] -= 8
+arr[6]=16 =>8
+Arr: [14,6,9,34,30,12,8,93,5,6]
+
+Next:
+arr2 = arr   # alias, same object
+
+Next:
+arr2[2] += 7
+That mutates arr[2] as same list. arr[2]=9 =>16
+Arr: [14,6,16,34,30,12,8,93,5,6]
+
+Next:
+arr[5] -= 6
+arr[5]=12 =>6
+Arr: [14,6,16,34,30,6,8,93,5,6]
+
+Next:
+apply_twice(arr, 4, 2)
+apply_twice bumps twice: bump(arr,4,2) twice => +2+2 = +4
+arr[4]=30 =>34
+Arr: [14,6,16,34,34,6,8,93,5,6]
+
+Next: (search after that)
+t280 = str(arr[2]) + str(arr[3])
+arr[2]=16, arr[3]=34 => "1634"
+
+Next:
+arr[7] = int(t280) % 97
+int("1634")=1634. 1634 %97 ? 97*16=1552 remainder 82. 97*16=1552, 1634-1552=82.
+So arr[7]=82
+Arr: [14,6,16,34,34,6,8,82,5,6]
+
+Next:
+arr[6] *= 2
+arr[6]=8 =>16
+Arr: [14,6,16,34,34,6,16,82,5,6]
+
+Next:
+arr[6] += 2
+=>18
+Arr: [14,6,16,34,34,6,18,82,5,5? Wait check index 8,9] : [14,6,16,34,34,6,18,82,5,6]
+
+Next:
+apply_twice(arr, 6, 3)
++3 twice = +6 => arr[6]=18+6=24
+Arr: [14,6,16,34,34,6,24,82,5,6]
+
+Next:
+arr[1] = acc(arr, 8) % 100
+First 8 elements indices 0-7: 14+6+16+34+34+6+24+82 = ?
+14+6=20, +16=36, +34=70, +34=104, +6=110, +24=134, +82=216. %100=16.
+So arr[1]=16 (was 6)
+Arr: [14,16,16,34,34,6,24,82,5,6]
+
+Next:
+arr[0], arr[8] = arr[8], arr[0]
+Swap index 0 and 8: arr0=14, arr8=5 => swap => arr0=5, arr8=14
+Arr: [5,16,16,34,34,6,24,82,14,6]
+
+Next:
+arr[0] = acc(arr, 5) % 100
+First 5: 5+16+16+34+34 =105. %100=5.
+So arr[0]=5 (unchanged coincidentally)
+Arr: [5,16,16,34,34,6,24,82,14,6]
+
+Next:
+t132 = str(arr[4]) + str(arr[6])
+arr[4]=34, arr[6]=24 => "3424"
+
+Next:
+arr[7] = int(t132) % 97
+3424 %97: 97*35=3395 remainder 29. 97*35=3395, 3424-3395=29.
+So arr[7]=29
+Arr: [5,16,16,34,34,6,24,29,14,6]
+
+Next:
+arr[0], arr[6] = arr[6], arr[0]
+Swap 0 and 6: arr0=5, arr6=24 => arr0=24, arr6=5
+Arr: [24,16,16,34,34,6,5,29,14,6]
+
+Next:
+s457 = ''.join(str(x) for x in arr)
+Compute string: "24"+"16"+"16"+"34"+"34"+"6"+"5"+"29"+"14"+"6" = "24161634346529146" ? Let's concatenate: 24 16 =>2416, +16 =>241616, +34=>24161634, +34=>2416163434, +6=>24161634346, +5=>241616343465, +29=>24161634346529, +14=>2416163434652914, +6=>24161634346529146. Yes digits count: each number digits: 2+2+2+2+2+1+1+2+2+1=17 digits. Good.
+
+Next:
+arr[9] = len(re.findall(r'\d', s457)) % 50
+len =17 %50=17
+So arr[9]=17 (was 6)
+Arr: [24,16,16,34,34,6,5,29,14,17]
+
+Are there any other real statements after that? Scanning remainder: only comments, then if __name__.
+
+Wait double-check I didn't miss any real statements hidden among tmp sections. The initial section after arr definition up to reverse had many tmp etc but no mutation? Let's verify systematically list all lines not starting with # and not def, not tmp/copy/etc.
+
+Potential hidden: after reverse, there was list: I scanned sequentially in prompt order.
+
+Let's go through text order chunk by chunk re-checking.
+
+After arr definition block (tmp_0 to tmp_799), next line is arr.reverse() yes.
+
+Then comments many, then arr[6] += 4 yes.
+
+Then comments many, then arr[3] *= 2 yes.
+
+Then comments many, then arr[4] = acc(arr, 8) % 100 yes.
+
+Then comments many, then arr[7] *= 2 yes.
+
+Then comments many, then arr[7] = acc(arr, 5) % 100 yes.
+
+Then comments many, then arr[6] -= 8 yes.
+
+Then comments many, then arr2 = arr yes.
+
+Then comments many, then arr2[2] += 7 yes.
+
+Then comments many, then arr[5] -= 6 yes.
+
+Then comments many, then apply_twice(arr, 4, 2) yes.
+
+Then comments, then t280 = ... yes.
+
+Then comments, then arr[7] = int(t280) % 97 yes.
+
+Then comments, then arr[6] *= 2 yes.
+
+Then comments, then arr[6] += 2 yes.
+
+Then comments, then apply_twice(arr, 6, 3) yes.
+
+Then comments, then arr[1] = acc(arr, 8) % 100 yes.
+
+Then comments, then arr[0], arr[8] = arr[8], arr[0] yes.
+
+Then comments, then arr[0] = acc(arr, 5) % 100 yes.
+
+Then comments, then t132 = ... yes.
+
+Then comments, then arr[7] = int(t132) % 97 yes.
+
+Then comments, then arr[0], arr[6] = arr[6], arr[0] yes.
+
+Then comments, then s457 = ... yes.
+
+Then comments, then arr[9] = len(re.findall(r'\d', s457)) % 50 yes.
+
+Then comments, then if main.
+
+That matches pattern typical test.
+
+Double check arithmetic each step again thoroughly, possible off-by-one in acc: acc(a,8) sums a[7] down to a[0]. Yes first 8.
+
+acc(arr,5) sums first 5.
+
+First calculation after reverse:
+
+Reverse array correct? Original: [6,5,13,12,12,26,17,9,6,14]
+Reverse: iterate from end: 14,6,9,17,26,12,12,13,5,6 correct.
+
+arr[6] +=4: index 6 in reversed is 12 (0:14,1:6,2:9,3:17,4:26,5:12,6:12,7:13,8:5,9:6) =>16 correct.
+
+arr[3] *=2: 17=>34 correct.
+
+acc 8: sum 14+6+9+34+26+12+16+13 = let's recalc: 14+6=20, 20+9=29, 29+34=63, 63+26=89, 89+12=101, 101+16=117, 117+13=130 =>30 correct.
+
+arr[7]*=2: 13=>26 correct.
+
+acc5: 14+6+9+34+30=93 correct.
+
+arr[6]-=8: 16=>8 correct.
+
+arr2[2]+=7: 9=>16 correct.
+
+arr[5]-=6: 12=>6 correct.
+
+apply_twice arr4: 30+4=34 correct.
+
+t280: arr2=16, arr3=34 => "1634" %97: compute 97*16=1552, remainder 82 correct.
+
+arr[6]*=2: 8=>16
+
+arr[6]+=2: 16=>18
+
+apply_twice arr6,3: +6 =>24
+
+arr[1]= acc8 %100: list before: [14,6,16,34,34,6,24,82,5,6] Wait arr[7] was 82, yes. Sum first 8: 14+6=20, +16=36, +34=70, +34=104, +6=110, +24=134, +82=216 =>16 correct. arr1 becomes 16.
+
+Swap 0 and 8: [5,16,16,34,34,6,24,82,14,6] correct.
+
+arr0 = acc5: 5+16+16+34+34=105 =>5 correct stays.
+
+t132: arr4=34, arr6=24 =>3424 %97: 97*35=3395 remainder 29 correct.
+
+arr7=29.
+
+Swap 0 and 6: [24,16,16,34,34,6,5,29,14,6] correct.
+
+s457 digits: count numbers digits: 24(2),16(2)=4,16(2)=6,34(2)=8,34(2)=10,6(1)=11,5(1)=12,29(2)=14,14(2)=16,6(1)=17 correct.
+
+arr9=17.
+
+Final array: [24, 16, 16, 34, 34, 6, 5, 29, 14, 17]
+
+Sum: compute: 24+16=40, +16=56, +34=90, +34=124, +6=130, +5=135, +29=164, +14=178, +17=195.
+
+SUM: 195
+
+Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Format example: ARRAY: [24, 16, 16, 34, 34, 6, 5, 29, 14, 17]
+SUM: 195

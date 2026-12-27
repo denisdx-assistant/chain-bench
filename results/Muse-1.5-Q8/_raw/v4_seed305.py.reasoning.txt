@@ -1,0 +1,388 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[2], arr[2] = arr[2], arr[2]
+arr[4], arr[3] = arr[3], arr[4]
+arr[0] += 40
+arr2[3] = 47
+arr[4] += 10
+arr[9] += 56
+arr[5] = 18
+arr[7] += 10
+"""
+
+TRAP_0 = "arr[9] = 762"
+...
+
+arr = [6, 19, 19, 13, 21, 22, 10, 17, 6, 23]
+
+... huge program ...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name the final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need execute mentally? Need parse effective lines. Many comments # ... not executed. Many tmp_ etc assignments don't mutate arr. Only real mutations count.
+
+We need simulate.
+
+Initial arr = [6, 19, 19, 13, 21, 22, 10, 17, 6, 23]
+Indices 0-9.
+
+We go through list sequentially extracting non-comment executable lines that affect arr or arr2 alias, or functions.
+
+Let's list in order scanning text.
+
+First definitions, MANUAL, TRAPs - no effect.
+
+arr = ...
+
+Then tmp_0 ... up to note_799 etc. All those are reads only: tmp_ = arr[...] + const, copy = arr[...], note = str..., code = re.sub..., label = string. No mutation.
+
+Then t692 = str(arr[6]) + str(arr[0])
+At this point arr still initial? Wait check: before t692, any mutation? Scanning initial segment: only reads. Yes.
+
+So t692 = str(10) + str(6) = "106"
+
+Then many comments.
+
+arr[4] = int(t692) % 97
+int("106")=106 %97 = 9
+So arr[4] = 9 (was 21)
+
+Now arr = [6,19,19,13,9,22,10,17,6,23]
+
+Comments...
+
+arr[8] -= 1
+arr[8] = 6-1=5
+
+arr = [6,19,19,13,9,22,10,17,5,23]
+
+arr2 = arr   # alias same list object
+
+Comments...
+
+arr2[7] += 1
+arr2 is same, so arr[7] +=1 : 17->18
+
+arr = [6,19,19,13,9,22,10,18,5,23]
+
+s356 = ''.join(str(x) for x in arr)
+Compute: "6"+"19"+"19"+"13"+"9"+"22"+"10"+"18"+"5"+"23" = "61919139 22 10 18 5 23" concatenated: Let's count digits later.
+s356 = "61919139221018523" ? Let's write carefully: 6 |19|19|13|9|22|10|18|5|23 => "6"+"19"=619, +"19"=61919, +"13"=6191913, +"9"=61919139, +"22"=6191913922, +"10"=619191392210, +"18"=61919139221018, +"5"=619191392210185, +"23"=61919139221018523
+Length digits = 17? Count: 1+2+2+2+1+2+2+2+1+2=17. yes.
+
+arr[0] = len(re.findall(r'\d', s356)) % 50
+len =17 %50=17
+So arr[0]=17 (was 6)
+
+arr = [17,19,19,13,9,22,10,18,5,23]
+
+Next: apply_twice(arr, 6, 3)
+apply_twice does bump twice: arr[6] +=3 twice => +6
+arr[6]=10+6=16
+
+arr = [17,19,19,13,9,22,16,18,5,23]
+
+arr[4] += 9
+arr[4]=9+9=18
+
+arr = [17,19,19,13,18,22,16,18,5,23]
+
+s275 = ''.join(str(x) for x in arr)
+Compute digits: 17(2)+19(2)+19(2)+13(2)+18(2)+22(2)+16(2)+18(2)+5(1)+23(2)=19 digits.
+
+arr[3] = len(re.findall(r'\d', s275)) % 50
+=19 %50=19
+arr[3]=19 (was 13)
+
+arr = [17,19,19,19,18,22,16,18,5,23]
+
+arr2 = arr (alias again, same)
+
+arr2[7] += 2
+arr[7]=18+2=20
+
+arr = [17,19,19,19,18,22,16,20,5,23]
+
+arr[0] += 6
+arr[0]=17+6=23
+
+arr = [23,19,19,19,18,22,16,20,5,23]
+
+arr[2:5] = sorted(arr[2:5])
+Slice indices 2,3,4 values: 19,19,18 sorted => 18,19,19
+Assign back: arr[2]=18, arr[3]=19, arr[4]=19
+arr = [23,19,18,19,19,22,16,20,5,23] ??? Wait check: original arr[2]=19, arr[3]=19, arr[4]=18 => sorted 18,19,19. So yes.
+
+arr[5], arr[4] = arr[4], arr[5]
+Swap indices 5 and 4: arr[5]=22, arr[4]=19 => after swap arr[5]=19, arr[4]=22
+arr = [23,19,18,19,22,19,16,20,5,23]
+
+apply_twice(arr, 4, 5)
+arr[4] +=5 twice = +10 => 22+10=32
+arr = [23,19,18,19,32,19,16,20,5,23]
+
+apply_twice(arr, 6, 1)
+arr[6] +=1 twice = +2 => 16+2=18
+arr = [23,19,18,19,32,19,18,20,5,23]
+
+bump_all(arr, 1)
+bump_all for i in range(0, len(a), 2): i=0,2,4,6,8 each +=1
+So:
+arr[0]=23+1=24
+arr[2]=18+1=19
+arr[4]=32+1=33
+arr[6]=18+1=19
+arr[8]=5+1=6
+Others unchanged: 1:19,3:19,5:19,7:20,9:23
+
+arr = [24,19,19,19,33,19,19,20,6,23]
+
+arr[9] -= 5
+arr[9]=23-5=18
+arr = [24,19,19,19,33,19,19,20,6,18]
+
+arr[7], arr[4] = arr[4], arr[7]
+Swap 7 and 4: arr[7]=20, arr[4]=33 => arr[7]=33, arr[4]=20
+arr = [24,19,19,19,20,19,19,33,6,18]
+
+arr[8] -= 4
+arr[8]=6-4=2
+arr = [24,19,19,19,20,19,19,33,2,18]
+
+arr[3:6] = sorted(arr[3:6])
+Slice indices 3,4,5 values: 19,20,19 sorted => 19,19,20
+Assign: arr[3]=19 (same), arr[4]=19 (was 20), arr[5]=20 (was 19)
+arr = [24,19,19,19,19,20,19,33,2,18]
+
+arr.reverse()
+Reverse whole list:
+Original order index:0 24,1 19,2 19,3 19,4 19,5 20,6 19,7 33,8 2,9 18
+Reversed: 18,2,33,19,20,19,19,19,19,24
+Check: reverse sequence: last 18 first, then 2, then 33, then 19 (index6), then 20 (index5), then 19 (index4), then 19 (index3), then 19 (index2), then 19 (index1), then 24 (index0)
+arr = [18,2,33,19,20,19,19,19,19,24]
+
+arr[6:9] = sorted(arr[6:9])
+Slice indices 6,7,8 values: 19,19,19 sorted same => unchanged.
+arr = same.
+
+End? After that many comments, then if __name__ print.
+
+Wait need double-check did we miss any other executable lines between sections? Let's scan systematically original text again after arr[6:9]... It ends with comments only. Good.
+
+But earlier segments: Did we miss any operations like ??? Between initial tmp section and t692, there was also ??? Check list again top to bottom after arr definition.
+
+Scrolling mentally: tmp_0 ... note_799 all reads.
+
+Then t692.
+
+Then arr[4] = ...
+
+Then arr[8] -=1
+
+Then arr2 = arr
+
+Then arr2[7] +=1
+
+Then s356
+
+Then arr[0] = ...
+
+Then apply_twice(arr,6,3)
+
+Then arr[4] +=9
+
+Then s275
+
+Then arr[3] = ...
+
+Then arr2 = arr (second)
+
+Then arr2[7] +=2
+
+Then arr[0] +=6
+
+Then arr[2:5] sorted
+
+Then arr[5], arr[4] swap
+
+Then apply_twice(arr,4,5)
+
+Then apply_twice(arr,6,1)
+
+Then bump_all(arr,1)
+
+Then arr[9] -=5
+
+Then arr[7], arr[4] swap
+
+Then arr[8] -=4
+
+Then arr[3:6] sorted
+
+Then arr.reverse()
+
+Then arr[6:9] sorted
+
+Looks plausible designed puzzle: many distractors.
+
+But need verify each step calculations thoroughly, especially t692, s356 length, s275 length.
+
+t692 = str(arr[6]) + str(arr[0])
+At that point arr[6] initially 10, arr[0] 6 => "106" %97 = 9 correct.
+
+arr[8] -=1 => 5 correct.
+
+arr2[7] +=1 : arr[7] initially 17 =>18 correct.
+
+s356 length: arr at that point: [6,19,19,13,9,22,10,18,5,23] Wait arr[4] changed to 9, arr[8] to 5, arr[7] to 18. Yes digits: 6(1),19(2)=3,19=5,13=7,9=8,22=10,10=12,18=14,5=15,23=17 correct. arr[0]=17.
+
+apply_twice(arr,6,3): bump twice: 10->13->16 correct.
+
+arr[4] +=9: 9->18 correct.
+
+s275: arr = [17,19,19,13,18,22,16,18,5,23] digits: 17 2,19 2 total4,19 6,13 8,18 10,22 12,16 14,18 16,5 17,23 19 correct. arr[3]=19 (was13)
+
+arr2[7] +=2: 18->20 correct.
+
+arr[0] +=6: 17->23 correct.
+
+arr[2:5] sorted: indices 2=19,3=19,4=18 sorted 18,19,19 correct.
+
+Swap arr[5] and arr[4]: arr[5]=22, arr[4]=19 (after sort arr[4]=19). Swap => arr[4]=22, arr[5]=19 correct.
+
+apply_twice(arr,4,5): arr[4]=22 +10=32 correct.
+
+apply_twice(arr,6,1): arr[6]=16 +2=18 correct.
+
+bump_all(arr,1): even indices 0,2,4,6,8
+arr before: [23,19,18,19,32,19,18,20,5,23]
+After: [24,19,19,19,33,19,19,20,6,23] correct.
+
+arr[9] -=5: 23->18 correct.
+
+Swap arr[7] (20) and arr[4] (33): arr[4]=20, arr[7]=33 correct.
+
+arr[8] -=4: 6->2 correct.
+
+arr[3:6] sorted: indices 3=19,4=20,5=19 => sorted 19,19,20 => arr[4]=19, arr[5]=20 correct. Note arr[3] stays 19.
+
+arr.reverse(): compute again before reverse: [24,19,19,19,19,20,19,33,2,18]
+Wait check arr[?] List: index0 24,1 19,2 19,3 19,4 19,5 20,6 19,7 33,8 2,9 18. Yes.
+
+Reverse: [18,2,33,19,20,19,19,19,19,24] Check mapping:
+rev0 = orig9 18 ok
+rev1 = orig8 2 ok
+rev2 = orig7 33 ok
+rev3 = orig6 19 ok
+rev4 = orig5 20 ok
+rev5 = orig4 19 ok
+rev6 = orig3 19 ok
+rev7 = orig2 19 ok
+rev8 = orig1 19 ok
+rev9 = orig0 24 ok
+
+arr[6:9] sorted: indices 6=19,7=19,8=19 unchanged.
+
+Final sum: compute: 18+2=20, +33=53, +19=72, +20=92, +19=111, +19=130, +19=149, +19=168, +24=192.
+
+Sum =192
+
+Check alternative: sum before reverse also: 24+19+19+19+19+20+19+33+2+18 =192 same (reverse/sort preserve sum). Good.
+
+Are there any hidden executable lines in MANUAL? No, it's string literal.
+
+TRAP_... strings.
+
+Functions definitions only.
+
+Potential trap: arr2 = arr alias, but after some operations like arr[2:5] = sorted... that mutates list in place, alias still same. arr.reverse() in place. All good.
+
+What about apply_twice etc definitions fine.
+
+Potential missing: between s356 and arr[0] ... there were many comments only.
+
+Between apply_twice(arr,6,3) and arr[4] +=9 many comments only.
+
+Double-check scanning original text for lines not starting with # and not tmp/copy etc between segments: I used visual scanning from prompt. Could there be a line like ??? Let's do systematic grep mental: In provided text, non-comment executable lines after initial tmp block:
+
+Search memory:
+
+t692 = ...
+arr[4] = int(t692) % 97
+arr[8] -= 1
+arr2 = arr
+arr2[7] += 1
+s356 = ...
+arr[0] = len(...)
+apply_twice(arr, 6, 3)
+arr[4] += 9
+s275 = ...
+arr[3] = len(...)
+arr2 = arr
+arr2[7] += 2
+arr[0] += 6
+arr[2:5] = sorted(arr[2:5])
+arr[5], arr[4] = arr[4], arr[5]
+apply_twice(arr, 4, 5)
+apply_twice(arr, 6, 1)
+bump_all(arr, 1)
+arr[9] -= 5
+arr[7], arr[4] = arr[4], arr[7]
+arr[8] -= 4
+arr[3:6] = sorted(arr[3:6])
+arr.reverse()
+arr[6:9] = sorted(arr[6:9])
+
+Yes that matches typical test design incremental.
+
+Check also initial tmp block: any line like arr[?] = ??? I saw tmp_0 ... note_799. All prefixed tmp_, copy_, note_, code_, label_. Those are safe.
+
+One more: after arr definition, first line tmp_0 = arr[4] +33 etc.
+
+Yes.
+
+Thus answer:
+
+ARRAY: [18, 2, 33, 19, 20, 19, 19, 19, 19, 24]
+SUM: 192
+
+Format strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Provide exactly those two lines.
+
+Ensure spacing? Example: ARRAY: [numbers, comma separated] Likely expect "[18, 2, 33, 19, 20, 19, 19, 19, 19, 24]"
+
+Output.

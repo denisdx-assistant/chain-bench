@@ -1,0 +1,489 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[3] = 50
+arr2[5] = 43
+arr[0], arr[3] = arr[3], arr[0]
+arr[8] += 44
+arr[1], arr[5] = arr[5], arr[1]
+arr2[7] = 35
+arr2[6] = 47
+arr[1] += 49
+"""
+
+TRAP_0 = "arr[4] = 300"
+...
+
+arr = [18, 18, 28, 18, 14, 16, 7, 27, 2, 13]
+
+... huge noise ...
+
+arr.reverse()
+...
+arr[3] += 5
+...
+arr2 = arr
+...
+arr2[2] += 3
+...
+arr[1], arr[8] = arr[8], arr[1]
+...
+arr[4:7] = sorted(arr[4:7])
+...
+arr[4] = acc(arr, 5) % 100
+...
+arr[3:6] = sorted(arr[3:6])
+...
+arr[2], arr[6] = arr[6], arr[2]
+...
+apply_twice(arr, 7, 4)
+...
+arr[1] *= 2
+...
+t973 = str(arr[7]) + str(arr[2])
+...
+arr[0] = int(t973) % 97
+...
+arr2 = arr
+...
+arr2[3] += 2
+...
+arr2 = arr
+...
+arr2[3] += 6
+...
+arr[7] += 5
+...
+t58 = str(arr[1]) + str(arr[4])
+...
+arr[0] = int(t58) % 97
+...
+arr[8] += 1
+...
+bump_all(arr, 5)
+...
+arr[2] *= 2
+...
+arr[2] += 3
+...
+s590 = ''.join(str(x) for x in arr)
+...
+arr[6] = len(re.findall(r'\d', s590)) % 50
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+Question: name final array arr after running...
+
+We need execute mentally? Need simulate real code.
+
+Important: MANUAL, TRAP_* are just strings, not executed. Only top-level statements.
+
+Initial arr = [18, 18, 28, 18, 14, 16, 7, 27, 2, 13]
+
+Then many tmp_*, code_*, copy_*, note_*, label_* assignments. They read arr but do not modify arr. Wait check: tmp_0 = arr[8] + 48 etc. No mutation. code_1 = re.sub... copy = arr[...] note = str... label = "..."
+
+So until arr.reverse() arr unchanged.
+
+Need carefully scan for any real mutations between initial and reverse. The list from tmp_0 to tmp_799 seems all non-mutating. Check quickly scan mentally: All lines start tmp_, code_, copy_, label_, note_ . Yes.
+
+Then:
+
+arr.reverse()
+
+So arr becomes reversed: initial [18,18,28,18,14,16,7,27,2,13] reversed => [13,2,27,7,16,14,18,18,28,18]
+
+Wait compute: reverse index: 9:13, 8:2, 7:27, 6:7, 5:16, 4:14, 3:18, 2:28, 1:18, 0:18 => [13,2,27,7,16,14,18,18,28,18] Wait check mapping: Original list positions:
+
+0 18
+1 18
+2 28
+3 18
+4 14
+5 16
+6 7
+7 27
+8 2
+9 13
+
+Reversed:
+0 <-9 =13 correct
+1 <-8 =2
+2 <-7 =27
+3 <-6 =7
+4 <-5 =16
+5 <-4 =14
+6 <-3 =18
+7 <-2 =28 ? Wait earlier I wrote 18. Let's recalc: index 7 in reversed corresponds to original 2 =28. Yes.
+8 <-1 =18
+9 <-0 =18
+
+So arr = [13, 2, 27, 7, 16, 14, 18, 28, 18, 18]
+
+Good catch.
+
+Then many comments # ... until:
+
+arr[3] += 5
+
+So arr[3] = 7+5=12
+
+arr = [13,2,27,12,16,14,18,28,18,18]
+
+Then comments until:
+
+arr2 = arr
+
+Note arr2 = arr alias same list object. Subsequent arr2 mutations affect arr as well.
+
+Then comments until:
+
+arr2[2] += 3
+
+arr[2]=27+3=30
+
+arr = [13,2,30,12,16,14,18,28,18,18]
+
+Then comments until:
+
+arr[1], arr[8] = arr[8], arr[1]
+
+Swap 1 and 8: arr[1]=2, arr[8]=18 swap => arr[1]=18, arr[8]=2
+
+arr = [13,18,30,12,16,14,18,28,2,18]
+
+Then comments until:
+
+arr[4:7] = sorted(arr[4:7])
+
+Slice 4:7 = indices 4,5,6 = [16,14,18] sorted => [14,16,18]
+Assign back: arr[4]=14, arr[5]=16, arr[6]=18
+
+arr currently: index: 0 13,1 18,2 30,3 12,4 14,5 16,6 18,7 28,8 2,9 18
+
+Wait before sort: arr[4]=16, arr[5]=14, arr[6]=18. Sorted changes first two.
+
+So arr = [13,18,30,12,14,16,18,28,2,18]
+
+Then comments until:
+
+arr[4] = acc(arr, 5) % 100
+
+acc(a,n) sums first n elements? Definition: if n<=0 0 else a[n-1] + acc(a,n-1). So acc(arr,5) = sum arr[0..4] = 13+18+30+12+14 = 87. %100 =87.
+
+So arr[4]=87
+
+arr = [13,18,30,12,87,16,18,28,2,18]
+
+Then comments until:
+
+arr[3:6] = sorted(arr[3:6])
+
+Slice 3:6 = indices 3,4,5 = [12,87,16] sorted => [12,16,87]
+
+Assign: arr[3]=12 (same), arr[4]=16, arr[5]=87
+
+arr = [13,18,30,12,16,87,18,28,2,18]
+
+Then comments until:
+
+arr[2], arr[6] = arr[6], arr[2]
+
+Swap indices 2 and 6: arr[2]=30, arr[6]=18 => swap => arr[2]=18, arr[6]=30
+
+arr = [13,18,18,12,16,87,30,28,2,18]
+
+Then comments until:
+
+apply_twice(arr, 7, 4)
+
+apply_twice calls bump twice: a[7] +=4 twice => +8. arr[7]=28+8=36
+
+arr = [13,18,18,12,16,87,30,36,2,18]
+
+Then comments until:
+
+arr[1] *= 2
+
+arr[1]=18*2=36
+
+arr = [13,36,18,12,16,87,30,36,2,18]
+
+Then comments until:
+
+t973 = str(arr[7]) + str(arr[2])
+
+arr[7]=36, arr[2]=18 => t973 = "36"+"18" = "3618"
+
+Then comments until:
+
+arr[0] = int(t973) % 97
+
+int("3618") = 3618. 3618 % 97 ? 97*37 = 3589. 3618-3589=29. So arr[0]=29
+
+arr = [29,36,18,12,16,87,30,36,2,18]
+
+Then comments until:
+
+arr2 = arr
+
+alias again (already alias? arr2 already was arr; reassignment same)
+
+Then comments until:
+
+arr2[3] += 2
+
+arr[3]=12+2=14
+
+arr = [29,36,18,14,16,87,30,36,2,18]
+
+Then comments until:
+
+arr2 = arr (again)
+
+Then comments until:
+
+arr2[3] += 6
+
+arr[3]=14+6=20
+
+arr = [29,36,18,20,16,87,30,36,2,18]
+
+Then comments until:
+
+arr[7] += 5
+
+arr[7]=36+5=41
+
+arr = [29,36,18,20,16,87,30,41,2,18]
+
+Then comments until:
+
+t58 = str(arr[1]) + str(arr[4])
+
+arr[1]=36, arr[4]=16 => t58="3616"
+
+Then comments until:
+
+arr[0] = int(t58) % 97
+
+3616 % 97: 97*37=3589 remainder 27. So arr[0]=27
+
+arr = [27,36,18,20,16,87,30,41,2,18]
+
+Then comments until:
+
+arr[8] += 1
+
+arr[8]=2+1=3
+
+arr = [27,36,18,20,16,87,30,41,3,18]
+
+Then comments until:
+
+bump_all(arr, 5)
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+So even indices 0,2,4,6,8 +=5
+
+arr[0]=27+5=32
+arr[2]=18+5=23
+arr[4]=16+5=21
+arr[6]=30+5=35
+arr[8]=3+5=8
+
+Odd indices unchanged.
+
+arr = [32,36,23,20,21,87,35,41,8,18]
+
+Then comments until:
+
+arr[2] *= 2
+
+arr[2]=23*2=46
+
+arr = [32,36,46,20,21,87,35,41,8,18]
+
+Then comments until:
+
+arr[2] += 3
+
+arr[2]=46+3=49
+
+arr = [32,36,49,20,21,87,35,41,8,18]
+
+Then comments until:
+
+s590 = ''.join(str(x) for x in arr)
+
+s590 = "32"+"36"+"49"+"20"+"21"+"87"+"35"+"41"+"8"+"18" = "3236492021873541818" ? Let's construct: 32 36 =>3236, +49 =>323649, +20 =>32364920, +21 =>3236492021, +87 =>323649202187, +35 =>32364920218735, +41 =>3236492021873541, +8 =>32364920218735418, +18 =>3236492021873541818
+
+Length digits count? Need next:
+
+arr[6] = len(re.findall(r'\d', s590)) % 50
+
+Number of digits in s590 = total digits of each element string.
+
+Compute: 32 (2), 36 (2)=4, 49 (2)=6, 20 (2)=8, 21 (2)=10, 87 (2)=12, 35 (2)=14, 41 (2)=16, 8 (1)=17, 18 (2)=19
+
+So len =19. %50 =19
+
+arr[6] = 19 (was 35)
+
+arr = [32,36,49,20,21,87,19,41,8,18]
+
+Then rest comments, then if __name__ print.
+
+Sum: compute: 32+36=68, +49=117, +20=137, +21=158, +87=245, +19=264, +41=305, +8=313, +18=331
+
+SUM = 331
+
+Check if any missed real statements hidden in comments sections? Need verify systematic scanning. The prompt large. Possible traps: There are many lines not commented? Let's grep mental: After initial noise, statements interspersed. We listed:
+
+- arr.reverse()
+- arr[3] +=5
+- arr2 = arr
+- arr2[2] +=3
+- arr[1], arr[8] = ...
+- arr[4:7] = sorted(...)
+- arr[4] = acc(arr,5) %100
+- arr[3:6] = sorted(...)
+- arr[2], arr[6] = ...
+- apply_twice(arr,7,4)
+- arr[1] *=2
+- t973 = ...
+- arr[0] = int(t973) %97
+- arr2 = arr
+- arr2[3] +=2
+- arr2 = arr
+- arr2[3] +=6
+- arr[7] +=5
+- t58 = ...
+- arr[0] = int(t58) %97
+- arr[8] +=1
+- bump_all(arr,5)
+- arr[2] *=2
+- arr[2] +=3
+- s590 = ...
+- arr[6] = len(... ) %50
+
+Are there any others? Search memory scanning text: At top functions, MANUAL, TRAP.
+
+After tmp_799, reverse.
+
+Between reverse and arr[3] ??? comments only.
+
+Between arr[3] and arr2 = arr comments.
+
+Between arr2 = arr and arr2[2] comments.
+
+... etc.
+
+Double-check after arr[1] *=2 section: there is t973 line alone, then many comments, then arr[0]=...
+
+Yes.
+
+After arr2=arr second time? Wait sequence: first arr2=arr after reverse segment, then arr2[2]... Later after arr[0] first, there is arr2=arr, then arr2[3]+=2, then arr2=arr, then arr2[3]+=6
+
+Check if there were arr2[?] other? In comments many.
+
+After arr[7]+=5, t58, arr[0]=...
+
+After that arr[8]+=1, bump_all, arr[2]*=2, arr[2]+=3, s590, arr[6]=...
+
+Seems plausible test designed with many traps.
+
+Double-check initial reverse calculation again: arr = [18, 18, 28, 18, 14, 16, 7, 27, 2, 13]
+
+Reverse python: [13,2,27,7,16,14,18,28,18,18] ??? Wait mapping index 6 reversed = original 3 =18 correct, index 7 = original 2 =28 correct, index 8 = original 1 =18, index 9 = original 0 =18. So list: [13,2,27,7,16,14,18,28,18,18]
+
+Yes I used that.
+
+Then arr[3]+=5 => 7+5=12 correct.
+
+arr2[2]+=3 => 27+3=30 correct.
+
+Swap 1 and 8: 2 and 18 -> [13,18,30,12,16,14,18,28,2,18] correct.
+
+Sorted 4:7: slice [16,14,18] sorted [14,16,18] => [13,18,30,12,14,16,18,28,2,18] correct.
+
+acc(arr,5): sum first 5: 13+18+30+12+14=87 correct. arr[4]=87 => [13,18,30,12,87,16,18,28,2,18]
+
+Sorted 3:6: [12,87,16] -> [12,16,87] => [13,18,30,12,16,87,18,28,2,18] correct.
+
+Swap 2 and 6: 30 <->18 => [13,18,18,12,16,87,30,28,2,18] correct.
+
+apply_twice 7,4: 28+8=36 correct.
+
+arr[1]*=2: 18*2=36 correct.
+
+t973: arr[7]=36, arr[2]=18 => "3618" %97: compute 97*37=3589 remainder 29 correct.
+
+arr[0]=29
+
+arr2[3]+=2: 12+2=14
+
+arr2[3]+=6: 20
+
+arr[7]+=5: 36+5=41
+
+t58: arr[1]=36, arr[4]=16 => "3616" %97: 3616-3589=27 correct.
+
+arr[8]+=1: 2+1=3
+
+bump_all even +5: indices 0:29+5=34? Wait wait! Hold on: arr[0] after t58 was 27, not 29. Because second arr[0] overwritten to 27. Yes we used 27+5=32 correct. Good.
+
+arr[2]: 18+5=23 correct.
+arr[4]: 16+5=21 correct.
+arr[6]: 30+5=35 correct.
+arr[8]: 3+5=8 correct.
+
+arr[2]*=2 =>46, +3 =>49 correct.
+
+s590 digits: arr at that point [32,36,49,20,21,87,35,41,8,18] digits 19 correct.
+
+arr[6]=19 correct.
+
+Final: [32, 36, 49, 20, 21, 87, 19, 41, 8, 18]
+
+Sum recalc: 32+36=68, +49=117, +20=137, +21=158, +87=245, +19=264, +41=305, +8=313, +18=331.
+
+Answer format strictly:
+
+ARRAY: [32, 36, 49, 20, 21, 87, 19, 41, 8, 18]
+SUM: 331
+
+Provide only that? Instruction: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+So output two lines.
+

@@ -1,0 +1,418 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr2[2] = 31
+arr[1], arr[4] = arr[4], arr[1]
+arr[0], arr[9] = arr[9], arr[0]
+arr[6] = 32
+arr[0] *= 44
+arr2[4] = 15
+arr[5] += 11
+arr[9] += 51
+"""
+
+TRAP_0 = "arr[1] = 818"
+...
+
+arr = [2, 8, 24, 7, 3, 19, 20, 9, 19, 17]
+
+note_0 = str(arr[9]) + str(arr[8])
+...
+[ huge noise ]
+
+t250 = str(arr[2]) + str(arr[3])
+...
+arr[3] = int(t250) % 97
+...
+arr[6], arr[8] = arr[8], arr[6]
+...
+t918 = str(arr[4]) + str(arr[9])
+...
+arr[8] = int(t918) % 97
+...
+t161 = str(arr[1]) + str(arr[1])
+...
+arr[9] = int(t161) % 97
+...
+arr[5] += 6
+...
+arr2 = arr
+...
+arr2[7] += 7
+...
+arr.reverse()
+...
+arr2 = arr
+...
+arr2[1] += 1
+...
+arr[0] += 6
+...
+arr[8] *= 2
+...
+arr[3:6] = sorted(arr[3:6])
+...
+arr2 = arr
+...
+arr2[2] += 1
+...
+s554 = ''.join(str(x) for x in arr)
+...
+arr[9] = len(re.findall(r'\d', s554)) % 50
+...
+bump_all(arr, 3)
+...
+arr.reverse()
+...
+arr[4] -= 3
+...
+arr[0] += 1
+...
+arr[5] *= 2
+...
+s949 = ''.join(str(x) for x in arr)
+...
+arr[8] = len(re.findall(r'\d', s949)) % 50
+...
+arr[3] += 7
+...
+
+if __name__ == "__main__":
+    print("ARRAY:", arr)
+    print("SUM:", sum(arr))
+
+
+Question: name the final array arr after running this program and its sum. Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+We need execute program mentally? Need trace only real code, not comments, not TRAPs, not MANUAL, not noise assignments like note_*, tmp_*, copy_*, code_*, label_* which don't mutate arr (except reading). Real mutations are interspersed.
+
+We must parse sequentially.
+
+Initial arr = [2, 8, 24, 7, 3, 19, 20, 9, 19, 17]
+Indices 0-9.
+
+Then huge block note_0 to code_799 etc. Do any mutate arr? Let's scan: All are assignments to new variables: note_*, code_*, tmp_*, label_*, copy_*. Those read arr but don't change. Check: note_0 = str(arr[9]) + str(arr[8]) etc. tmp = arr[1] + 20 etc. copy = arr[4] etc. So no mutation.
+
+After code_799, then t250 = str(arr[2]) + str(arr[3])
+arr[2]=24, arr[3]=7 => t250 = "24"+"7" = "247"
+Then many comments, then:
+arr[3] = int(t250) % 97
+int 247 % 97 = 247 - 194 = 53. So arr[3] = 53
+Arr now: [2, 8, 24, 53, 3, 19, 20, 9, 19, 17]
+
+Next real:
+arr[6], arr[8] = arr[8], arr[6]
+Swap index6 (20) with index8 (19). So arr[6]=19, arr[8]=20
+Arr: [2, 8, 24, 53, 3, 19, 19, 9, 20, 17]
+
+Next:
+t918 = str(arr[4]) + str(arr[9])
+arr[4]=3, arr[9]=17 => "3"+"17" = "317"
+Then:
+arr[8] = int(t918) % 97
+317 % 97: 97*3=291 remainder 26. So arr[8]=26
+Arr: [2, 8, 24, 53, 3, 19, 19, 9, 26, 17]
+
+Next:
+t161 = str(arr[1]) + str(arr[1])
+arr[1]=8 => "8"+"8"="88"
+Then:
+arr[9] = int(t161) % 97
+88 %97 =88
+Arr: [2, 8, 24, 53, 3, 19, 19, 9, 26, 88]
+
+Next:
+arr[5] += 6
+arr[5]=19+6=25
+Arr: [2, 8, 24, 53, 3, 25, 19, 9, 26, 88]
+
+Next:
+arr2 = arr
+Note alias! arr2 points to same list object. So subsequent arr2[...] mutations affect arr, and vice versa.
+
+Next:
+arr2[7] += 7
+arr[7]=9+7=16
+Arr: [2, 8, 24, 53, 3, 25, 19, 16, 26, 88]
+
+Next:
+arr.reverse()
+Reverse list in place. arr2 also same object, so reversed.
+Current list reversed: original order reversed.
+List was: index:0 2,1 8,2 24,3 53,4 3,5 25,6 19,7 16,8 26,9 88
+Reversed: [88, 26, 16, 19, 25, 3, 53, 24, 8, 2]
+Check: reverse sequence: 88,26,16,19,25,3,53,24,8,2 yes.
+
+Next:
+arr2 = arr
+again alias (already).
+
+Next:
+arr2[1] += 1
+arr[1]=26+1=27
+Arr: [88, 27, 16, 19, 25, 3, 53, 24, 8, 2]
+
+Next:
+arr[0] += 6
+88+6=94
+Arr: [94, 27, 16, 19, 25, 3, 53, 24, 8, 2]
+
+Next:
+arr[8] *= 2
+arr[8]=8*2=16
+Arr: [94, 27, 16, 19, 25, 3, 53, 24, 16, 2]
+
+Next:
+arr[3:6] = sorted(arr[3:6])
+Slice indices 3,4,5: values [19, 25, 3] sorted => [3, 19, 25]
+So assign back: arr[3]=3, arr[4]=19, arr[5]=25
+Arr becomes: [94, 27, 16, 3, 19, 25, 53, 24, 16, 2]
+
+Next:
+arr2 = arr (again)
+
+Next:
+arr2[2] += 1
+arr[2]=16+1=17
+Arr: [94, 27, 17, 3, 19, 25, 53, 24, 16, 2]
+
+Next:
+s554 = ''.join(str(x) for x in arr)
+Compute string: "94"+"27"+"17"+"3"+"19"+"25"+"53"+"24"+"16"+"2" = "942717319255324162" Let's count: need later length digit count.
+But s554 is just string of digits, length = total digits.
+Compute digits per element:
+94:2
+27:2 =>4
+17:2 =>6
+3:1 =>7
+19:2 =>9
+25:2 =>11
+53:2 =>13
+24:2 =>15
+16:2 =>17
+2:1 =>18
+So len(re.findall(r'\d', s554)) = 18 (since all digits)
+Next:
+arr[9] = len(...) % 50
+18 %50 =18
+So arr[9] =18 (was 2)
+Arr: [94, 27, 37? wait no]
+Let's list: [94, 27, 17, 3, 19, 25, 53, 24, 16, 18]
+
+Next:
+bump_all(arr, 3)
+Definition:
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+So even indices 0,2,4,6,8 +=3
+Compute:
+0:94+3=97
+1:27 unchanged
+2:17+3=20
+3:3 unchanged
+4:19+3=22
+5:25 unchanged
+6:53+3=56
+7:24 unchanged
+8:16+3=19
+9:18 unchanged
+Arr: [97, 27, 20, 3, 22, 25, 56, 24, 19, 18]
+
+Next:
+arr.reverse()
+Reverse:
+[18, 19, 24, 56, 25, 22, 3, 20, 27, 97]
+Check reverse order: original last 18 first, etc.
+List: index0 18,1 19,2 24,3 56,4 25,5 22,6 3,7 20,8 27,9 97 Yes.
+
+Next:
+arr[4] -= 3
+25-3=22
+Arr: [18, 19, 24, 56, 22, 22, 3, 20, 27, 97]
+
+Next:
+arr[0] += 1
+18+1=19
+Arr: [19, 19, 24, 56, 22, 22, 3, 20, 27, 97]
+
+Next:
+arr[5] *= 2
+22*2=44
+Arr: [19, 19, 24, 56, 22, 44, 3, 20, 27, 97]
+
+Next:
+s949 = ''.join(str(x) for x in arr)
+Digits:
+19:2
+19:2 total4
+24:2 total6
+56:2 total8
+22:2 total10
+44:2 total12
+3:1 total13
+20:2 total15
+27:2 total17
+97:2 total19
+So s949 digit count =19
+
+Next:
+arr[8] = len(re.findall(r'\d', s949)) % 50
+19%50=19
+arr[8]=19 (was 27)
+Arr: [19, 19, 24, 56, 22, 44, 3, 20, 19, 97]
+
+Next:
+arr[3] += 7
+56+7=63
+Arr: [19, 19, 24, 63, 22, 44, 3, 20, 19, 97]
+
+Then end comments, print.
+
+So final array: [19, 19, 24, 63, 22, 44, 3, 20, 19, 97]
+
+Sum: compute:
+19+19=38
++24=62
++63=125
++22=147
++44=191
++3=194
++20=214
++19=233
++97=330
+
+Sum = 330
+
+Check if missed any real mutations hidden among noise? Need double-check scan carefully. The program structure: after initial big block up to code_799, there were comments and t250 etc. But maybe there are other lines not comment between? Let's systematically go through provided text in order after arr definition.
+
+I'll re-read chunk by chunk mentally from prompt:
+
+- arr = ...
+- note_0 ... code_799 (800 lines). All assignments to note/code/tmp/label/copy. Good.
+
+- t250 = str(arr[2]) + str(arr[3])
+- comments...
+- arr[3] = int(t250) % 97
+- comments...
+- arr[6], arr[8] = arr[8], arr[6]
+- comments...
+- t918 = str(arr[4]) + str(arr[9])
+- comments...
+- arr[8] = int(t918) % 97
+- comments...
+- t161 = str(arr[1]) + str(arr[1])
+- comments...
+- arr[9] = int(t161) % 97
+- comments...
+- arr[5] += 6
+- comments...
+- arr2 = arr
+- comments...
+- arr2[7] += 7
+- comments...
+- arr.reverse()
+- comments...
+- arr2 = arr
+- comments...
+- arr2[1] += 1
+- comments...
+- arr[0] += 6
+- comments...
+- arr[8] *= 2
+- comments...
+- arr[3:6] = sorted(arr[3:6])
+- comments...
+- arr2 = arr
+- comments...
+- arr2[2] += 1
+- comments...
+- s554 = ''.join(str(x) for x in arr)
+- comments...
+- arr[9] = len(re.findall(r'\d', s554)) % 50
+- comments...
+- bump_all(arr, 3)
+- comments...
+- arr.reverse()
+- comments...
+- arr[4] -= 3
+- comments...
+- arr[0] += 1
+- comments...
+- arr[5] *= 2
+- comments...
+- s949 = ''.join(str(x) for x in arr)
+- comments...
+- arr[8] = len(re.findall(r'\d', s949)) % 50
+- comments...
+- arr[3] += 7
+- comments...
+- if __name__
+
+That seems complete. Need ensure no other function calls like mix, acc, apply_twice hidden? In text search mentally: I saw only bump_all. Definitions at top not called else.
+
+Also MANUAL and TRAP strings are not executed as code; they are just strings assignments. TRAPs are strings.
+
+Potential traps: arr2 = arr alias, we accounted. When arr.reverse(), arr2 same.
+
+What about arr2[7] +=7 before first reverse: yes.
+
+Double-check arithmetic step by step with alternative re-simulation quickly:
+
+Start: [2,8,24,7,3,19,20,9,19,17]
+t250 = "247" => 247%97 = 53 correct. arr3=53 => [2,8,24,53,3,19,20,9,19,17]
+Swap 6 and 8: 6=19,8=20 => [2,8,24,53,3,19,19,9,20,17]
+t918 = "3"+"17"="317" %97=26 => arr8=26 => [2,8,24,53,3,19,19,9,26,17]
+t161 = "88" =>88 => arr9=88 => [2,8,24,53,3,19,19,9,26,88]
+arr5+=6 =>25 => [2,8,24,53,3,25,19,9,26,88]
+arr2[7]+=7 =>16 => [2,8,24,53,3,25,19,16,26,88]
+reverse => [88,26,16,19,25,3,53,24,8,2] correct
+arr2[1]+=1 =>27 => [88,27,16,19,25,3,53,24,8,2]
+arr0+=6 =>94 => [94,27,16,19,25,3,53,24,8,2]
+arr8*=2 =>16 => [94,27,16,19,25,3,53,24,16,2]
+sorted slice 3:6 values 19,25,3 sorted 3,19,25 => [94,27,16,3,19,25,53,24,16,2] correct
+arr2[2]+=1 =>17 => [94,27,17,3,19,25,53,24,16,2]
+s554 digit count: count digits: "94"(2) "27"(2)=4 "17"(2)=6 "3"(1)=7 "19"(2)=9 "25"(2)=11 "53"(2)=13 "24"(2)=15 "16"(2)=17 "2"(1)=18 correct arr9=18 => [94,27,17,3,19,25,53,24,16,18]
+bump_all even +3 => [97,27,20,3,22,25,56,24,19,18] correct
+reverse => [18,19,24,56,25,22,3,20,27,97] correct
+arr4-=3 =>22 => [18,19,24,56,22,22,3,20,27,97]
+arr0+=1 =>19 => [19,19,24,56,22,22,3,20,27,97]
+arr5*=2 =>44 => [19,19,24,56,22,44,3,20,27,97]
+s949 digit count: all two-digit except 3 => 9*2+1=19 correct arr8=19 => [19,19,24,56,22,44,3,20,19,97]
+arr3+=7 =>63 => [19,19,24,63,22,44,3,20,19,97]
+
+Sum 330.
+
+Check format: Answer strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably:
+ARRAY: [19, 19, 24, 63, 22, 44, 3, 20, 19, 97]
+SUM: 330

@@ -1,0 +1,391 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[3] *= 48
+arr[0] += 19
+arr[1] *= 25
+arr[2] += 30
+arr[5], arr[9] = arr[9], arr[5]
+arr[9] *= 30
+arr[1] *= 18
+arr[5], arr[8] = arr[8], arr[5]
+"""
+
+TRAP_0 = ...
+...
+
+arr = [5, 7, 14, 17, 28, 15, 2, 8, 26, 22]
+
+... huge list tmp etc ... all non-mutating? Need parse.
+
+We need execute program mentally? Need systematically extract only mutating statements.
+
+Program structure: definitions, MANUAL string not executed, TRAP strings not executed.
+
+Then arr = [5, 7, 14, 17, 28, 15, 2, 8, 26, 22]
+
+Then many tmp_*, note_*, label_*, code_*, copy_* assignments. These read arr but do not mutate arr (copy is value). label strings.
+
+Then t588 = str(arr[7]) + str(arr[2])
+# comments
+arr[8] = int(t588) % 97
+
+Next real: arr[2], arr[6] = arr[6], arr[2]
+
+arr2 = arr   # alias same list object
+
+arr2[3] += 5   # this mutates arr[3] too because alias
+
+s442 = ''.join(str(x) for x in arr)
+
+arr[0] = len(re.findall(r'\d', s442)) % 50
+
+bump_all(arr, 5)   # for i in range(0, len(a), 2): a[i] += v   so even indices +=5
+
+arr[8] -= 7
+
+arr[8], arr[9] = arr[9], arr[8]
+
+arr[5:8] = sorted(arr[5:8])   # indices 5,6,7 sorted ascending
+
+arr[8], arr[2] = arr[2], arr[8]
+
+arr[2] = acc(arr, 5) % 100   # acc sums first 5 elements: a[0]+a[1]+a[2]+a[3]+a[4] . Note a[2] is current value before assignment, use that.
+
+arr.reverse()
+
+arr[8] -= 8
+
+arr[2:5] = sorted(arr[2:5])
+
+t196 = str(arr[6]) + str(arr[3])
+
+arr[5] = int(t196) % 97
+
+arr[4:7] = sorted(arr[4:7])
+
+arr2 = arr   # alias again (already)
+
+arr2[8] += 7
+
+s206 = ''.join(str(x) for x in arr)
+
+arr[0] = len(re.findall(r'\d', s206)) % 50
+
+arr.reverse()
+
+arr[9] *= 2
+
+arr[7] += 2
+
+Then if __name__ print.
+
+Wait check if there are other real statements interspersed hidden? Need scan full list carefully for lines not starting with # and not tmp/note etc.
+
+Let's go through original text sequentially scanning.
+
+I'll copy mentally sections:
+
+After arr initial, list tmp_0 to note_799 etc. All are assignments to tmp_*, note_*, label_*, code_*, copy_*. None mutate arr. Check: copy_9 = arr[8] etc. fine.
+
+Then t588 = ...
+
+arr[8] = int(t588) % 97
+
+Then many comments.
+
+arr[2], arr[6] = arr[6], arr[2]
+
+Comments.
+
+arr2 = arr
+
+Comments.
+
+arr2[3] += 5
+
+Comments.
+
+s442 = ''.join...
+
+Comments.
+
+arr[0] = len(re.findall(r'\d', s442)) % 50
+
+Comments.
+
+bump_all(arr, 5)
+
+Comments.
+
+arr[8] -= 7
+
+Comments.
+
+arr[8], arr[9] = arr[9], arr[8]
+
+Comments.
+
+arr[5:8] = sorted(arr[5:8])
+
+Comments.
+
+arr[8], arr[2] = arr[2], arr[8]
+
+Comments.
+
+arr[2] = acc(arr, 5) % 100
+
+Comments.
+
+arr.reverse()
+
+Comments.
+
+arr[8] -= 8
+
+Comments.
+
+arr[2:5] = sorted(arr[2:5])
+
+Comments.
+
+t196 = str(arr[6]) + str(arr[3])
+
+Comments.
+
+arr[5] = int(t196) % 97
+
+Comments.
+
+arr[4:7] = sorted(arr[4:7])
+
+Comments.
+
+arr2 = arr
+
+Comments.
+
+arr2[8] += 7
+
+Comments.
+
+s206 = ''.join...
+
+Comments.
+
+arr[0] = len(re.findall(r'\d', s206)) % 50
+
+Comments.
+
+arr.reverse()
+
+Comments.
+
+arr[9] *= 2
+
+Comments.
+
+arr[7] += 2
+
+Comments. End.
+
+Seems plausible. Need double-check if any other code hidden between comments I missed: Search memory brain scanning original: after arr[5:8] etc, yes.
+
+Also early: Is there any statement like ... MANUAL etc not executed.
+
+Thus compute stepwise.
+
+Initial arr0: index:0 5,1 7,2 14,3 17,4 28,5 15,6 2,7 8,8 26,9 22
+
+Step1: t588 = str(arr[7]) + str(arr[2]) = str(8) + str(14) = "8"+"14" = "814"
+arr[8] = int("814") % 97
+814 /97: 97*8=776 remainder 38. 97*8=776, 814-776=38. So arr[8]=38
+Arr: [5,7,14,17,28,15,2,8,38,22]
+
+Step2: arr[2], arr[6] = arr[6], arr[2]
+swap 14 and 2.
+arr[2]=2, arr[6]=14
+Arr: [5,7,2,17,28,15,14,8,38,22]
+
+Step3: arr2 = arr alias.
+
+Step4: arr2[3] +=5 => arr[3]=17+5=22
+Arr: [5,7,2,22,28,15,14,8,38,22]
+
+Step5: s442 = ''.join(str(x) for x in arr)
+Concatenate: "5"+"7"+"2"+"22"+"28"+"15"+"14"+"8"+"38"+"22"
+= "5722228151483822" ? Let's compute carefully: 5 7 2 22 28 15 14 8 38 22
+String: "5" "7" => "57"
++ "2" => "572"
++ "22" => "57222"
++ "28" => "5722228"
++ "15" => "572222815"
++ "14" => "57222281514"
++ "8" => "572222815148"
++ "38" => "57222281514838"
++ "22" => "5722228151483822"
+Count digits: len = ?
+Each element digit count: 1+1+1+2+2+2+2+1+2+2 = 16 . Yes string length 16.
+Check: digits list length.
+
+Step6: arr[0] = len(re.findall(r'\d', s442)) % 50
+That's number of digits =16 %50 =16
+So arr[0]=16 (was 5)
+Arr: [16,7,2,22,28,15,14,8,38,22]
+
+Step7: bump_all(arr,5): for i in range(0, len,2): i=0,2,4,6,8 +=5
+arr[0]=21
+arr[2]=2+5=7
+arr[4]=28+5=33
+arr[6]=14+5=19
+arr[8]=38+5=43
+Odd unchanged: 1:7,3:22,5:15,7:8,9:22
+Arr: [21,7,7,22,33,15,19,8,43,22]
+
+Step8: arr[8] -=7 => 43-7=36
+Arr: [21,7,7,22,33,15,19,8,36,22]
+
+Step9: arr[8], arr[9] = arr[9], arr[8] swap 36 and 22
+arr[8]=22, arr[9]=36
+Arr: [21,7,7,22,33,15,19,8,22,36]
+
+Step10: arr[5:8] = sorted(arr[5:8])
+Slice indices 5,6,7: values 15,19,8 => sorted [8,15,19]
+Assign back: arr[5]=8, arr[6]=15, arr[7]=19
+Arr: [21,7,7,22,33,8,15,19,22,36]
+
+Step11: arr[8], arr[2] = arr[2], arr[8] swap arr[8]=22 with arr[2]=7
+arr[8]=7, arr[2]=22
+Arr: [21,7,22,22,33,8,15,19,7,36]
+
+Step12: arr[2] = acc(arr,5) %100
+acc(a,n) sums a[n-1]+acc... So first 5: a0+a1+a2+a3+a4 =21+7+22+22+33 = ?
+21+7=28, +22=50, +22=72, +33=105
+105 %100 =5
+So arr[2]=5
+Arr: [21,7,5,22,33,8,15,19,7,36]
+
+Step13: arr.reverse()
+Reverse whole list: [36,7,19,15,8,33,22,5,7,21]
+Check reversal: original index 9->0 :36, 8->1:7, 7->2:19, 6->3:15, 5->4:8, 4->5:33, 3->6:22, 2->7:5, 1->8:7, 0->9:21 Correct.
+
+Arr: [36,7,19,15,8,33,22,5,7,21]
+
+Step14: arr[8] -=8 => arr[8]=7-8=-1
+Arr: [36,7,19,15,8,33,22,5,-1,21]
+
+Step15: arr[2:5] = sorted(arr[2:5])
+Slice indices 2,3,4: values 19,15,8 => sorted [8,15,19]
+Assign: arr[2]=8, arr[3]=15, arr[4]=19
+Arr: [36,7,8,15,19,33,22,5,-1,21]
+
+Step16: t196 = str(arr[6]) + str(arr[3])
+arr[6]=22, arr[3]=15 => "22"+"15" = "2215"
+Step17: arr[5] = int(t196) %97
+2215 %97: 97*22=2134 remainder 81. 97*22=2134, 2215-2134=81. Check 97*23=2231 >.
+So arr[5]=81 (was 33)
+Arr: [36,7,8,15,19,81,22,5,-1,21]
+
+Step18: arr[4:7] = sorted(arr[4:7])
+Slice indices 4,5,6: values 19,81,22 => sorted [19,22,81]
+Assign: arr[4]=19 (same), arr[5]=22, arr[6]=81
+Arr: [36,7,8,15,19,22,81,5,-1,21]
+
+Step19: arr2 = arr alias again.
+
+Step20: arr2[8] +=7 => arr[8] = -1+7=6
+Arr: [36,7,8,15,19,22,81,5,6,21]
+
+Step21: s206 = ''.join(str(x) for x in arr)
+Concatenate: "36"+"7"+"8"+"15"+"19"+"22"+"81"+"5"+"6"+"21"
+String: 36 7 8 15 19 22 81 5 6 21
+Digit count: 2+1+1+2+2+2+2+1+1+2 =16 again.
+Compute: 2+1=3, +1=4, +2=6, +2=8, +2=10, +2=12, +1=13, +1=14, +2=16.
+Step22: arr[0] = len(re.findall(r'\d', s206)) %50 =16%50=16
+arr[0]=16 (was 36)
+Arr: [16,7,8,15,19,22,81,5,6,21]
+
+Step23: arr.reverse()
+Reverse: [21,6,5,81,22,19,15,8,7,16]
+Check: original last 21 -> first, 6 second,5 third,81 fourth,22 fifth,19 sixth,15 seventh,8 eighth,7 ninth,16 tenth. Correct.
+
+Arr: [21,6,5,81,22,19,15,8,7,16]
+
+Step24: arr[9] *=2 => arr[9]=16*2=32
+Arr: [21,6,5,81,22,19,15,8,7,32]
+
+Step25: arr[7] +=2 => arr[7]=8+2=10
+Arr final: [21,6,5,81,22,19,15,10,7,32]
+
+Sum: compute: 21+6=27, +5=32, +81=113, +22=135, +19=154, +15=169, +10=179, +7=186, +32=218
+
+Sum =218
+
+Double-check any missed steps: Did we miss something between s442 and bump_all? No.
+
+Check bump_all definition: for i in range(0, len(a), 2): a[i] += v Yes even.
+
+Check acc definition: if n <=0 return 0; return a[n-1] + acc(a,n-1). So sum first n. Correct.
+
+Check sorted slice assignments: Python slice assignment with same length sorted list works.
+
+Check t588: arr[7]=8, arr[2]=14 => "814" correct.
+
+Check arr2[3] +=5 after swap: arr[3]=17 =>22 correct.
+
+Check s442 digit count: Could there be negative? No.
+
+All good.
+
+Potential trap: initial tmp section maybe some lines are not assignments but ??? Wait list includes many lines up to note_799. I saw "t588" after that. Could there be other real statements hidden among tmp_* numbering skipping? Numbering goes 0 to 799 sequential? Looks like each index one line. Some indices missing? But all lines look like tmp/note/label/code/copy. I scanned visually in prompt, seems systematic.
+
+But to be safe, search mentally for lines starting with "arr" in the first big block: only initial arr = ... I think.
+
+Second big block after t588: comments start with # ... only arr statements interspersed I listed.
+
+Wait there is also after arr[2:5] sorted, t196 line etc.
+
+After arr[4:7] sorted, arr2 = arr, arr2[8]...
+
+After s206, arr[0]...
+
+After reverse, arr[9] *=2, arr[7]+=2.
+
+End.
+
+Thus answer: ARRAY: [21, 6, 5, 81, 22, 19, 15, 10, 7, 32]
+SUM: 218
+
+Format strictly as:
+ARRAY: [numbers, comma separated]
+SUM: number
+
+Probably output exactly two lines.
+
+Ensure spacing matches example: ARRAY: [21, 6, 5, 81, 22, 19, 15, 10, 7, 32]
+SUM: 218

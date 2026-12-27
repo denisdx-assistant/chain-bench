@@ -1,0 +1,407 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[6] = 38
+arr[1] *= 44
+arr2[4] = 59
+arr[2] = 43
+arr[8] += 12
+arr2[2] = 5
+arr[5] += 23
+arr[0] = 17
+"""
+
+TRAP_0 ... many
+
+arr = [21, 17, 10, 25, 23, 10, 17, 16, 14, 9]
+
+tmp_0 = arr[3] + 48
+... many decoy assignments not modifying arr, only reading.
+
+Then real operations interspersed with comments.
+
+We need parse sequentially.
+
+We need execute mentally carefully? Let's extract all non-comment, non-function-def, non-trap, non-decoy? Actually decoys: tmp_*, note_*, copy_*, code_*, label_* : they read arr but do not modify arr (except t459, t99 etc). Real modifications are lines starting with arr[ , arr2[ , bump_all, etc, arr[ : slice, arr = ?
+
+List in order from prompt after initial arr definition:
+
+We have block of tmp_0 ... copy_799 . Those are all assignments to other variables, reading arr. No modification to arr. Except check: any arr[...] = inside? Scanning list: tmp_0 ... copy_799 all LHS is tmp_/note_/code_/label_/copy_. So safe.
+
+Then:
+
+arr[5] -= 7
+# comments
+
+arr[9] *= 2
+
+arr[7] -= 7
+
+arr[2] += 1
+
+arr[2] -= 5
+
+bump_all(arr, 3)
+
+arr[0], arr[9] = arr[9], arr[0]
+
+arr[4] = acc(arr, 6) % 100
+
+arr[1] *= 2
+
+arr[2], arr[6] = arr[6], arr[2]
+
+t459 = str(arr[8]) + str(arr[5])
+
+arr[2] = int(t459) % 97
+
+arr[1], arr[9] = arr[9], arr[1]
+
+arr[5] += 3
+
+arr2 = arr   # alias, same object
+
+arr2[2] += 3
+
+arr[2:5] = sorted(arr[2:5])
+
+arr[0] -= 8
+
+arr[7] *= 2
+
+t99 = str(arr[1]) + str(arr[2])
+
+arr[2] = int(t99) % 97
+
+arr[0:3] = sorted(arr[0:3])
+
+arr[6] = acc(arr, 6) % 100
+
+Then end print.
+
+Wait need verify there are no other real operations hidden between decoys? Possibly after each real operation there are many comment lines only. But also check early: MANUAL and TRAP are strings, not executed.
+
+Also functions definitions not called except bump_all and acc.
+
+Check also between tmp block and arr[5] -=7, no other.
+
+But need double-check scanning original text for lines starting not with # and not with tmp/note etc, and not function defs.
+
+Let's go through sequentially in prompt order by visual scanning:
+
+Initial:
+
+arr = [21, 17, 10, 25, 23, 10, 17, 16, 14, 9]
+
+tmp_0...
+...
+copy_799 = arr[2]
+
+arr[5] -= 7
+...
+arr[9] *= 2
+...
+arr[7] -= 7
+...
+arr[2] += 1
+...
+arr[2] -= 5
+...
+bump_all(arr, 3)
+...
+arr[0], arr[9] = arr[9], arr[0]
+...
+arr[4] = acc(arr, 6) % 100
+...
+arr[1] *= 2
+...
+arr[2], arr[6] = arr[6], arr[2]
+...
+t459 = str(arr[8]) + str(arr[5])
+...
+arr[2] = int(t459) % 97
+...
+arr[1], arr[9] = arr[9], arr[1]
+...
+arr[5] += 3
+...
+arr2 = arr
+...
+arr2[2] += 3
+...
+arr[2:5] = sorted(arr[2:5])
+...
+arr[0] -= 8
+...
+arr[7] *= 2
+...
+t99 = str(arr[1]) + str(arr[2])
+...
+arr[2] = int(t99) % 97
+...
+arr[0:3] = sorted(arr[0:3])
+...
+arr[6] = acc(arr, 6) % 100
+
+if __name__ ...
+
+Looks plausible designed puzzle: only ~18 effective ops.
+
+Now compute step by step.
+
+Initial arr0:
+index: 0 1 2 3 4 5 6 7 8 9
+values:21,17,10,25,23,10,17,16,14,9
+
+1) arr[5] -=7
+arr[5]=10-7=3
+=> [21,17,10,25,23,3,17,16,14,9]
+
+2) arr[9] *=2
+9*2=18
+=> [21,17,10,25,23,3,17,16,14,18]
+
+3) arr[7] -=7
+16-7=9
+=> [21,17,10,25,23,3,17,9,14,18]
+
+4) arr[2] +=1
+10+1=11
+=> [21,17,11,25,23,3,17,9,14,18]
+
+5) arr[2] -=5
+11-5=6
+=> [21,17,6,25,23,3,17,9,14,18]
+
+6) bump_all(arr,3)
+def bump_all(a,v): for i in range(0, len(a),2): a[i]+=v
+So even indices 0,2,4,6,8 add 3.
+0:21+3=24
+2:6+3=9
+4:23+3=26
+6:17+3=20
+8:14+3=17
+Odd unchanged: 1:17,3:25,5:3,7:9,9:18
+=> [24,17,9,25,26,3,20,9,17,18]
+
+7) arr[0], arr[9] = arr[9], arr[0]
+Swap 0 and 9: 0 gets 18, 9 gets 24
+=> [18,17,9,25,26,3,20,9,17,24]
+
+8) arr[4] = acc(arr,6) %100
+acc(a,n): sum of first n elements? Let's verify: acc(a,n) if n<=0 0 else a[n-1] + acc(a,n-1). So sum a[0..n-1].
+acc(arr,6) = sum first 6: indices 0-5: 18+17+9+25+26+3 = ?
+18+17=35
+35+9=44
+44+25=69
+69+26=95
+95+3=98
+98 %100 =98
+So arr[4]=98 (overwrite 26)
+=> [18,17,9,25,98,3,20,9,17,24]
+
+9) arr[1] *=2
+17*2=34
+=> [18,34,9,25,98,3,20,9,17,24]
+
+10) arr[2], arr[2? wait arr[6]] swap arr[2] and arr[6]
+arr[2]=9, arr[6]=20 => swap => arr[2]=20, arr[6]=9
+=> [18,34,20,25,98,3,9,9,17,24]
+
+11) t459 = str(arr[8]) + str(arr[5])
+arr[8]=17, arr[5]=3 => "17"+"3" = "173"
+t459="173"
+
+12) arr[2] = int(t459) %97
+int 173 %97 = 173-97=76
+arr[2]=76 (overwrite 20)
+=> [18,34,76,25,98,3,9,9,17,24]
+
+13) arr[1], arr[9] = arr[9], arr[1]
+Swap 1 and 9: arr[1]=34, arr[9]=24 => arr[1]=24, arr[9]=34
+=> [18,24,76,25,98,3,9,9,17,34]
+
+14) arr[5] +=3
+3+3=6
+=> [18,24,76,25,98,6,9,9,17,34]
+
+15) arr2 = arr
+Alias same list object.
+
+16) arr2[2] +=3
+Since alias, arr[2] also increments: 76+3=79
+=> [18,24,79,25,98,6,9,9,17,34] (arr2 same)
+
+17) arr[2:5] = sorted(arr[2:5])
+Slice indices 2,3,4 : values [79,25,98] sorted => [25,79,98]
+Assign back to slice 2:5.
+So arr[2]=25, arr[3]=79, arr[4]=98
+Note arr[4] stays 98 coincidentally.
+=> [18,24,25,79,98,6,9,9,17,34]
+
+18) arr[0] -=8
+18-8=10
+=> [10,24,25,79,98,6,9,9,17,34]
+
+19) arr[7] *=2
+9*2=18
+=> [10,24,25,79,98,6,9,18,17,34]
+
+20) t99 = str(arr[1]) + str(arr[2])
+arr[1]=24, arr[2]=25 => "24"+"25"="2425"
+t99="2425"
+
+21) arr[2] = int(t99) %97
+2425 %97 : compute 97*25 =2425? 97*20=1940, 97*5=485 total 2425. Yes exactly 25*97=2425. So remainder 0.
+arr[2]=0
+=> [10,24,0,79,98,6,9,18,17,34]
+
+22) arr[0:3] = sorted(arr[0:3])
+Slice 0,1,2: [10,24,0] sorted => [0,10,24]
+Assign: arr[0]=0, arr[1]=10, arr[2]=24
+=> [0,10,24,79,98,6,9,18,17,34]
+
+23) arr[6] = acc(arr,6) %100
+acc first 6: indices 0-5: 0+10+24+79+98+6 = ?
+0+10=10
++24=34
++79=113
++98=211
++6=217
+217 %100 =17
+So arr[6]=17 (overwrite 9)
+=> [0,10,24,79,98,6,17,18,17,34]
+
+Final array: [0, 10, 24, 79, 98, 6, 17, 18, 17, 34]
+
+Sum: compute: 0+10=10, +24=34, +79=113, +98=211, +6=217, +17=234, +18=252, +17=269, +34=303
+
+Sum =303
+
+Double-check any missed operation: Did we miss bump? Check between arr[2:5] sorted and arr[0]-=8 comments only.
+
+What about after arr[6] = acc... comments then if __name__.
+
+Check also maybe there is a operation hidden in tmp block? All LHS unique. t459 and t99 stand out because they are later used. There might be also ??? Wait early list: after copy_799, arr[5] -=7. Yes.
+
+Check if any line like "arr[2] = int(t459) % 97" - yes.
+
+Ensure sorted slice assignment length same, Python fine.
+
+Ensure bump_all range step 2 starting 0 - correct.
+
+Ensure acc definition: recursion - sum.
+
+Double-check arithmetic step by step again from scratch maybe errors propagation.
+
+Let's recompute with table tracking carefully second pass.
+
+Initial: [21,17,10,25,23,10,17,16,14,9]
+
+Op A arr5 -7 =>5:3 ok
+
+Op B arr9 *2 =>9:18 ok
+
+Op C arr7 -7 =>7:9 (16-7)
+
+Op D arr2 +1 =>2:11
+
+Op E arr2 -5 =>2:6
+
+Op F bump_all +3 even:
+0:24
+2:9
+4:26
+6:20
+8:17
+Array: 0:24,1:17,2:9,3:25,4:26,5:3,6:20,7:9,8:17,9:18 correct.
+
+Op G swap 0,9:
+0:18, 9:24
+Array: 18,17,9,25,26,3,20,9,17,24 correct.
+
+Op H arr4 = sum first6 %100
+First6: 18,17,9,25,26,3 sum: 18+17=35, +9=44, +25=69, +26=95, +3=98 =>98 correct.
+Array: 18,17,9,25,98,3,20,9,17,24
+
+Op I arr1*2 =>34
+Array: 18,34,9,25,98,3,20,9,17,24
+
+Op J swap 2 and 6: 2:20,6:9
+Array: 18,34,20,25,98,3,9,9,17,24
+
+t459 = str(arr8)=17 + str(arr5)=3 => "173" => arr2=76
+Array: 18,34,76,25,98,3,9,9,17,24
+
+Swap 1 and 9: 1:24,9:34
+Array: 18,24,76,25,98,3,9,9,17,34
+
+arr5+3 =>6
+Array: 18,24,76,25,98,6,9,9,17,34
+
+arr2 alias: arr2[2] +=3 => arr2=79
+Array: 18,24,79,25,98,6,9,9,17,34
+
+arr[2:5]=sorted([79,25,98])=[25,79,98]
+Array: 18,24,25,79,98,6,9,9,17,34 correct.
+
+arr0-=8 =>10
+Array: 10,24,25,79,98,6,9,9,17,34
+
+arr7*2 =>18
+Array: 10,24,25,79,98,6,9,18,17,34
+
+t99= str(24)+str(25)="2425" %97 =0 as 2425/97=25 exactly.
+arr2=0
+Array: 10,24,0,79,98,6,9,18,17,34
+
+arr[0:3]=sorted([10,24,0])=[0,10,24]
+Array: 0,10,24,79,98,6,9,18,17,34
+
+arr6= sum first6 %100: 0+10+24+79+98+6=217 =>17
+Array: 0,10,24,79,98,6,17,18,17,34
+
+Sum 303.
+
+Potential pitfalls: Is arr2 = arr alias, then later arr[2:5]= sorted... Slice assignment does not rebind arr, so arr2 still same. But no further arr2 ops. Good.
+
+What about MANUAL string lines? Not executed.
+
+TRAPs are just string variables.
+
+Functions mix, apply_twice, bump unused.
+
+Check if there is any operation like "arr = ..." inside? No.
+
+Thus answer strictly as:
+
+ARRAY: [0, 10, 24, 79, 98, 6, 17, 18, 17, 34]
+SUM: 303
+
+Format specified: ARRAY: [numbers, comma separated] SUM: number
+
+Provide exactly those two lines.
