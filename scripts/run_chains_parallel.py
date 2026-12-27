@@ -68,19 +68,27 @@ def main():
     def run_task(t):
         prompt = d["document"] + "\n\nВопрос: " + t["question"]
         start = time.time()
-        out = ask_guarded(prompt, a.model, max_tokens=a.max_tokens, timeout=a.timeout,
-                          temperature=TEMP_DEFAULT, frequency_penalty=a.fp,
-                          presence_penalty=a.pp)
+        for _attempt in range(3):
+            out = ask_guarded(prompt, a.model, max_tokens=a.max_tokens, timeout=a.timeout,
+                              temperature=TEMP_DEFAULT, frequency_penalty=a.fp,
+                              presence_penalty=a.pp)
+            if not out.get("stalled"):
+                break
+            print("  stall detected, retrying (%d/3)" % (_attempt + 1), flush=True)
         end = time.time()
         got = parse_int(out.get("content"))
         ok = (got == t["answer"])
-        kind = "ok" if ok else ("loop" if out.get("loop") else
-                                ("timeout" if out.get("timeout") else
-                                 ("error" if out.get("error") else "wrong")))
+        kind = ("ok" if ok else ("loop" if out.get("loop") else
+                                 ("timeout" if out.get("timeout") else
+                                  ("error" if out.get("error") else
+                                   ("no_answer" if got is None and out.get("finish") != "length"
+                                    else "wrong")))))
         row = {"id": t["id"], "answer": t["answer"], "got": got, "ok": ok, "kind": kind,
                "latency_s": round(end - start, 1), "start_ts": round(start - t_zero, 2),
                "end_ts": round(end - t_zero, 2), "finish": out.get("finish"),
                "error": out.get("error"),
+               "reasoning_chars": out.get("reasoning_chars"),
+               "repeat_max": out.get("repeat_max"),
                "raw_tail": (out.get("content") or "")[-400:],
                "server_timings": out.get("timings")}
         with lock:
