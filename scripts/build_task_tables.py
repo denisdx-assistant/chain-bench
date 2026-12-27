@@ -145,7 +145,17 @@ def retry_verdicts(folder):
             key = r.get("id")
             if key is None and r.get("file"):
                 key = str(r["file"]).split("/")[-1]
-            if key is None or r.get("finish") == "length":
+            if key is None:
+                continue
+            looped = r.get("kind") == "loop" or (r.get("repeat_max") or 0) >= 12
+            if r.get("finish") == "length" and not looped:
+                continue
+            if looped and not r.get("ok"):
+                # a retry that fell into the same repetition is a failure, not a pending row
+                verdicts[str(key)] = LOOP
+                m = re.search(r"seed(\d+)", str(key))
+                if m:
+                    verdicts["S" + m.group(1)] = LOOP
                 continue
             verdict = OK if r.get("ok") else (BAD if (r.get("got") is not None
                                                      or r.get("arr_ok") is not None) else None)
