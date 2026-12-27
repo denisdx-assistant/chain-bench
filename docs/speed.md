@@ -23,7 +23,8 @@ depend on the cache, so every run of the right size counts there.
 
 | Model | Prefill 5k | Prefill 20k | Prefill 60k | Prefill 150k | Prefill 250k | Prefill 500k | Prefill 1M | Gen 5k | Gen 20k | Gen 60k | Gen 150k | Gen 250k | Gen 500k | Gen 1M | Tokens/task | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 | — | — | — | — | 1875 t/s | 1324 t/s | 841 t/s | — | — | — | — | 89 t/s | 75 t/s | 58 t/s | — | — |
+| Muse-1.5-NVFP4 | — | 2980 t/s | 2812 t/s | 2297 t/s | 1875 t/s | 1324 t/s | 841 t/s | — | 152 t/s | 145 t/s | 193 t/s | 89 t/s | 75 t/s | 58 t/s | 5217 | — |
+| Muse-1.5-Q8 | — | 2730 t/s | 2564 t/s | 2117 t/s | — | — | — | — | 67 t/s | 65 t/s | 79 t/s | — | — | — | 3889 | — |
 | Qwen3.8-27B-UD-Q4_K_M | — | 1516 t/s | 1094 t/s | 434 t/s | — | — | — | — | 55 t/s | 44 t/s | 26 t/s | — | — | — | 4099 | host A, single GPU |
 | Qwen3.8-27B-UD-Q6_K_XL | — | 1557 t/s | 1345 t/s | 777 t/s | — | — | — | — | 57 t/s | 50 t/s | 36 t/s | — | — | — | 4099 | host A |
 | Qwen3.8-27B-UD-Q8_K_XL | — | 1358 t/s | 1193 t/s | 721 t/s | — | — | — | — | 58 t/s | 53 t/s | 40 t/s | — | — | — | 4100 | host A |

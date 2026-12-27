@@ -165,3 +165,16 @@ Needs `local-only` pointed at Q4_K_M.
   The Q4 MoE row is measured and closed; more reasoning did not help it (see conclusions §10).
 - **Dense Qwen4** — wait for it; that is the model Denis actually wants to compare.
 - Nothing starts on its own; the owner asks first.
+
+
+## Status 2026-12-27 — Qwen4 Q8 and Muse measured
+
+Done and in the tables: Qwen4-35B-A3B-UD-Q8_K_XL (64k, host A), Muse-1.5-NVFP4 (64k), Muse-1.5-Q8
+(64k). What stays open:
+
+- **Muse-1.5 NVFP4 — re-test later** (owner's request): the first series is in the table, but a
+  second look is planned; do not start it on its own.
+- **Speed probes for small contexts** — the probe now covers 5k, 20k, 60k, 150k, 250k, 500k and
+  1M; Muse-1.5-Q8 is measured in that format, Qwen4 Q8 and Muse NVFP4 still miss the small sizes
+  (their old task-level prefill numbers are not comparable to the probe and were removed).
+- **Dense Qwen4** — when it ships.

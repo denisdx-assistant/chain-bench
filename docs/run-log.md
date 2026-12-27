@@ -63,3 +63,9 @@ context and conclusions.
 
 Qwen3.8-27B-UD-Q6_K_XL still has only the Russian full set plus the 8-task
 subsets and programs; a from-scratch run on host A is planned.
+| 2026-12-27 | Full series, 64k budget | Qwen4-35B-A3B-UD-Q8_K_XL | host A, local-only, default sampling | en 9/17, ru 9/17, zh 10/17; subsets 15/24; programs 8/20; 58m45s | same quality as Q4, ~3× faster generation (MTP) |
+| 2026-12-27 | Speed probe after prefill fix | Qwen4-35B-A3B-UD-Q8_K_XL | 250k/500k/1M, 16k answer | prefill 4772/4486/3910 t/s, gen 139/127/104 t/s | 250k was 1254 t/s before the fix; old task-level numbers discarded |
+| 2026-12-27 | Full series, 64k budget | Muse-1.5-NVFP4 | host A, local-only, default sampling | en 11/17, ru 11/17, zh 10/17; subsets 13/24; programs 19/20; 84m13s | strong on programs, medium on chains; one task loops |
+| 2026-12-27 | Speed probe | Muse-1.5-NVFP4 | 250k/500k/1M, 16k answer | prefill 1875/1324/841 t/s, gen 89/75/58 t/s | ~2.5× slower than Qwen4 Q8 |
+| 2026-12-27 | Full series, 64k budget | Muse-1.5-Q8 | host A, local-only, default sampling | en 12/17, ru 11/17, zh 10/17; subsets 14/24; programs 17/20; 114m47s | Q8: slightly better chains, 37 % slower than NVFP4 |
+| 2026-12-27 | Single-task retry | Muse-1.5-Q8 zh #1 | 64k, same settings | loops again: 20 repeats, 544 tokens, empty answer | loop is a failure, not a budget cut |

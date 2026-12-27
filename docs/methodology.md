@@ -256,3 +256,13 @@ denominator is visible instead of silent.
 The rule exists because a small budget was turning thorough reasoning into a fake failure:
 the model did the work, ran out of room, and the row was scored as if it could not solve the
 task at all. The retry queue is where such rows actually get resolved.
+
+
+## A repetition loop is a failure, not a budget cut
+
+`finish=length` normally means the budget ended the reply — that stays unresolved and waits for
+a retry. But a model that repeats the same passage over and over and then stops (the server
+truncates it, also with `finish=length`) has failed the task: it never produced an answer and
+would not have produced one with more room. Such rows (`kind=loop` or `repeat_max >= 12`) count
+as failures even when the finish reason says `length`; the same rule applies when the retry
+loops again (Muse-1.5 on zh chain #1 repeated 20 times at 544 of 64k tokens, twice).
