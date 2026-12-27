@@ -85,9 +85,10 @@ def main():
                               temperature=TEMP_DEFAULT, frequency_penalty=a.fp,
                               presence_penalty=a.pp, top_p=a.top_p, min_p=a.min_p,
                               repeat_penalty=a.repeat_penalty, client="chain-bench-frozen")
-            if not out.get("stalled"):
+            if not out.get("stalled") and not out.get("error"):
                 break
-            print("  stall detected, retrying (%d/3)" % (attempt + 1), flush=True)
+            print("  stall/error, retrying (%d/3)" % (attempt + 1), flush=True)
+            time.sleep(2)
         end = time.time()
         got_arr = parse_array(out.get("content"))
         got_sum = parse_sum(out.get("content"))

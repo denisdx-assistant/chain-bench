@@ -72,9 +72,10 @@ def main():
             out = ask_guarded(prompt, a.model, max_tokens=a.max_tokens, timeout=a.timeout,
                               temperature=TEMP_DEFAULT, frequency_penalty=a.fp,
                               presence_penalty=a.pp)
-            if not out.get("stalled"):
+            if not out.get("stalled") and not out.get("error"):
                 break
-            print("  stall detected, retrying (%d/3)" % (_attempt + 1), flush=True)
+            print("  stall/error, retrying (%d/3)" % (_attempt + 1), flush=True)
+            time.sleep(2)
         end = time.time()
         got = parse_int(out.get("content"))
         ok = (got == t["answer"])
