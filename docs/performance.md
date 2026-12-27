@@ -12,20 +12,27 @@ made before the fields were captured show —.
 
 | Run | Variant | n | gen tok/s (best) | gen tok/s (median) | prefill tok/s (best) | uncached reqs | answer tokens | prompt tokens | gen time |
 |---|---|---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 · chains en · 64k | default | 17 | 180.1 | 148.7 | — | 0 | 7015 | 13012 | — |
-| Muse-1.5-NVFP4 · chains en · 64k | 8tasks | 8 | 200.0 | 157.5 | — | 0 | 3169 | 12814 | — |
-| Muse-1.5-NVFP4 · chains ru · 64k | default | 17 | 196.5 | 149.7 | 2982.3 | 2 | 6370 | 16496 | — |
-| Muse-1.5-NVFP4 · chains ru · 64k | 8tasks | 8 | 216.2 | 160.0 | — | 0 | 5317 | 16292 | — |
-| Muse-1.5-NVFP4 · chains zh · 64k | default | 17 | 354.0 | 131.4 | — | 0 | 6868 | 38311 | — |
-| Muse-1.5-NVFP4 · chains zh · 64k | 8tasks | 8 | 363.3 | 187.3 | — | 0 | 4482 | 38265 | — |
-| Muse-1.5-NVFP4 · programs · 64k · v4_64k | default | 20 | 212.9 | 192.8 | — | 0 | 4758 | 130673 | — |
-| Muse-1.5-Q8 · chains en · 64k | default | 17 | 69.6 | 66.6 | — | 0 | 3331 | 13012 | — |
-| Muse-1.5-Q8 · chains en · 64k | 8tasks | 8 | 80.5 | 66.2 | — | 0 | 4001 | 12814 | — |
-| Muse-1.5-Q8 · chains ru · 64k | default | 17 | 76.0 | 66.5 | — | 0 | 4738 | 16496 | — |
-| Muse-1.5-Q8 · chains ru · 64k | 8tasks | 8 | 78.6 | 65.9 | — | 0 | 1872 | 16292 | — |
-| Muse-1.5-Q8 · chains zh · 64k | default | 17 | 100.7 | 63.6 | — | 0 | 3907 | 38311 | — |
-| Muse-1.5-Q8 · chains zh · 64k | 8tasks | 8 | 100.1 | 69.6 | 2565.0 | 1 | 3076 | 38265 | — |
-| Muse-1.5-Q8 · programs · 64k · v4_64k | default | 20 | 88.0 | 79.1 | — | 0 | 4012 | 130673 | — |
+| Muse-1.5-NVFP4 · chains en · 64k | default | 17 | 180.1 | 148.7 | — | 0 | 7015 | 13012 | 51 s |
+| Muse-1.5-NVFP4 · chains en · 64k | 8tasks | 8 | 200.0 | 157.5 | — | 0 | 3169 | 12814 | 17 s |
+| Muse-1.5-NVFP4 · chains en · 64k | 8tasks_rerun | 8 | 169.4 | 133.4 | — | 0 | 3125 | 12814 | 21 s |
+| Muse-1.5-NVFP4 · chains en · 64k | rerun | 17 | 156.2 | 124.2 | 2399.2 | 1 | 3768 | 13012 | 32 s |
+| Muse-1.5-NVFP4 · chains ru · 64k | default | 17 | 196.5 | 149.7 | 2982.3 | 2 | 6370 | 16496 | 39 s |
+| Muse-1.5-NVFP4 · chains ru · 64k | 8tasks | 8 | 216.2 | 160.0 | — | 0 | 5317 | 16292 | 28 s |
+| Muse-1.5-NVFP4 · chains ru · 64k | 8tasks_rerun | 8 | 178.8 | 123.9 | 2877.4 | 1 | 2109 | 16292 | 26 s |
+| Muse-1.5-NVFP4 · chains ru · 64k | rerun | 17 | 145.0 | 122.2 | — | 0 | 6237 | 16496 | 52 s |
+| Muse-1.5-NVFP4 · chains zh · 64k | default | 17 | 354.0 | 131.4 | — | 0 | 6868 | 38311 | 53 s |
+| Muse-1.5-NVFP4 · chains zh · 64k | 8tasks | 8 | 363.3 | 187.3 | — | 0 | 4482 | 38265 | 25 s |
+| Muse-1.5-NVFP4 · chains zh · 64k | 8tasks_rerun | 8 | 176.8 | 125.2 | — | 0 | 3568 | 38265 | 28 s |
+| Muse-1.5-NVFP4 · chains zh · 64k | rerun | 17 | 139.7 | 109.2 | 2632.7 | 2 | 4883 | 38311 | 39 s |
+| Muse-1.5-NVFP4 · programs · 64k · v4_64k | default | 20 | 212.9 | 192.8 | — | 0 | 4758 | 130673 | 25 s |
+| Muse-1.5-NVFP4 · programs · 64k · v4_64k_rerun | default | 20 | 166.6 | 51.1 | — | 0 | 4427 | 130673 | 90 s |
+| Muse-1.5-Q8 · chains en · 64k | default | 17 | 69.6 | 66.6 | — | 0 | 3331 | 13012 | 49 s |
+| Muse-1.5-Q8 · chains en · 64k | 8tasks | 8 | 80.5 | 66.2 | — | 0 | 4001 | 12814 | 58 s |
+| Muse-1.5-Q8 · chains ru · 64k | default | 17 | 76.0 | 66.5 | — | 0 | 4738 | 16496 | 73 s |
+| Muse-1.5-Q8 · chains ru · 64k | 8tasks | 8 | 78.6 | 65.9 | — | 0 | 1872 | 16292 | 28 s |
+| Muse-1.5-Q8 · chains zh · 64k | default | 17 | 100.7 | 63.6 | — | 0 | 3907 | 38311 | 64 s |
+| Muse-1.5-Q8 · chains zh · 64k | 8tasks | 8 | 100.1 | 69.6 | 2565.0 | 1 | 3076 | 38265 | 43 s |
+| Muse-1.5-Q8 · programs · 64k · v4_64k | default | 20 | 88.0 | 79.1 | — | 0 | 4012 | 130673 | 50 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | default | 17 | 24.0 | 20.7 | — | 0 | 8515 | 14062 | 419 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | 8tasks | 8 | 52.3 | 49.8 | — | 0 | 1103 | 13735 | 22 s |
 | Qwen3.8-27B-UD-Q4_K_M · chains en · 16k | rep2 | 17 | 63.7 | 59.3 | 1550.9 | 1 | 4099 | 14062 | 67 s |
