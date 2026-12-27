@@ -23,8 +23,23 @@ m2 = re.search(r'^\{.*"aggregate_prefill_tps".*\}$', log, re.M)
 summary = json.loads(m2.group(0)) if m2 else {}
 
 lines = [START, "## Two concurrent requests at 1M — Muse-1.5-NVFP4 (2026-12-27)", ""]
-if not rows:
-    lines += ["The run produced no usable rows (see `results/_speed/Muse-1.5-NVFP4-par2-1M.log`).", END]
+if not rows or not [r for r in rows if not r.get("error")]:
+    errs = sorted({str(r.get("error")) for r in rows if r.get("error")})
+    lines += ["No usable speed rows: " + ("; ".join(errs) if errs else "both requests failed"),
+              "",
+              "The two requests ran to the gateway's limit and were cut; see "
+              "`results/_speed/Muse-1.5-NVFP4-par2-1M.log`."]
+    try:
+        import urllib.request
+        base = open(os.path.join(ROOT, "config/endpoint")).read().strip()
+        h = json.load(urllib.request.urlopen(base + "/health", timeout=10))
+        t = (h.get("runtime") or {}).get("timeouts") or {}
+        if t:
+            lines += ["Gateway limits: run_timeout_seconds = %s, queue_timeout_seconds = %s."
+                      % (t.get("run_timeout_seconds"), t.get("queue_timeout_seconds"))]
+    except Exception:
+        pass
+    lines += [END]
 else:
     ok = [r for r in rows if not r.get("error")]
     lines += [
