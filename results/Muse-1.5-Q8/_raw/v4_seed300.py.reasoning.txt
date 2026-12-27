@@ -1,0 +1,353 @@
+"""Тест 2 v4: исполнить программу, назвать массив и сумму."""
+
+import re
+
+def acc(a, n):
+    if n <= 0:
+        return 0
+    return a[n - 1] + acc(a, n - 1)
+
+def bump(a, i, v):
+    a[i] += v
+
+def bump_all(a, v):
+    for i in range(0, len(a), 2):
+        a[i] += v
+
+def mix(a):
+    out = []
+    for x in a:
+        out.append(int(str(x) + '7') % 100)
+    return out
+
+def apply_twice(a, i, v):
+    bump(a, i, v)
+    bump(a, i, v)
+
+MANUAL = """
+arr[9], arr[2] = arr[2], arr[9]
+arr[6] = 24
+arr[2], arr[3] = arr[3], arr[2]
+arr[9] = 50
+arr[0], arr[1] = arr[1], arr[0]
+arr[8] *= 33
+arr[9] *= 2
+arr[1] = 14
+"""
+
+TRAP_0 ... TRAP_149 ...
+
+arr = [20, 12, 12, 1, 16, 12, 17, 27, 29, 14]
+
+note_0 ... tmp_799 ... lots of assignments that don't affect arr? Check: note, tmp, copy, code, label - they read arr but don't modify? tmp = arr[x] + const, copy = arr[x], note = str... etc. So no change.
+
+Then arr2 = arr  # alias
+
+then many comments # ...
+
+Real operations interleaved:
+
+Need parse systematically.
+
+We have code after initial block.
+
+List in order as seen:
+
+arr2 = arr
+# comments...
+arr2[8] += 2
+# comments
+arr[1], arr[8] = arr[8], arr[1]
+# comments
+arr2 = arr   (again)
+# comments
+arr2[6] += 1
+# comments
+arr.reverse()
+# comments
+t681 = str(arr[2]) + str(arr[9])
+# comments
+arr[1] = int(t681) % 97
+# comments
+arr[9] += 2
+# comments
+arr[1], arr[1] = arr[1], arr[1]   # noop
+# comments
+arr[0] += 2
+# comments
+apply_twice(arr, 0, 2)   # bump twice: arr[0] +=2 +2 = +4
+# comments
+t494 = str(arr[2]) + str(arr[6])
+# comments
+arr[8] = int(t494) % 97
+# comments
+arr[4] = acc(arr, 6) % 100   # sum first 6 elements: arr[0]+...+arr[5] %100
+# comments
+arr[9] = acc(arr, 7) % 100   # sum first 7
+# comments
+arr[1] += 6
+# comments
+arr[0:3] = sorted(arr[0:3])
+# comments
+arr[8] -= 3
+# comments
+arr[4] *= 2
+# comments
+arr.reverse()
+# comments
+arr[5] -= 3
+# comments
+arr[2] += 5
+# comments
+t168 = str(arr[8]) + str(arr[8])
+# comments
+arr[5] = int(t168) % 97
+
+Then if __name__ == "__main__": print
+
+Note: Are there any other real operations missed? Need scan thoroughly. The problem designed with traps: MANUAL string not executed, TRAP_ variables strings not executed. Initial note/tmp etc don't modify arr.
+
+But also need check between arr definition and arr2: Did we miss any? The list from note_0 to tmp_799: all assignments to note_, tmp_, copy_, code_, label_. Yes.
+
+After arr2 = arr first, there is huge comment block, then arr2[8] += 2 . Since arr2 is alias to arr, that modifies arr[8].
+
+Then second: arr[1], arr[8] = arr[8], arr[1] swap.
+
+Then arr2 = arr again (still alias)
+
+Then arr2[6] +=1 modifies arr[6]
+
+Then arr.reverse()
+
+Then t681 etc.
+
+Need ensure there aren't other non-comment lines hidden in comment sections. I scanned visually in prompt, but need systematic mental grep: Lines not starting with # and not definitions? In the provided text after arr2, real lines I spotted:
+
+- arr2[8] += 2
+- arr[1], arr[8] = arr[8], arr[1]
+- arr2 = arr
+- arr2[6] += 1
+- arr.reverse()
+- t681 = ...
+- arr[1] = int(t681) % 97
+- arr[9] += 2
+- arr[1], arr[1] = arr[1], arr[1]
+- arr[0] += 2
+- apply_twice(arr, 0, 2)
+- t494 = ...
+- arr[8] = int(t494) % 97
+- arr[4] = acc(arr, 6) % 100
+- arr[9] = acc(arr, 7) % 100
+- arr[1] += 6
+- arr[0:3] = sorted(arr[0:3])
+- arr[8] -= 3
+- arr[4] *= 2
+- arr.reverse()
+- arr[5] -= 3
+- arr[2] += 5
+- t168 = ...
+- arr[5] = int(t168) % 97
+
+Check if there is also maybe something after t168? No, just comments then main.
+
+Possibly also ... Wait scroll: Between arr[1], arr[8] swap and arr2 = arr there are many comments only. Good.
+
+Now compute step by step.
+
+Initial arr = [20, 12, 12, 1, 16, 12, 17, 27, 29, 14]
+Indices 0-9.
+
+Step1: arr2[8] += 2 => arr[8] = 29+2=31
+arr = [20,12,12,1,16,12,17,27,31,14]
+
+Step2: arr[1], arr[8] = arr[8], arr[1] => swap positions 1 and 8.
+arr[1] gets old arr[8]=31, arr[8] gets old arr[1]=12
+arr = [20,31,12,1,16,12,17,27,12,14]
+
+Step3: arr2 = arr (no change)
+
+Step4: arr2[6] +=1 => arr[6] = 17+1=18
+arr = [20,31,12,1,16,12,18,27,12,14]
+
+Step5: arr.reverse() => reverse list.
+Original: index:0 20,1 31,2 12,3 1,4 16,5 12,6 18,7 27,8 12,9 14
+Reversed: [14,12,27,18,12,16,1,12,31,20]
+Check: reverse order: 14 (old9),12(old8),27(old7),18(old6),12(old5),16(old4),1(old3),12(old2),31(old1),20(old0)
+Yes.
+
+arr = [14,12,27,18,12,16,1,12,31,20]
+
+Step6: t681 = str(arr[2]) + str(arr[9]) = str(27) + str(20) = "27"+"20" = "2720"
+Step7: arr[1] = int(t681) % 97 = 2720 % 97
+Compute 97*28 = 2716. 2720-2716=4. So arr[1]=4
+arr = [14,4,27,18,12,16,1,12,31,20]
+
+Step8: arr[9] +=2 => 20+2=22
+arr = [14,4,27,18,12,16,1,12,31,22]
+
+Step9: arr[1],arr[1]=... noop. arr[1]=4 unchanged.
+
+Step10: arr[0] +=2 => 14+2=16
+arr = [16,4,27,18,12,16,1,12,31,22]
+
+Step11: apply_twice(arr,0,2) => bump twice: arr[0] +=2, +=2 => total +4 => 16+4=20
+arr = [20,4,27,18,12,16,1,12,31,22]
+
+Step12: t494 = str(arr[2]) + str(arr[6]) = str(27) + str(1) = "271"
+Step13: arr[8] = int(t494) %97 = 271 %97. 97*2=194, remainder 77. So arr[8]=77
+arr = [20,4,27,18,12,16,1,12,77,22]
+
+Step14: arr[4] = acc(arr,6) %100. acc sums first 6: a[0..5] = 20+4+27+18+12+16 = let's compute: 20+4=24, +27=51, +18=69, +12=81, +16=97. %100 =97. So arr[4]=97 (was 12)
+arr = [20,4,27,18,97,16,1,12,77,22]
+
+Step15: arr[9] = acc(arr,7) %100. First 7 elements: now includes new arr[4]=97. Sum 0-6: previous sum 97 (first6) + arr[6]=1 => 98. Wait check: first6 sum we computed 97, plus arr[6]=1 gives 98. %100=98. So arr[9]=98 (was 22)
+arr = [20,4,27,18,97,16,1,12,77,98]
+
+Step16: arr[1] +=6 => 4+6=10
+arr = [20,10,27,18,97,16,1,12,77,98]
+
+Step17: arr[0:3] = sorted(arr[0:3]) . arr[0:3]= [20,10,27] sorted => [10,20,27]
+So arr[0]=10, arr[1]=20, arr[2]=27 (unchanged third? 27 same)
+arr = [10,20,27,18,97,16,1,12,77,98]
+
+Step18: arr[8] -=3 => 77-3=74
+arr = [10,20,27,18,97,16,1,12,74,98]
+
+Step19: arr[4] *=2 => 97*2=194
+arr = [10,20,27,18,194,16,1,12,74,98]
+
+Step20: arr.reverse() => reverse.
+List: index0 10,1 20,2 27,3 18,4 194,5 16,6 1,7 12,8 74,9 98
+Reversed: [98,74,12,1,16,194,18,27,20,10]
+Check: 98(old9),74(old8),12(old7),1(old6),16(old5),194(old4),18(old3),27(old2),20(old1),10(old0)
+Yes.
+
+arr = [98,74,12,1,16,194,18,27,20,10]
+
+Step21: arr[5] -=3 => arr[5] is 194-3=191
+arr = [98,74,12,1,16,191,18,27,20,10]
+
+Step22: arr[2] +=5 => 12+5=17
+arr = [98,74,17,1,16,191,18,27,20,10]
+
+Step23: t168 = str(arr[8]) + str(arr[8]) = str(20)+str(20) = "2020"
+Step24: arr[5] = int(t168) %97 = 2020 %97. Compute 97*20=1940 remainder 80. 97*20=1940, 2020-1940=80. So arr[5]=80 (was 191)
+arr = [98,74,17,1,16,80,18,27,20,10]
+
+That's final?
+
+Check sum: 98+74=172, +17=189, +1=190, +16=206, +80=286, +18=304, +27=331, +20=351, +10=361
+
+SUM: 361
+
+Need double-check no missed operations between steps that are subtle: e.g., MANUAL string is triple quoted, but inside contains lines; not executed. TRAP definitions are strings.
+
+Also functions defined but not called except apply_twice and acc. bump_all, mix not called.
+
+Check also initial notes: label etc not modifying.
+
+Potential trap: arr2 = arr, then arr.reverse() reverses in place, arr2 also sees. But subsequent arr2 operations? Only two arr2 increments before reverse. After that arr2 = arr again but no arr2 ops after? Wait check: after second arr2 = arr, next real is arr2[6] +=1, then arr.reverse(). No more arr2 ops. Good.
+
+But wait: Is there any operation like arr2[8] +=2 after first? yes counted.
+
+Double check reading order in file precisely from top to bottom for real lines I might have swapped order of t681 vs something? Let's re-scan textual sequence in prompt segment by segment using visual memory:
+
+After tmp_799 = arr[6] + 8
+
+arr2 = arr
+... comments ...
+arr2[8] += 2
+... comments ...
+arr[1], arr[8] = arr[8], arr[1]
+... comments ...
+arr2 = arr
+... comments ...
+arr2[6] += 1
+... comments ...
+arr.reverse()
+... comments ...
+t681 = str(arr[2]) + str(arr[9])
+... comments ...
+arr[1] = int(t681) % 97
+... comments ...
+arr[9] += 2
+... comments ...
+arr[1], arr[1] = arr[1], arr[1]
+... comments ...
+arr[0] += 2
+... comments ...
+apply_twice(arr, 0, 2)
+... comments ...
+t494 = str(arr[2]) + str(arr[6])
+... comments ...
+arr[8] = int(t494) % 97
+... comments ...
+arr[4] = acc(arr, 6) % 100
+... comments ...
+arr[9] = acc(arr, 7) % 100
+... comments ...
+arr[1] += 6
+... comments ...
+arr[0:3] = sorted(arr[0:3])
+... comments ...
+arr[8] -= 3
+... comments ...
+arr[4] *= 2
+... comments ...
+arr.reverse()
+... comments ...
+arr[5] -= 3
+... comments ...
+arr[2] += 5
+... comments ...
+t168 = str(arr[8]) + str(arr[8])
+... comments ...
+arr[5] = int(t168) % 97
+
+Yes.
+
+Potential nuance: acc(arr,6) definition: if n <=0 return 0; return a[n-1] + acc(a,n-1). So sum first n. correct.
+
+apply_twice: bump twice.
+
+sorted(arr[0:3]) ascending default.
+
+t681 calculation: arr[2] after reverse = 27, arr[9]=20 correct.
+
+Check reverse first time again carefully: Before reverse arr = [20,31,12,1,16,12,18,27,12,14]
+Reverse python: list reversed order.
+Let's enumerate reverse list construction:
+new0 = old9 =14
+new1 = old8 =12
+new2 = old7 =27
+new3 = old6 =18
+new4 = old5 =12
+new5 = old4 =16
+new6 = old3 =1
+new7 = old2 =12
+new8 = old1 =31
+new9 = old0 =20
+Matches.
+
+After steps up to arr[1]=4, arr[9]=22 etc. Check arr[1] swap? Wait swap earlier: arr[1] becomes 31, arr[8] becomes 12 correct.
+
+Second reverse check again: Before second reverse arr = [10,20,27,18,194,16,1,12,74,98]
+new0=98, new1=74, new2=12, new3=1, new4=16, new5=194, new6=18, new7=27, new8=20, new9=10 correct.
+
+Then arr[5] -=3: arr[5]=194 ->191 correct.
+arr[2]+=5: 12->17 correct.
+t168: arr[8]=20 -> "2020" ->80 correct.
+Final arr[5]=80.
+
+Sum 361.
+
+Answer strictly as:
+ARRAY: [98, 74, 17, 1, 16, 80, 18, 27, 20, 10]
+SUM: 361
+
+Ensure format: "ARRAY: [numbers, comma separated]" Example likely [98, 74, ...]. Use that.
+
+Return only that? Instruction: Answer strictly as:
+Probably only two lines.
+
+Deliver.
