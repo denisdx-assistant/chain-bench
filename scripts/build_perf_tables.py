@@ -68,6 +68,9 @@ def main():
                 prompt_tok.append(pn)
             if st.get("predicted_ms"):
                 gen_s.append(st["predicted_ms"] / 1000.0)
+            elif st.get("predicted_per_second") and st.get("predicted_n"):
+                # ai111 reports seconds inside usage.timings; guard normalises them to speeds
+                gen_s.append(st["predicted_n"] / st["predicted_per_second"])
         ok = sum(1 for r in rows if r.get("ok"))
         stem = os.path.basename(path).replace(".json", "")
         label = "%s · %s · %s" % (folder, kind if kind == "programs" else "chains " + lang,

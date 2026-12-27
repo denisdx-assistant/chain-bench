@@ -8,12 +8,12 @@ cap, R aborted by the loop guard, · task not in this set.
 
 | Run | T1 | T2 | T3 | T4 | T5 | T6 | T7 | T8 | T9 | T10 | T11 | T12 | T13 | T14 | T15 | T16 | T17 | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 · en · 64k · default | 19sw ✓ | 106sw ✓ | 4sw ✓ | 8sw ✓ | 4sw ✓ | 11sw ✓ | 144sw ✗ | 17sw ✓ | 51sw ✗ | 24sw ✓ | 79sw ✗ | 96sw ✓ | 130sw ✗ | 143sw ✗ | 20sw ✓ | 86sw ✓ | 166sw ✗ | 11/17 |
-| Muse-1.5-NVFP4 · ru · 64k · default | 37sw ✓ | 141sw ✗ | 3sw ✓ | 24sw ✓ | 3sw ✓ | 3sw ✓ | 48sw ✗ | 33sw ✓ | 78sw ✗ | 15sw ✓ | 36sw ✓ | 124sw ✓ | 66sw ✗ | 80sw ✗ | 39sw ✓ | 191sw ✓ | 107sw ✗ | 11/17 |
-| Muse-1.5-NVFP4 · zh · 64k · default | 46sw ✓ | 95sw ✓ | 6sw ✓ | 27sw ✓ | 27sw ✓ | 2sw R | 118sw ✗ | 28sw ✓ | 43sw ✗ | 25sw ✓ | 60sw ✗ | 192sw ✓ | 183sw ✗ | 62sw ✗ | 53sw ✓ | 117sw ✓ | 84sw ✗ | 10/17 |
-| Muse-1.5-Q8 · en · 64k · default | 32sw ✓ | 175sw ✗ | 6sw ✓ | 21sw ✓ | 22sw ✓ | 9sw ✓ | 294sw ✓ | 13sw ✓ | 49sw ✗ | 20sw ✓ | 129sw ✗ | 286sw ✓ | 145sw ✗ | 120sw ✓ | 58sw ✓ | 44sw ✓ | 289sw ✗ | 12/17 |
-| Muse-1.5-Q8 · ru · 64k · default | 60sw ✓ | 82sw ✗ | 8sw ✓ | 8sw ✓ | 74sw ✓ | 42sw ✓ | 95sw ✗ | 21sw ✓ | 132sw ✗ | 17sw ✓ | 124sw ✓ | 186sw ✓ | 106sw ✗ | 105sw ✗ | 49sw ✓ | 126sw ✓ | 53sw ✗ | 11/17 |
-| Muse-1.5-Q8 · zh · 64k · default | 99sw R | 67sw ✓ | 32sw ✓ | 6sw R | 72sw ✓ | 8sw ✓ | 154sw ✓ | 34sw ✓ | 58sw ✗ | 21sw ✓ | 62sw ✗ | 282sw ✓ | 198sw ✗ | 115sw ✓ | 39sw ✗ | 138sw ✓ | 151sw ✗ | 10/17 |
+| Muse-1.5-NVFP4 · en · 64k · default | 15s ✓ | 106s ✓ | 4s ✓ | 8s ✓ | 4s ✓ | 11s ✓ | 143s ✗ | 13s ✓ | 51s ✗ | 8s ✓ | 79s ✗ | 95s ✓ | 129s ✗ | 143s ✗ | 20s ✓ | 78s ✓ | 165s ✗ | 11/17 |
+| Muse-1.5-NVFP4 · ru · 64k · default | 36s ✓ | 140s ✗ | 3s ✓ | 23s ✓ | 3s ✓ | 3s ✓ | 48s ✗ | 32s ✓ | 77s ✗ | 15s ✓ | 36s ✓ | 123s ✓ | 66s ✗ | 79s ✗ | 39s ✓ | 71s ✓ | 107s ✗ | 11/17 |
+| Muse-1.5-NVFP4 · zh · 64k · default | 46s ✓ | 95s ✓ | 6s ✓ | 27s ✓ | 27s ✓ | 2s R | 117s ✗ | 26s ✓ | 43s ✗ | 25s ✓ | 60s ✗ | 191s ✓ | 182s ✗ | 61s ✗ | 53s ✓ | 117s ✓ | 83s ✗ | 10/17 |
+| Muse-1.5-Q8 · en · 64k · default | 32s ✓ | 175s ✗ | 6s ✓ | 21s ✓ | 21s ✓ | 9s ✓ | 294s ✓ | 13s ✓ | 49s ✗ | 19s ✓ | 129s ✗ | 286s ✓ | 144s ✗ | 120s ✓ | 55s ✓ | 44s ✓ | 288s ✗ | 12/17 |
+| Muse-1.5-Q8 · ru · 64k · default | 59s ✓ | 82s ✗ | 8s ✓ | 8s ✓ | 74s ✓ | 41s ✓ | 95s ✗ | 13s ✓ | 132s ✗ | 17s ✓ | 124s ✓ | 186s ✓ | 106s ✗ | 105s ✗ | 49s ✓ | 110s ✓ | 53s ✗ | 11/17 |
+| Muse-1.5-Q8 · zh · 64k · default | 92s R | 67s ✓ | 7s ✓ | 6s R | 72s ✓ | 8s ✓ | 154s ✓ | 34s ✓ | 57s ✗ | 21s ✓ | 61s ✗ | 258s ✓ | 195s ✗ | 114s ✓ | 39s ✗ | 138s ✓ | 151s ✗ | 10/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · default | 112s ✓ | 659s ✓ | 14s ✓ | 14s ✓ | 19s ✓ | 17s ✓ | 874s ✓ | 30s ✓ | 421s ✗ | 224s ✓ | 549s ✗ | 800s ✗ | 703s ✗ | 700s ✗ | 534s ✓ | 147s ✓ | 684s ✓ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2 | 34s ✓ | 69s ✓ | 6s ✓ | 5s ✓ | 9s ✓ | 6s ✓ | 71s ✓ | 12s ✓ | 57s ✗ | 30s ✓ | 77s ✗ | 72s ✗ | 68s ✗ | 304s ✓ | 72s ✓ | 77s ✓ | 71s ✗ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · default | 174sw ✓ | 617sw ✗ | 12sw ✓ | 21sw ✓ | 18sw ✓ | 11sw ✓ | 396sw ✗ | 62sw ✓ | 561sw ✗ | 106sw ✓ | 447sw ✓ | 673s ✓ | 724s ✗ | 714s ✗ | 163s ✓ | 173s ✓ | 724s ✗ | 11/17 |
@@ -76,12 +76,12 @@ cap, R aborted by the loop guard, · task not in this set.
 
 | Run | T1 | T2 | T3 | T6 | T7 | T9 | T13 | T17 | Score |
 |---|---|---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 · en · 64k · 8tasks | 22sw ✓ | 6sw ✓ | 6sw ✓ | 2sw ✓ | 30sw ✗ | 16sw ✗ | 22sw ✗ | 80sw ✗ | 4/8 |
-| Muse-1.5-NVFP4 · ru · 64k · 8tasks | 26sw ✓ | 30sw ✓ | 6sw ✓ | 4sw ✓ | 35sw ✗ | 30sw ✗ | 33sw ✗ | 40sw ✓ | 5/8 |
-| Muse-1.5-NVFP4 · zh · 64k · 8tasks | 10sw R | 30sw ✓ | 4sw ✓ | 23sw ✓ | 27sw ✗ | 35sw ✗ | 22sw ✗ | 44sw ✓ | 4/8 |
-| Muse-1.5-Q8 · en · 64k · 8tasks | 63sw ✓ | 14sw ✓ | 10sw ✓ | 14sw ✓ | 58sw ✗ | 71sw ✗ | 69sw ✗ | 90sw ✗ | 4/8 |
-| Muse-1.5-Q8 · ru · 64k · 8tasks | 22sw ✓ | 25sw ✓ | 56sw ✓ | 7sw ✓ | 52sw ✗ | 22sw ✗ | 91sw ✗ | 36sw ✓ | 5/8 |
-| Muse-1.5-Q8 · zh · 64k · 8tasks | 79sw ✓ | 19sw ✓ | 5sw ✓ | 64sw ✓ | 79sw ✗ | 22sw ✗ | 6sw R | 214sw ✓ | 5/8 |
+| Muse-1.5-NVFP4 · en · 64k · 8tasks | 22s ✓ | 6s ✓ | 6s ✓ | 2s ✓ | 29s ✗ | 16s ✗ | 22s ✗ | 79s ✗ | 4/8 |
+| Muse-1.5-NVFP4 · ru · 64k · 8tasks | 26s ✓ | 29s ✓ | 6s ✓ | 4s ✓ | 35s ✗ | 30s ✗ | 33s ✗ | 40s ✓ | 5/8 |
+| Muse-1.5-NVFP4 · zh · 64k · 8tasks | 10s R | 30s ✓ | 4s ✓ | 23s ✓ | 27s ✗ | 35s ✗ | 22s ✗ | 44s ✓ | 4/8 |
+| Muse-1.5-Q8 · en · 64k · 8tasks | 62s ✓ | 14s ✓ | 9s ✓ | 12s ✓ | 57s ✗ | 71s ✗ | 69s ✗ | 90s ✗ | 4/8 |
+| Muse-1.5-Q8 · ru · 64k · 8tasks | 22s ✓ | 25s ✓ | 56s ✓ | 7s ✓ | 52s ✗ | 22s ✗ | 90s ✗ | 35s ✓ | 5/8 |
+| Muse-1.5-Q8 · zh · 64k · 8tasks | 79s ✓ | 19s ✓ | 5s ✓ | 64s ✓ | 79s ✗ | 22s ✗ | 6s R | 186s ✓ | 5/8 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · 8tasks | 34s ✓ | 12s ✓ | 11s ✓ | 15s ✓ | 96s ✗ | 29s ✗ | 41s ✗ | 87s ✗ | 4/8 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2_8tasks | 30s ✓ | 7s ✓ | 7s ✓ | 6s ✓ | 39s ✗ | 13s ✗ | 75s ✗ | 255s ✗ | 4/8 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · 8tasks | 43s ✓ | 19s ✓ | 11s ✓ | 12s ✓ | 88s ✗ | 94s ✗ | 92s ✗ | 87s ✗ | 4/8 |
@@ -141,8 +141,8 @@ cap, R aborted by the loop guard, · task not in this set.
 
 | Run | S300 | S301 | S302 | S303 | S304 | S305 | S306 | S307 | S308 | S309 | S310 | S311 | S312 | S313 | S314 | S315 | S316 | S317 | S318 | S319 | Score |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 · - · 64k · default | 82sw ✓ | 83sw ✓ | 80sw ✓ | 81sw ✓ | 91sw ✓ | 73sw ✓ | 84sw ✓ | 75sw ✓ | 103sw ✓ | 83sw ✓ | 86sw ✓ | 78sw ✓ | 86sw ✓ | 106sw ✓ | 78sw ✓ | 80sw ✓ | 102sw ✓ | 133sw ✗ | 76sw ✓ | 89sw ✓ | 19/20 |
-| Muse-1.5-Q8 · - · 64k · default | 114sw ✗ | 110sw ✗ | 117sw ✓ | 113sw ✓ | 111sw ✓ | 115sw ✓ | 114sw ✓ | 112sw ✓ | 109sw ✓ | 115sw ✓ | 110sw ✓ | 156sw ✓ | 126sw ✓ | 110sw ✗ | 112sw ✓ | 119sw ✓ | 138sw ✓ | 125sw ✓ | 113sw ✓ | 112sw ✓ | 17/20 |
+| Muse-1.5-NVFP4 · - · 64k · default | 81s ✓ | 82s ✓ | 80s ✓ | 81s ✓ | 90s ✓ | 73s ✓ | 84s ✓ | 75s ✓ | 102s ✓ | 81s ✓ | 85s ✓ | 78s ✓ | 86s ✓ | 105s ✓ | 78s ✓ | 79s ✓ | 101s ✓ | 133s ✗ | 75s ✓ | 89s ✓ | 19/20 |
+| Muse-1.5-Q8 · - · 64k · default | 112s ✗ | 110s ✗ | 117s ✓ | 113s ✓ | 111s ✓ | 115s ✓ | 113s ✓ | 111s ✓ | 108s ✓ | 109s ✓ | 110s ✓ | 155s ✓ | 125s ✓ | 109s ✗ | 111s ✓ | 118s ✓ | 138s ✓ | 109s ✓ | 113s ✓ | 112s ✓ | 17/20 |
 | Qwen3.8-27B-UD-Q4_K_M · - · 16k · default | 489s ✓ | 488s ✗ | 490s ✗ | 489s ✓ | 489s ✓ | 485s ✓ | 295s ✗ | 491s ✓ | 487s ✗ | 490s ✓ | 493s ✓ | 488s ✓ | 159s ✓ | 160s ✓ | 494s ✓ | 487s ✓ | 159s ✓ | 492s ✓ | 494s ✓ | 810s ✗ | 15/20 |
 | Qwen3.8-27B-UD-Q4_K_M · - · 16k · default | 296s ✗ | 108s ✗ | 297s ✗ | 308s ✗ | 299s ✓ | 291s ✓ | 311s ✗ | 111s ✓ | 312s ✓ | 292s ✓ | 292s ✗ | 313s ✓ | 291s ✓ | 299s ✗ | 108s ✓ | 106s ✓ | 185s ✗ | 295s ✓ | 232s ✗ | 291s ✗ | 10/20 |
 | Qwen3.8-27B-UD-Q6_K_XL · - · 16k · default | 292sw ✓ | 306sw ✗ | 292sw ✗ | 288sw ✗ | 597sw ✓ | 294sw ✓ | 304sw ✓ | 292sw ✓ | 291sw ✓ | 595sw ✓ | 296sw ✗ | 306sw ✗ | 298sw ✗ | 296sw ✗ | 593sw ✓ | 292sw ✓ | 484sw ✗ | 294sw ✓ | 597sw ✗ | 292sw ✓ | 11/20 |

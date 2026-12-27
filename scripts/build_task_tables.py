@@ -98,6 +98,14 @@ def load(path):
         if isinstance(st, dict) and isinstance(st.get("predicted_ms"), (int, float)):
             # compute time for this task: prefill + generation, both reported by the server
             gen = round(((st.get("prompt_ms") or 0) + st["predicted_ms"]) / 1000.0)
+        elif (isinstance(st, dict) and isinstance(st.get("predicted_n"), (int, float))
+              and isinstance(st.get("predicted_per_second"), (int, float))
+              and st["predicted_per_second"] > 0):
+            # ai111 normalises timings to speeds only: rebuild the server's own compute time
+            # from them, so the cell is task work and never includes queueing or our wall clock
+            pre_s = ((st.get("prompt_n") or 0) / st["prompt_per_second"]
+                     if st.get("prompt_per_second") else 0.0)
+            gen = round(pre_s + st["predicted_n"] / st["predicted_per_second"])
         tok = st.get("predicted_n") if isinstance(st, dict) else None
         out[str(tid)] = (mark, round(lat) if isinstance(lat, (int, float)) else None, gen, tok)
     meta = {} if isinstance(d, list) else d

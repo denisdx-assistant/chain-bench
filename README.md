@@ -119,8 +119,8 @@ run more than once shows the mean over its valid runs, so a cell can be fraction
 <!-- summary:start -->
 | Run | Overall (errors) | Median tokens/task | Test 1 en (correct) | Test 1 ru (correct) | Test 1 zh (correct) | Test 1 subsets 8 (all langs) | Test 2 (correct) |
 |---|---|---|---|---|---|---|---|
-| Muse-1.5-NVFP4 | 84m13s · 28% err | 5217 | 18m28s 11/17 | 17m08s 11/17 | 19m28s 10/17 | 9m43s 13/24 | 29m09s 19/20 |
-| Muse-1.5-Q8 | 114m47s · 30% err | 3889 | 28m32s 12/17 | 21m28s 11/17 | 25m36s 10/17 | 19m48s 14/24 | 39m11s 17/20 |
+| Muse-1.5-NVFP4 | 81m12s · 28% err | 5217 | 17m52s 11/17 | 15m01s 11/17 | 19m21s 10/17 | 9m40s 13/24 | 28m58s 19/20 |
+| Muse-1.5-Q8 | 112m40s · 30% err | 3889 | 28m25s 12/17 | 21m02s 11/17 | 24m34s 10/17 | 19m13s 14/24 | 38m39s 17/20 |
 | Qwen3.8-27B-UD-Q4_K_M · NCCL, 2 GPUs | 141m00s · 38% err | 4099 | 17m20s 12/17 | 18m24s 10/17 | 21m19s 12/17 | 18m18s 12/24 | 83m57s 10/20 |
 | Qwen3.8-27B-UD-Q4_K_M | 442m14s · 30% err | 4144 | 108m21s 12/17 | 93m16s 11/17 | 91m48s 12/17 | 22m14s 12/24 | 148m49s 15/20 |
 | Qwen3.8-27B-UD-Q6_K_XL · t 0.3 · pen 0.2 | 154m57s · 38% err | 4100 | 14m14s 12/17 | 21m10s 10/17 | 19m10s 9/17 | 28m39s 14/24 | 100m23s 13/20 |

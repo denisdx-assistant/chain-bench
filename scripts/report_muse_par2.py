@@ -44,11 +44,25 @@ else:
     if summary:
         lines += [
             "",
-            "Aggregate over the batch: **prefill %s t/s, generation %s t/s**, wall %s s. "
-            "Per-stream generation %s t/s (median %s)." % (
+            "Aggregate over the batch (tokens divided by wall time): **prefill %s t/s, generation "
+            "%s t/s**, wall %s s. Per-stream generation %s t/s (median %s); these per-stream "
+            "figures are the server's own timings, so queueing wait is not included." % (
                 summary.get("aggregate_prefill_tps"), summary.get("aggregate_gen_tps"),
                 summary.get("wall_s"), summary.get("per_request_gen"), summary.get("median_gen")),
         ]
+    parts = []
+    total_service = 0.0
+    for r in sorted(ok, key=lambda x: x.get("worker", 0)):
+        pn, pt = r.get("prompt_n") or 0, r.get("prompt_tps") or 0
+        dn, dt = r.get("predicted_n") or 0, r.get("gen_tps") or 0
+        pre_s = (pn / pt) if pt else 0.0
+        dec_s = (dn / dt) if dt else 0.0
+        total_service += pre_s + dec_s
+        parts.append("stream %s: %d s prefill + %d s decode" % (r.get("worker"), round(pre_s), round(dec_s)))
+    if parts:
+        lines += ["", "Server compute time (sum of per-request prefill and decode seconds): "
+                      "%s; total %d s. This is task work, independent of wall clock or other clients."
+                      % ("; ".join(parts), round(total_service))]
     if any(r.get("echo") for r in ok):
         lines += ["", "One stream echoed the source instead of writing a story; its generation row is not a writing measurement."]
 lines += [END]
