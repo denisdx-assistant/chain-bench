@@ -11,6 +11,8 @@ cap, R aborted by the loop guard, · task not in this set.
 | Muse-1.5-NVFP4 · en · 64k · default | 19sw ✓ | 106sw ✓ | 4sw ✓ | 8sw ✓ | 4sw ✓ | 11sw ✓ | 144sw ✗ | 17sw ✓ | 51sw ✗ | 24sw ✓ | 79sw ✗ | 96sw ✓ | 130sw ✗ | 143sw ✗ | 20sw ✓ | 86sw ✓ | 166sw ✗ | 11/17 |
 | Muse-1.5-NVFP4 · ru · 64k · default | 37sw ✓ | 141sw ✗ | 3sw ✓ | 24sw ✓ | 3sw ✓ | 3sw ✓ | 48sw ✗ | 33sw ✓ | 78sw ✗ | 15sw ✓ | 36sw ✓ | 124sw ✓ | 66sw ✗ | 80sw ✗ | 39sw ✓ | 191sw ✓ | 107sw ✗ | 11/17 |
 | Muse-1.5-NVFP4 · zh · 64k · default | 46sw ✓ | 95sw ✓ | 6sw ✓ | 27sw ✓ | 27sw ✓ | 2sw R | 118sw ✗ | 28sw ✓ | 43sw ✗ | 25sw ✓ | 60sw ✗ | 192sw ✓ | 183sw ✗ | 62sw ✗ | 53sw ✓ | 117sw ✓ | 84sw ✗ | 10/17 |
+| Muse-1.5-Q8 · en · 64k · default | 32sw ✓ | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | · | 1/1 (partial 1/17) |
+| Muse-1.5-Q8 · ru · 64k · default | 60sw ✓ | 82sw ✗ | 8sw ✓ | 8sw ✓ | 74sw ✓ | 42sw ✓ | 95sw ✗ | 21sw ✓ | 132sw ✗ | 17sw ✓ | 124sw ✓ | 186sw ✓ | 106sw ✗ | 105sw ✗ | 49sw ✓ | 126sw ✓ | 53sw ✗ | 11/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · default | 112s ✓ | 659s ✓ | 14s ✓ | 14s ✓ | 19s ✓ | 17s ✓ | 874s ✓ | 30s ✓ | 421s ✗ | 224s ✓ | 549s ✗ | 800s ✗ | 703s ✗ | 700s ✗ | 534s ✓ | 147s ✓ | 684s ✓ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2 | 34s ✓ | 69s ✓ | 6s ✓ | 5s ✓ | 9s ✓ | 6s ✓ | 71s ✓ | 12s ✓ | 57s ✗ | 30s ✓ | 77s ✗ | 72s ✗ | 68s ✗ | 304s ✓ | 72s ✓ | 77s ✓ | 71s ✗ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · default | 174sw ✓ | 617sw ✗ | 12sw ✓ | 21sw ✓ | 18sw ✓ | 11sw ✓ | 396sw ✗ | 62sw ✓ | 561sw ✗ | 106sw ✓ | 447sw ✓ | 673s ✓ | 724s ✗ | 714s ✗ | 163s ✓ | 173s ✓ | 724s ✗ | 11/17 |
