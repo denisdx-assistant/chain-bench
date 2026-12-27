@@ -167,3 +167,17 @@ The point is kept for what it measured honestly and dropped for what it did not:
 Detection is automatic (`scripts/flag_echo.py`): the instruction asks for a story in Russian
 while the filler is a stream of English words, so a reply with almost no Cyrillic is the
 source coming back. A reply that opens with the ten tail words counts as genuine.
+
+<!-- muse-nvfp4-par2:start -->
+## Two concurrent requests at 1M — Muse-1.5-NVFP4 (2026-12-27)
+
+Two independent prompts of about 1,000,000 tokens were sent at the same time to
+`local-only` (`muse-nvfp4-vision`, 1,048,576-token window, `max_concurrent_requests` = 2),
+each with a 16k answer budget and random filler, so neither request could reuse the other's
+prompt cache. Both were active together for the whole run (tasks `running`, active 2/2).
+
+| Stream | Prompt (uncached) | Cached | Prefill | Generation | Answer tokens | Finish | Wall |
+|---|---|---|---|---|---|---|---|
+
+Aggregate over the batch (tokens divided by wall time): **prefill None t/s, generation None t/s**, wall 1901.7 s. Per-stream generation [] t/s (median None); these per-stream figures are the server's own timings, so queueing wait is not included.
+<!-- muse-nvfp4-par2:end -->
