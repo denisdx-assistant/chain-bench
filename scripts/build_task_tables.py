@@ -85,7 +85,10 @@ def load(path):
             continue
         # a reply with no parseable answer is unresolved, not a failure: "?" keeps it out of
         # both the numerator and the denominator until a retry at a bigger budget decides
-        mark = OK if r.get("ok") else (LOOP if r.get("kind") == "loop"
+        # A loop is a failure even if the server stopped it with finish=length: only a real
+        # budget cut (length without repetition) stays unresolved and waits for a rerun.
+        repeated = r.get("kind") == "loop" or (r.get("repeat_max") or 0) >= 12
+        mark = OK if r.get("ok") else (LOOP if repeated
                                       else (LEN if r.get("finish") == "length"
                                             else (UNANS if (r.get("kind") == "no_answer"
                                                            or unanswered(r)) else BAD)))

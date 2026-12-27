@@ -10,7 +10,7 @@ cap, R aborted by the loop guard, · task not in this set.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Muse-1.5-NVFP4 · en · 64k · default | 19sw ✓ | 106sw ✓ | 4sw ✓ | 8sw ✓ | 4sw ✓ | 11sw ✓ | 144sw ✗ | 17sw ✓ | 51sw ✗ | 24sw ✓ | 79sw ✗ | 96sw ✓ | 130sw ✗ | 143sw ✗ | 20sw ✓ | 86sw ✓ | 166sw ✗ | 11/17 |
 | Muse-1.5-NVFP4 · ru · 64k · default | 37sw ✓ | 141sw ✗ | 3sw ✓ | 24sw ✓ | 3sw ✓ | 3sw ✓ | 48sw ✗ | 33sw ✓ | 78sw ✗ | 15sw ✓ | 36sw ✓ | 124sw ✓ | 66sw ✗ | 80sw ✗ | 39sw ✓ | 191sw ✓ | 107sw ✗ | 11/17 |
-| Muse-1.5-NVFP4 · zh · 64k · default | 46sw ✓ | 95sw ✓ | 6sw ✓ | 27sw ✓ | 27sw ✓ | 2sw L | 118sw ✗ | 28sw ✓ | 43sw ✗ | 25sw ✓ | 60sw ✗ | 192sw ✓ | 183sw ✗ | 62sw ✗ | 53sw ✓ | 117sw ✓ | 84sw ✗ | 10/17 |
+| Muse-1.5-NVFP4 · zh · 64k · default | 46sw ✓ | 95sw ✓ | 6sw ✓ | 27sw ✓ | 27sw ✓ | 2sw R | 118sw ✗ | 28sw ✓ | 43sw ✗ | 25sw ✓ | 60sw ✗ | 192sw ✓ | 183sw ✗ | 62sw ✗ | 53sw ✓ | 117sw ✓ | 84sw ✗ | 10/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · default | 112s ✓ | 659s ✓ | 14s ✓ | 14s ✓ | 19s ✓ | 17s ✓ | 874s ✓ | 30s ✓ | 421s ✗ | 224s ✓ | 549s ✗ | 800s ✗ | 703s ✗ | 700s ✗ | 534s ✓ | 147s ✓ | 684s ✓ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2 | 34s ✓ | 69s ✓ | 6s ✓ | 5s ✓ | 9s ✓ | 6s ✓ | 71s ✓ | 12s ✓ | 57s ✗ | 30s ✓ | 77s ✗ | 72s ✗ | 68s ✗ | 304s ✓ | 72s ✓ | 77s ✓ | 71s ✗ | 12/17 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · default | 174sw ✓ | 617sw ✗ | 12sw ✓ | 21sw ✓ | 18sw ✓ | 11sw ✓ | 396sw ✗ | 62sw ✓ | 561sw ✗ | 106sw ✓ | 447sw ✓ | 673s ✓ | 724s ✗ | 714s ✗ | 163s ✓ | 173s ✓ | 724s ✗ | 11/17 |
@@ -75,7 +75,7 @@ cap, R aborted by the loop guard, · task not in this set.
 |---|---|---|---|---|---|---|---|---|---|
 | Muse-1.5-NVFP4 · en · 64k · 8tasks | 22sw ✓ | 6sw ✓ | 6sw ✓ | 2sw ✓ | 30sw ✗ | 16sw ✗ | 22sw ✗ | 80sw ✗ | 4/8 |
 | Muse-1.5-NVFP4 · ru · 64k · 8tasks | 26sw ✓ | 30sw ✓ | 6sw ✓ | 4sw ✓ | 35sw ✗ | 30sw ✗ | 33sw ✗ | 40sw ✓ | 5/8 |
-| Muse-1.5-NVFP4 · zh · 64k · 8tasks | 10sw L | 30sw ✓ | 4sw ✓ | 23sw ✓ | 27sw ✗ | 35sw ✗ | 22sw ✗ | 44sw ✓ | 4/8 |
+| Muse-1.5-NVFP4 · zh · 64k · 8tasks | 10sw R | 30sw ✓ | 4sw ✓ | 23sw ✓ | 27sw ✗ | 35sw ✗ | 22sw ✗ | 44sw ✓ | 4/8 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · 8tasks | 34s ✓ | 12s ✓ | 11s ✓ | 15s ✓ | 96s ✗ | 29s ✗ | 41s ✗ | 87s ✗ | 4/8 |
 | Qwen3.8-27B-UD-Q4_K_M · en · 16k · rep2_8tasks | 30s ✓ | 7s ✓ | 7s ✓ | 6s ✓ | 39s ✗ | 13s ✗ | 75s ✗ | 255s ✗ | 4/8 |
 | Qwen3.8-27B-UD-Q4_K_M · ru · 16k · 8tasks | 43s ✓ | 19s ✓ | 11s ✓ | 12s ✓ | 88s ✗ | 94s ✗ | 92s ✗ | 87s ✗ | 4/8 |
@@ -140,7 +140,7 @@ cap, R aborted by the loop guard, · task not in this set.
 | Qwen3.8-27B-UD-Q4_K_M · - · 16k · default | 296s ✗ | 108s ✗ | 297s ✗ | 308s ✗ | 299s ✓ | 291s ✓ | 311s ✗ | 111s ✓ | 312s ✓ | 292s ✓ | 292s ✗ | 313s ✓ | 291s ✓ | 299s ✗ | 108s ✓ | 106s ✓ | 185s ✗ | 295s ✓ | 232s ✗ | 291s ✗ | 10/20 |
 | Qwen3.8-27B-UD-Q6_K_XL · - · 16k · default | 292sw ✓ | 306sw ✗ | 292sw ✗ | 288sw ✗ | 597sw ✓ | 294sw ✓ | 304sw ✓ | 292sw ✓ | 291sw ✓ | 595sw ✓ | 296sw ✗ | 306sw ✗ | 298sw ✗ | 296sw ✗ | 593sw ✓ | 292sw ✓ | 484sw ✗ | 294sw ✓ | 597sw ✗ | 292sw ✓ | 11/20 |
 | Qwen3.8-27B-UD-Q6_K_XL · - · 64k · default | 303s ✓ | 312s ✗ | 301s ✗ | 298s ✗ | 617s ✓ | 297s ✓ | 135s ✓ | 304s ✓ | 300s ✓ | 456s ✓ | 303s ✓ | 117s ✗ | 298s ✓ | 452s ✗ | 300s ✗ | 510s ✗ | 302s ✓ | 449s ✓ | 361s ✓ | 118s ✓ | 13/20 |
-| Qwen3.8-27B-UD-Q6_K_XL · - · 64k · default | 296s ✗ | 310s ✗ | 295s ✗ | 294s ✗ | 195s ✓ | 294s ✓ | 112s ✓ | 298s ✗ | 528s ✓ | 297s ✓ | 297s ✓ | 308s ✗ | 293s ✓ | 535s ✓ | 295s ✓ | 111s ✓ | 312s ✓ | 369s ✓ | 289s ✓ | 295s ✗ | 13/20 |
+| Qwen3.8-27B-UD-Q6_K_XL · - · 64k · default | 296s ✗ | 310s ✗ | 295s ✗ | 294s ✗ | 195s ✓ | 294s ✓ | 112s ✓ | 298s ✗ | 528s ✓ | 297s ✓ | 297s ✓ | 308s R | 293s ✓ | 535s ✓ | 295s ✓ | 111s ✓ | 312s ✓ | 369s ✓ | 289s ✓ | 295s ✗ | 13/20 |
 | Qwen3.8-27B-UD-Q8_K_XL · - · 16k · default | 104s ✓ | 301s ✗ | 303s ✗ | 302s ✗ | 300s ✓ | 298s ✓ | 302s ✓ | 300s ✓ | 301s ✓ | 303s ✓ | 293s ✗ | 385s ✗ | 299s ✓ | 301s ✓ | 299s ✓ | 300s ✓ | 303s ✓ | 291s ✓ | 298s ✓ | 301s ✗ | 14/20 |
 | Qwen3.8-27B-UD-Q8_K_XL · - · 32k · default | 307s ✓ | 301s ✗ | 301s ✗ | 297s ✓ | 300s ✓ | 300s ✓ | 300s ✓ | 333s ✗ | 300s ✓ | 300s ✓ | 298s ✓ | 298s ✓ | 300s ✓ | 303s ✗ | 301s ✓ | 301s ✓ | 303s ✓ | 382s ✓ | 299s ✓ | 298s ✓ | 16/20 |
 | Qwen3.8-Flash-Next-Abiray-Coder-IQ1_M · - · 64k · default | 803s L | 820s L | 782s L | 834s L | 699s L | 615s ✗ | 339s ✗ | 807s L | 745s L | 824s L | 831s L | 758s L | 139s ✗ | 456s ✗ | 772s L | 778s ✗ | 341s ✗ | 784s ✗ | 201s ✗ | 792s L | 0/20 |
